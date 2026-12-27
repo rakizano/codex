@@ -257,6 +257,16 @@ Essai de 25 min de la stratégie v0.3 (`run`) : 47 jetons audités, 40 rejets de
 ouverte à −6 %. 7 jetons sains suivis (146 instantanés) : `backtest` et `optimize`
 fonctionnent mais répondent `PAS_ASSEZ_DE_DONNEES` — il faut plusieurs jours de collecte.
 
+## Interface web
+
+https://raw.githack.com/rakizano/codex/bot-data/index.html
+
+Résultats simulés du bot, analyse d'un jeton en direct (DexScreener et RugCheck, puis Claude en un clic), occasions
+manquées et règles. Rien à installer. Les données viennent de la branche `bot-data`, republiée toutes les 10 min par
+`paper-test` et à chaque modification de l'interface par `dashboard` ; elles sont publiques, comme le dépôt.
+raw.githack.com est un service tiers gratuit. Pour s'en passer : *Settings → Pages → Deploy from a branch →
+`bot-data`*, puis https://rakizano.github.io/codex/.
+
 ## Alertes et post-mortem
 
 **Alertes par GitHub (rien à configurer)** : le workflow `paper-test` crée une issue « 🔔 Alertes memecoins » et la
