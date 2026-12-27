@@ -6,6 +6,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 python3 "$root/scripts/export_dashboard.py" "$tmp/data.json"
+if [ -n "${EXPORT_PATHS:-}" ]; then python3 "$root/scripts/export_paths.py" "$tmp/paths.json.gz"; fi
 cp "$root/web/index.html" "$tmp/index.html"
 touch "$tmp/.nojekyll"
 cd "$tmp"

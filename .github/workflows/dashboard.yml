@@ -32,3 +32,4 @@ jobs:
       - run: bash scripts/publish_dashboard.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPORT_PATHS: "1"   # joint les trajectoires de prix, pour la recherche
