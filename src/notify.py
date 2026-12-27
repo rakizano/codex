@@ -169,7 +169,9 @@ def entry_message(mint: str, symbol: str | None, final: str, source: str, metric
         f"Top 10 {_num(metrics.top10_holders_pct, '.1f', ' %')} · LP verrouillée {_num(metrics.lp_locked_pct, '.0f', ' %')}"
         f" · score RugCheck {_num(obs.get('rugcheck_score_normalised'), '.0f', '/100')} (bas = mieux)",
         "À vérifier à la main : bundles et clusters (Bubblemaps), non mesurés par le bot.",
+        *([f"https://pump.fun/coin/{mint}"] if mint.endswith("pump") else []),
         f"https://dexscreener.com/solana/{mint}",
+        f"https://gmgn.ai/sol/token/{mint}",
         f"https://rugcheck.xyz/tokens/{mint}",
         "Pas un conseil financier : passer les filtres n'exclut pas un rug.",
     ])

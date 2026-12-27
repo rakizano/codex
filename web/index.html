@@ -30,7 +30,7 @@ label{display:block;margin:12px 0;font-weight:600}label textarea{margin-top:5px;
 .btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .verdict{background:var(--panel);padding:16px 18px;border-radius:4px}.verdict strong{font-size:26px;display:block}
 .bar{height:9px;background:var(--line);flex:1 1 120px}.bar i{display:block;height:100%;background:var(--claret)}
-.tag{font-weight:700;flex:none}footer{padding-block:44px;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px}.links a{padding:8px 0}.tag{font-weight:700;flex:none}footer{padding-block:44px;color:var(--soft)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -85,7 +85,10 @@ const num=(v,d=0)=>typeof v==="number"&&isFinite(v)?v.toLocaleString("fr-FR",{ma
 const signed=(v,d)=>(v>0?"+":"")+num(v,d),cls=v=>v>0?"pos":v<0?"neg":"";
 const when=t=>new Date(t*1000).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const MINT=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const link=m=>MINT.test(m)?`<a href="https://dexscreener.com/solana/${m}" target="_blank" rel="noopener"><code>${m.slice(0,6)}…${m.slice(-4)}</code></a>`:`<code>${esc(m)}</code>`;
+/* Pump.fun seulement pour les jetons créés là-bas (leur adresse finit par « pump »). */
+const sites=m=>[...(m.endsWith("pump")?[["Pump.fun","https://pump.fun/coin/"+m]]:[]),["DexScreener","https://dexscreener.com/solana/"+m],["GMGN","https://gmgn.ai/sol/token/"+m],["Birdeye",`https://birdeye.so/token/${m}?chain=solana`]];
+const anchors=L=>`<span class="links">${L.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</span>`;
+const link=m=>MINT.test(m)?`<code>${m.slice(0,6)}…${m.slice(-4)}</code>${anchors(sites(m))}`:`<code>${esc(m)}</code>`;
 const pick=m=>MINT.test(m)?`<button class="btn alt" data-mint="${m}">Analyser</button>`:"";
 const list=(id,rows,empty)=>{$(id).innerHTML=rows.length?rows.map(r=>`<li>${r}</li>`).join(""):`<li class="soft"><span>${empty}</span></li>`};
 const WORDS={PAIR_TOO_YOUNG:"Trop récent",PAIR_TOO_OLD:"Trop ancien",LOW_H1_ACTIVITY:"Peu d'échanges sur 1 h",LOW_M5_ACTIVITY:"Peu d'échanges sur 5 min",
@@ -128,7 +131,7 @@ function render(){
   $("pm").innerHTML=`<h2>${m.measured?`${m.missed} hausse${m.missed>1?"s":""} manquée${m.missed>1?"s":""} sur ${m.measured} jetons écartés`:"Pas encore de jeton suivi pendant 24 h"}</h2>
   <p class="soft">Compte les jetons sains, écartés par la sélection, qui ont ensuite atteint x${num(m.target_x,1)} en 24 h sans toucher d'abord le stop.${m.rose_after_stop?` ${m.rose_after_stop} autre(s) ont monté après un creux qui aurait déclenché le stop.`:""}</p>
   <ul>${R.map(([k,d])=>`<li><span>${esc(word(k))}</span><span class="bar"><i style="width:${Math.min(100,Number(d.missed_rate_pct)||0)}%"></i></span><small>${num(d.missed)} sur ${num(d.n)}${d.n<30?" (trop peu pour conclure)":""}</small></li>`).join("")}</ul>
-  ${m.top_missed.length?`<h2>Les plus fortes</h2><ul>${m.top_missed.map(c=>`<li><span>${link(c.mint)}<br><small>Écarté : ${esc(c.t0.reasons.map(word).join(", "))}</small></span><small>${when(c.t0.ts)}</small><span class="tag">x${num(c.outcome.peak_x,1)} en ${num(c.outcome.min_to_peak)} min, puis x${num(c.outcome.last_x,1)}</span></li>`).join("")}</ul>`:""}`;
+  ${m.top_missed.length?`<h2>Les plus fortes</h2><ul>${m.top_missed.map(c=>`<li><span>${link(c.mint)}<small>Écarté : ${esc(c.t0.reasons.map(word).join(", "))}</small></span><small>${when(c.t0.ts)}</small><span class="tag">x${num(c.outcome.peak_x,1)} en ${num(c.outcome.min_to_peak)} min, puis x${num(c.outcome.last_x,1)}</span></li>`).join("")}</ul>`:""}`;
 }
 async function getJson(u){const r=await fetch(u,{cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()}
 async function load(){
@@ -184,7 +187,7 @@ async function analyse(m){
   <ul>${C.map(c=>`<li><span>${esc(c.name)}</span><span>${esc(c.text)}</span><span class="tag ${c.state==="OK"?"pos":"neg"}">${c.state==="OK"?"OK":c.state==="NON"?"Non":"Inconnu"}</span></li>`).join("")}</ul>
   ${seen?`<p>Le bot l'a vu le ${when(seen.ts)} : ${seen.ok?"filtres passés":"écarté ("+esc(seen.flags.map(word).join(", "))+")"}.</p>`:""}
   <div class="row"><button class="btn" id="m1">Analyse complète avec Claude</button><button class="btn alt" id="m2">Avocat du diable</button></div>
-  <div class="row"><a href="https://app.bubblemaps.io/sol/token/${m}" target="_blank" rel="noopener">Bubblemaps</a><a href="https://rugcheck.xyz/tokens/${m}" target="_blank" rel="noopener">RugCheck</a><a href="https://dexscreener.com/solana/${m}" target="_blank" rel="noopener">DexScreener</a><a href="https://solscan.io/token/${m}" target="_blank" rel="noopener">Solscan</a></div>`;
+  <h2>Voir le jeton</h2>${anchors([...sites(m),["Bubblemaps","https://app.bubblemaps.io/sol/token/"+m],["RugCheck","https://rugcheck.xyz/tokens/"+m],["Solscan","https://solscan.io/token/"+m]])}`;
   const data=`Jeton Solana : ${m}\nRelevé le ${new Date().toLocaleString("fr-FR")} (DexScreener, RugCheck) :\n${facts}`;
   $("m1").onclick=()=>ask(`${MODES[1]}\n\n${data}`);$("m2").onclick=()=>ask(`${MODES[2]}\n\n${data}`);
 }
