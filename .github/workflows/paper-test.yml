@@ -22,7 +22,8 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write  # publie l'interface sur la branche bot-data (scripts/publish_dashboard.sh)
+  issues: write    # alertes : le bot commente une issue, GitHub vous notifie
   actions: write   # uniquement pour relancer ce workflow à la fin (enchaînement continu)
 
 jobs:
@@ -30,8 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      EXECUTION_MODE: PAPER          # jamais LIVE ici : aucun secret, aucun wallet
+      EXECUTION_MODE: PAPER          # jamais LIVE ici : aucun wallet, aucune clé de fonds
       BOT_DB_PATH: data/bot.sqlite3
+      # Optionnel : Telegram. Sans ces secrets, les alertes passent par une issue GitHub (rien à configurer).
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -51,6 +55,7 @@ jobs:
 
       - name: Lancer le bot (PAPER)
         env:
+          ALERTS_GITHUB_TOKEN: ${{ github.token }}   # fourni automatiquement par GitHub
           INPUT_MINUTES: ${{ github.event.inputs.minutes }}
           VAR_MINUTES: ${{ vars.PAPER_RUN_MINUTES }}
           IS_PRIVATE: ${{ github.event.repository.private }}
@@ -62,7 +67,12 @@ jobs:
           MIN=$(( MIN > 350 ? 350 : MIN ))
           echo "Exécution de $MIN minutes"
           mkdir -p data
+          # Interface web : rafraîchie toutes les 10 min ; un échec n'arrête jamais le bot.
+          ( while sleep 600; do GH_TOKEN="$ALERTS_GITHUB_TOKEN" bash scripts/publish_dashboard.sh || true; done ) &
+          publisher=$!
           timeout --signal=INT "${MIN}m" python3 scripts/run_bot.py run || true
+          kill "$publisher" || true
+          GH_TOKEN="$ALERTS_GITHUB_TOKEN" bash scripts/publish_dashboard.sh || true
 
       - name: Sauvegarder les données collectées
         if: always()
@@ -78,6 +88,10 @@ jobs:
             echo "## Bilan paper trading"
             echo '```json'
             python3 scripts/run_bot.py report || true
+            echo '```'
+            echo "## Post-mortem des opportunités manquées"
+            echo '```json'
+            python3 scripts/run_bot.py postmortem || true
             echo '```'
             echo "## Smart Money (meilleurs wallets et leurs achats)"
             echo '```json'
