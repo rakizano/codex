@@ -52,15 +52,31 @@ async def export(settings: Settings, now: float | None = None) -> dict:
                     "circuit_breaker", "exit_reasons", "audits_by_verdict", "by_source")
             summary = bot.trader.summary()
             t = settings.thresholds
+            pnls = [r[0] for r in db.execute("SELECT pnl_sol FROM positions WHERE status='CLOSED' ORDER BY pnl_sol DESC")]
+            learner = bot._learner()
+            learning = learner.report()
+            learner.close()
+            reality = {
+                "since": db.execute("SELECT MIN(opened_at) FROM positions").fetchone()[0],
+                "fees_sol": db.execute("SELECT COALESCE(SUM(fees_sol),0) FROM positions").fetchone()[0],
+                "avg_size_sol": db.execute("SELECT AVG(size_sol) FROM positions").fetchone()[0],
+                "pnl_without_best2_sol": sum(pnls[2:]) if len(pnls) > 2 else None,
+                "waiting_recheck": len(bot.recheck.waiting()) if bot.recheck else 0,
+            }
+            if bot.pulse is not None:
+                for r in passed:
+                    r["social"] = bot.pulse.latest(r["mint"])
             return {
                 "exported_at": now, "last_audit_at": last,
                 "summary": {k: summary[k] for k in keep},
                 "bankroll_start_sol": settings.paper_bankroll_sol,
-                "open": _rows(db, "SELECT id, mint, source, opened_at, size_sol, peak_pnl_pct FROM positions "
+                "open": _rows(db, "SELECT id, mint, source, opened_at, size_sol, peak_pnl_pct, "
+                                  "entry_price_usd, remaining_frac, stop_pct FROM positions "
                                   "WHERE status!='CLOSED' ORDER BY opened_at DESC"),
-                "closed": _rows(db, "SELECT id, mint, source, opened_at, closed_at, exit_reason, pnl_sol, pnl_pct "
+                "closed": _rows(db, "SELECT id, mint, source, opened_at, closed_at, exit_reason, pnl_sol, pnl_pct, "
+                                    "size_sol, fees_sol "
                                     "FROM positions WHERE status='CLOSED' ORDER BY closed_at DESC LIMIT 500"),
-                "passed": passed, "rejected": rejected,
+                "passed": passed, "rejected": rejected, "reality": reality, "learning": learning,
                 "postmortem": bot.postmortem.report(20) if bot.postmortem else None,
                 "thresholds": {"min_liquidity_usd": t.min_liquidity_usd, "min_lp_locked_pct": t.min_lp_locked_pct,
                                "max_top10_pct": t.max_top10_pct,

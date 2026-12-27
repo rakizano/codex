@@ -25,6 +25,19 @@ class DexScreener:
         data = await self.profiles.get("/token-boosts/top/v1")
         return [d for d in (data or []) if isinstance(d, dict) and d.get("chainId") == "solana"]
 
+    async def takeovers(self) -> list[dict]:
+        """Reprises de projets par leur communauté (CTO)."""
+        data = await self.profiles.get("/community-takeovers/latest/v1")
+        return [d for d in (data or []) if isinstance(d, dict) and d.get("chainId") == "solana"]
+
+    async def ads(self) -> list[dict]:
+        data = await self.profiles.get("/ads/latest/v1")
+        return [d for d in (data or []) if isinstance(d, dict) and d.get("chainId") == "solana"]
+
+    async def orders(self, mint: str):
+        """Annonces payées du jeton, avec leur date de paiement. None si illisible."""
+        return await self.profiles.get(f"/orders/v1/solana/{mint}")
+
     async def token_pairs(self, mint: str) -> list[dict]:
         data = await self.pairs.get(f"/tokens/v1/solana/{mint}")
         if isinstance(data, dict):

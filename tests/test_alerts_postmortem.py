@@ -8,7 +8,7 @@ import pytest
 
 from config import Settings
 from fake_apis import CLEAN, HONEYPOT, FakeApis
-from notify import GitHubNotifier, TelegramNotifier
+from notify import GitHubNotifier, TelegramNotifier, entry_message
 from strategy.backtest import DataStore
 from strategy.postmortem import PostMortem, outcome
 from strategy.shadow import ShadowLedger
@@ -237,3 +237,11 @@ def test_digest_sent_once_and_retried_after_failure():
 
     assert run(go()) == [0, 1, 0]
     assert "x5" in json.loads(sent[1].content)["text"]
+
+
+def test_entry_message_links_pumpfun_only_for_its_tokens():
+    from memecoin.filters import Metrics
+    pump = "2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump"
+    msg = lambda m: entry_message(m, None, "PAPER_ENTRY", "scan", Metrics(), {}, None)  # noqa: E731
+    assert f"https://pump.fun/coin/{pump}" in msg(pump)
+    assert "pump.fun" not in msg(CLEAN) and f"https://gmgn.ai/sol/token/{CLEAN}" in msg(CLEAN)

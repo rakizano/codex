@@ -41,7 +41,8 @@ class AuditResult:
             "deterministic_verdict": self.verdict,
             "flags": self.flags,
             "metrics": {k: v for k, v in vars(self.metrics).items() if k != "extra_flags"},
-            "observations": self.observations,
+            # les identifiants sociaux sont du texte choisi par le créateur : jamais transmis au LLM
+            "observations": {k: v for k, v in self.observations.items() if not k.startswith("_")},
         }
 
 

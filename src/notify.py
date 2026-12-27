@@ -147,6 +147,23 @@ def build_notifier(settings, client: httpx.AsyncClient) -> Notifier:
     return tg if tg.enabled else GitHubNotifier(settings.alerts_github_token, settings.alerts_github_repo, client)
 
 
+INTERFACE = "https://raw.githack.com/rakizano/codex/bot-data/index.html"
+
+
+def learning_message(change: dict) -> str:
+    title = {"TESTING": "Nouvelle règle à l'essai", "PROMOTED": "Règle adoptée par le bot (sans argent réel)",
+             "RETIRED": "Règle abandonnée"}[change["status"]]
+    social = {"fresh": " Annonce de moins de 15 min.", "community": " Groupe Telegram de 200 membres ou plus.",
+              "clean": " Comptes sociaux jamais réutilisés."}.get(change["params"].get("social"), "")
+    st, p = change["stats"], change["params"]
+    lines = [f"🧠 {title} (n° {change['id']})", change["note"] or "",
+             f"Jetons de {p['min_age']:g} min à {p['max_age'] / 60:g} h, stop -{p['stop']:g} %, objectif +{p['tp']:g} %, "
+             f"{p['hold']:g} min au plus.{social}"]
+    if st.get("n"):
+        lines.append(f"Sur {st['n']} jetons nouveaux : {st['avg_pct']:+.1f} % par achat, coûts déduits.")
+    return "\n".join([*lines, INTERFACE])
+
+
 def _num(v, fmt: str, suffix: str = "") -> str:
     return f"{v:{fmt}}{suffix}" if isinstance(v, (int, float)) else "inconnu"
 
@@ -168,8 +185,11 @@ def entry_message(mint: str, symbol: str | None, final: str, source: str, metric
         f"1 h : prix {_num(obs.get('price_change_h1'), '+.0f', ' %')} · volume {_num(obs.get('volume_h1_usd'), ',.0f', ' $')}",
         f"Top 10 {_num(metrics.top10_holders_pct, '.1f', ' %')} · LP verrouillée {_num(metrics.lp_locked_pct, '.0f', ' %')}"
         f" · score RugCheck {_num(obs.get('rugcheck_score_normalised'), '.0f', '/100')} (bas = mieux)",
+        f"Voir et vérifier : {INTERFACE}#{mint}",
         "À vérifier à la main : bundles et clusters (Bubblemaps), non mesurés par le bot.",
+        *([f"https://pump.fun/coin/{mint}"] if mint.endswith("pump") else []),
         f"https://dexscreener.com/solana/{mint}",
+        f"https://gmgn.ai/sol/token/{mint}",
         f"https://rugcheck.xyz/tokens/{mint}",
         "Pas un conseil financier : passer les filtres n'exclut pas un rug.",
     ])
