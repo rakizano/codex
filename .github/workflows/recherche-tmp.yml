@@ -7,7 +7,7 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q numpy && python3 -u docs/recherche-long-terme/sonde.py
+      - run: pip install -q numpy && python3 -u docs/recherche-long-terme/kucoin.py

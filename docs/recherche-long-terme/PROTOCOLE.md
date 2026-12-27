@@ -68,3 +68,5 @@ Période : tout l'historique servi (bougies depuis mi-2021), rapportée en entie
 Réussite : gain annuel net > 0 sur l'ensemble ET depuis 2024-07, positif au stress sur l'ensemble, et >= 90 % des 30 tirages (25 % des cryptos retirées) positifs.
 Biais connu : contrats retirés de Gate peut-être absents ; leur nombre est rapporté.
 Règle de données (avant résultats) : hausse > x8 en un jour = changement de jeton, neutralisée et comptée ; les chutes sont gardées.
+Changement de plateforme avant tout résultat : Gate limite les taux à 180 jours. Réplication faite sur KuCoin (historique complet, contrats retirés servis),
+mêmes règles et mêmes critères ; bougies depuis 2020-06 si servies. Taux demandés seulement pour les 70 plus gros volumes du moment.
