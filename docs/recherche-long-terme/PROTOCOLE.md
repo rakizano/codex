@@ -61,3 +61,9 @@ RESULTATS DES CONTROLES H4 (détail : *.txt)
 
 RESULTAT 5 : EXAMEN ECHOUE de peu (août, n=405 : +5,6 %/achat, IC95 0..+11,7, P(<=0) 2,5 % pour un seuil de 1 % ; stress +1,8 % ; sans 5 meilleurs au stress -0,3 %).
 Un fichier sur 48 illisible (16 août), jetons concernés donc incomplets. Hors échantillon sept.-oct. : -5,7 %/achat.
+
+REPLICATION H4 SUR GATE (fixée avant toute lecture de ses données) : même règle, même forme directe (7 j étalés, 1 j de retard, 15 % de volatilité),
+prix, volumes et taux de Gate seulement ; 50 plus gros volumes 30 j. Noms : ceux des perpétuels Binance (retirés compris, si Gate les sert encore).
+Période : tout l'historique servi (bougies depuis mi-2021), rapportée en entier et depuis 2024-07. Coût 0,20 % par côté, stress 0,40 %.
+Réussite : gain annuel net > 0 sur l'ensemble ET depuis 2024-07, positif au stress sur l'ensemble, et >= 90 % des 30 tirages (25 % des cryptos retirées) positifs.
+Biais connu : contrats retirés de Gate peut-être absents ; leur nombre est rapporté.
