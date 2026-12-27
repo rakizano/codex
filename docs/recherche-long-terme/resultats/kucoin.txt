@@ -1,0 +1,13 @@
+fenêtre noms 476 servis 421 absents 55 ['ACT', 'ACX', 'AKRO', 'ATA', 'BABYDOGE', 'BEAMX', 'BONK', 'BSW', 'BTCST', 'BTS', 'BTTC', 'BZRX', 'CAT', 'CHEEMS', 'CHESS', 'COS', 'CTK', 'DEGO', 'DEXE', 'DF', 'DIA', 'EPIC', 'FIDA', 'FIO', 'GHST', 'GLM', 'HNT', 'LAYER', 'LEND', 'LOKA', 'LSK', 'LUMIA', 'NU', 'NULS', 'ONG', 'PUNDIX', 'QUICK', 'RED', 'REI', 'RLC', 'RONIN', 'RPL', 'SANTOS', 'SATS', 'SC', 'SCRT', 'SYN', 'SYS', 'TROY', 'TST', 'VELODROME', 'VTHO', 'YFII', '币安人生', '牛来'] 563 s
+servis mais retirés 95 ['A2Z', 'AERGO', 'AGIX', 'AI', 'ALPACA', 'ALPHA', 'AMB', 'ANC', 'AUDIO', 'BADGER', 'BAKE', 'BAL', 'BLZ', 'BNX', 'BOND', 'BTT', 'COCOS', 'COMBO', 'D', 'DAR', 'DENT', 'DGB', 'EOS', 'FIS', 'FLM', 'FORTH', 'FRONT', 'FTM', 'FTT', 'FUN']
+demandes de taux 6409
+1268 s ; bougies 2020-06-01 2026-12-26 cryptos par année {2020: 17, 2021: 80, 2022: 126, 2023: 230, 2024: 291, 2025: 374, 2026: 362} taux présents 0.996 volume médian BTC/j 491011806 taux BTC moyen/an 11.7%
+sauts > x8 en un jour neutralisés (changement de jeton) : 0 []
+KUCOIN règle figée         TOUT (2021-01-24) +3.7%/an Sh +0.30 DD -26% x1.24 | avant 2024-07 +12.2%/an Sh +0.76 DD -20% x1.49 | depuis -7.0%/an Sh -0.38 DD -26% x0.84
+frais doublés              TOUT (2021-01-24) -6.2%/an Sh -0.31 DD -51% x0.68 | avant 2024-07 +1.9%/an Sh +0.20 DD -34% x1.07 | depuis -16.4%/an Sh -1.06 DD -38% x0.64
+variation/j bornée 30 %    TOUT (2021-01-24) +1.8%/an Sh +0.19 DD -33% x1.11 | avant 2024-07 +12.3%/an Sh +0.77 DD -26% x1.49 | depuis -11.0%/an Sh -0.67 DD -32% x0.75
+sans intérêts              TOUT (2021-01-24) -13.1%/an Sh -0.77 DD -68% x0.43 | avant 2024-07 -2.4%/an Sh -0.06 DD -39% x0.92 | depuis -26.0%/an Sh -1.83 DD -54% x0.47
+positions tenues pendant un saut neutralisé : 0
+{2020: '+0%', 2021: '+31%', 2022: '-7%', 2023: '+22%', 2024: '+2%', 2025: '-6%', 2026: '-14%'}
+IC95 -10..+16 P(<=0) 0.381
+30 tirages : TOUT médiane +0.2 (10-90 % -4.9..+4.6) positifs 50% | depuis 2024-07 médiane -5.3 positifs 10%

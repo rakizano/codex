@@ -70,3 +70,7 @@ Biais connu : contrats retirés de Gate peut-être absents ; leur nombre est rap
 Règle de données (avant résultats) : hausse > x8 en un jour = changement de jeton, neutralisée et comptée ; les chutes sont gardées.
 Changement de plateforme avant tout résultat : Gate limite les taux à 180 jours. Réplication faite sur KuCoin (historique complet, contrats retirés servis),
 mêmes règles et mêmes critères ; bougies depuis 2020-06 si servies. Taux demandés seulement pour les 70 plus gros volumes du moment.
+
+RESULTAT DE LA REPLICATION H4 : ECHEC (resultats/kucoin.txt). KuCoin, 421 cryptos dont 95 contrats retirés, taux présents à 99,6 % :
+2021-2026 +3,7 %/an (IC95 -10..+16), depuis 2024-07 -7,0 %/an, frais doublés -6,2 %/an, 30 tirages : 50 % positifs (seuil 90 %).
+CONCLUSION : H4 n'est pas retenue. Le gain vu sur Binance ne se transpose pas à la plateforme accessible au bot. Aucune des 5 hypothèses n'est validée.
