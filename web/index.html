@@ -2,54 +2,77 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Veille memecoins</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Memecoins"><meta name="theme-color" content="#0b646d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Memecoins"><meta name="theme-color" content="#0c3f3b">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff3ef,#2a201c);--ink:light-dark(#1a1817,#f6e9e4);
---soft:light-dark(#64534d,#c2aca4);--line:light-dark(#d9b5aa,#4d3b34);--teal:light-dark(#0b646d,#5fc4cd);--claret:light-dark(#990f3d,#ff8aa9);--on:light-dark(#fff,#1c1512)}
+:root{color-scheme:light dark;--bg:light-dark(#eef2f0,#0e1514);--panel:light-dark(#fff,#182220);--ink:light-dark(#14211f,#e9f1ee);
+--soft:light-dark(#566561,#9db0ab);--line:light-dark(#dde5e2,#293633);--teal:light-dark(#0b6b62,#62d2bd);--claret:light-dark(#b3303f,#ff9393);--on:light-dark(#fff,#0e1514);
+--good:light-dark(#dcf1ea,#173a34);--bad:light-dark(#fbe4e4,#42242a);--hero:#0c3f3b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
-main,header,footer{max-width:1100px;margin:auto;padding:0 max(16px,4vw)}
-header{padding-top:28px}h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 6px;letter-spacing:-.02em}
-h2{font-size:22px;margin:36px 0 10px}p{max-width:68ch;margin:8px 0}.soft{color:var(--soft)}small{font-size:14px}
-nav{position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:2px solid var(--ink);margin-top:18px}
-nav div{max-width:1100px;margin:auto;padding:0 max(16px,4vw);display:flex;gap:4px;overflow-x:auto}
-nav button{border:0;background:none;color:var(--soft);font-weight:600;font-size:16px;line-height:1;font-family:inherit;padding:15px 12px;flex:none;cursor:pointer}
-nav button[aria-selected=true]{color:var(--on);background:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main,header,footer{max-width:880px;margin:auto;padding:0 16px}
+header{padding-top:26px;padding-bottom:16px}h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;margin:34px 0 10px}p{max-width:68ch;margin:8px 0}.soft{color:var(--soft)}small{font-size:14px}
+nav{position:sticky;top:0;background:var(--bg);z-index:2;padding:8px 0}
+nav div{max-width:880px;margin:auto;padding:0 16px;display:flex;gap:6px}
+nav button{border:0;background:none;color:var(--soft);font-weight:600;font-size:15px;line-height:1.1;font-family:inherit;padding:12px 16px;border-radius:99px;cursor:pointer;display:flex;gap:8px;align-items:center}
+nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--on);background:var(--teal)}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.figs{display:flex;flex-wrap:wrap;gap:14px 40px;margin:18px 0}.figs b{display:block;font-size:30px;line-height:1.1}
+.hero{background:var(--hero);color:#f1faf7;border-radius:24px;padding:22px 22px 12px;margin-top:8px}
+.hero .big{font-size:clamp(36px,10vw,54px);font-weight:700;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero small{color:#b4d3cc;display:block}.hero .usd{font-size:20px;font-weight:600;margin:4px 0 2px}
+#chart{margin-top:10px;touch-action:pan-y}#chart svg{width:100%;height:190px;display:block}#chart text{fill:#b4d3cc;font-size:13px}#tip{min-height:21px}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.figs>div{background:var(--panel);border-radius:18px;padding:14px}
+.figs b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.figs small{color:var(--soft);display:block;line-height:1.35}.figs p{grid-column:1/-1}
 .pos{color:var(--teal)}.neg{color:var(--claret)}
-svg{width:100%;height:230px;display:block}svg text{fill:var(--soft);font-size:13px}
-ul{list-style:none;padding:0;margin:0}li{border-top:1px solid var(--line);padding:11px 0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
-li>:first-child{flex:1 1 230px}#result li>:first-child{flex-basis:150px}code{font-size:14px;overflow-wrap:anywhere}a{color:var(--teal)}
-form{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}input{flex:1 1 260px}
-input,textarea{font-size:16px;line-height:1.4;font-family:inherit;padding:11px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:4px;width:100%}
-label{display:block;margin:12px 0;font-weight:600}label textarea{margin-top:5px;font-weight:400}
-.btn{font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;padding:13px 18px;border:0;border-radius:4px;background:var(--teal);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
-.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.verdict{background:var(--panel);padding:16px 18px;border-radius:4px}.verdict strong{font-size:26px;display:block}
-.links{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px}.links a{padding:8px 0}.tag{font-weight:700;flex:none}.tok{display:flex;gap:12px;align-items:center}.tok img,.tok i{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}.tok b{display:block;overflow-wrap:anywhere}.now{flex:0 1 auto;text-align:right;font-variant-numeric:tabular-nums}.now b{display:block;font-size:18px}.meta{flex:1 1 100%;color:var(--soft);font-size:14px}.links a{min-height:44px;display:inline-flex;align-items:center}footer{padding-block:44px;color:var(--soft)}
+ul{list-style:none;padding:0;margin:0}
+li{background:var(--panel);border-radius:18px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+li>:only-child{grid-column:1/-1}
+.tight{background:var(--panel);border-radius:18px;padding:2px 16px}.tight li{background:none;border-radius:0;padding:12px 0;margin:0;border-top:1px solid var(--line)}.tight li:first-child{border:0}
+.tight li:has(>:nth-child(3)){grid-template-columns:1fr auto 70px}.tight .tag{text-align:right}
+code{font-size:13px;color:var(--soft);overflow-wrap:anywhere}a{color:var(--teal)}
+.tok{display:flex;gap:12px;align-items:center}.tok img,.tok i{width:46px;height:46px;border-radius:14px;object-fit:cover;flex:none;background:var(--good);color:var(--teal);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:19px}
+.tok b{display:block;line-height:1.25;overflow-wrap:anywhere}
+.now{text-align:right;font-variant-numeric:tabular-nums}.now b{display:block;font-size:18px;line-height:1.3}.now small{color:var(--soft);display:block;line-height:1.3}.now small.pos{color:var(--teal)}.now small.neg{color:var(--claret)}.now b,.now small{white-space:nowrap}
+.pill{display:inline-block!important;border-radius:99px;padding:3px 11px;background:var(--line)}.pill.pos{background:var(--good)}.pill.neg{background:var(--bad)}
+.meta{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.45}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a,.chip{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);font:600 14px/1 ui-rounded,system-ui,sans-serif;text-decoration:none;color:var(--ink);background:none;cursor:pointer}
+.chip{background:var(--good);border-color:transparent;color:var(--teal)}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}input{flex:1 1 260px}
+input,textarea{font-size:16px;line-height:1.4;font-family:inherit;padding:14px 16px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;width:100%}
+label{display:block;margin:14px 0;font-weight:600}label :is(input,textarea){margin-top:6px;font-weight:400}::placeholder{color:var(--soft);opacity:1}
+.btn{font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;padding:15px 22px;border:0;border-radius:99px;background:var(--teal);color:var(--on);cursor:pointer}
+.btn.alt{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.verdict{background:var(--good);padding:20px;border-radius:20px;margin-bottom:12px}.verdict.no{background:var(--bad)}.verdict strong{font-size:26px;line-height:1.2;display:block;margin-bottom:4px}
+.note{background:var(--panel);border-radius:18px;padding:16px 18px;margin:0 0 12px;max-width:none}
+.gauge{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.gauge i{display:block;height:100%;background:var(--teal)}
+summary{cursor:pointer;font-weight:600;color:var(--teal);padding:12px 4px}.tag{font-weight:700}footer{padding-block:34px 44px;color:var(--soft)}
 [hidden]{display:none!important}
+@media(max-width:640px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav div{padding:0 6px;gap:2px}nav button{flex:1;flex-direction:column;gap:4px;font-size:12px;padding:7px 2px;border-radius:14px}nav button[aria-selected=true]{color:var(--teal);background:var(--good)}
+nav svg{width:23px;height:23px}footer{padding-bottom:110px}.acts,.acts .links{flex-wrap:nowrap;flex:none}.acts{overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.acts a,.acts .chip{flex:none}#f .btn{flex:1 1 100%}section>div:first-child>h2:first-child,section>h2:first-child{margin-top:8px}.tight li:has(>:nth-child(3)){grid-template-columns:1fr auto 44px}.figs>div{padding:12px}.figs b{font-size:18px}.figs small{font-size:13px}}
 </style>
 </head>
 <body>
 <header><h1 id="title">Veille memecoins</h1><p class="soft" id="fresh" role="status">Chargement des données du bot…</p></header>
 <nav><div role="tablist" id="tabs">
-<button role="tab" data-t="bot" aria-selected="true">Le bot</button>
-<button role="tab" data-t="audit" aria-selected="false">Analyser un jeton</button>
-<button role="tab" data-t="missed" aria-selected="false">Ratés et leçons</button>
-<button role="tab" data-t="rules" aria-selected="false">Règles</button>
+<button role="tab" data-t="bot" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg>Le bot</button>
+<button role="tab" data-t="audit" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Analyser</button>
+<button role="tab" data-t="missed" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Leçons</button>
+<button role="tab" data-t="rules" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Règles</button>
 </div></nav>
 <main>
 <section id="bot">
-  <div class="figs" id="figs"></div>
-  <div id="chart"></div><p class="soft" id="real"></p>
+  <div class="hero" id="hero" hidden><div id="sum"></div><div id="chart"></div><small id="tip" aria-live="off"></small></div>
+  <div class="figs" id="figs"></div><p class="soft" id="real"></p>
   <h2>Positions en cours</h2><ul id="open"></ul>
   <h2>Jetons qui ont passé les filtres</h2><p class="soft"><small>À vérifier sur Bubblemaps : le bot ne mesure pas les clusters ni les bundles.</small></p><ul id="passed"></ul>
-  <h2>Dernières ventes</h2><ul id="closed"></ul>
+  <h2>Dernières ventes</h2><ul id="closed"></ul><details id="more" hidden><summary>Voir les ventes précédentes</summary><ul id="older"></ul></details>
 </section>
 <section id="audit" hidden>
   <h2>Coller l'adresse du jeton (Solana)</h2>
@@ -68,9 +91,9 @@ label{display:block;margin:12px 0;font-weight:600}label textarea{margin-top:5px;
   <div class="row"><button class="btn" id="pm-go">Ouvrir dans Claude</button></div>
 </section>
 <section id="rules" hidden>
-  <h2>Ce qui élimine un jeton</h2><ul id="nogo"></ul>
+  <h2>Ce qui élimine un jeton</h2><ul class="tight" id="nogo"></ul>
   <h2>Avant de suivre une alerte</h2>
-  <ul><li><span>Comparez l'adresse du contrat sur Solscan : les copies sont fréquentes.</span></li>
+  <ul class="tight"><li><span>Comparez l'adresse du contrat sur Solscan : les copies sont fréquentes.</span></li>
   <li><span>Regardez Bubblemaps : cluster au-dessus de 30 % ou bundles au-dessus de 15 %, on passe.</span></li>
   <li><span>Un jeton reçu par un wallet connu n'est pas un achat : n'importe qui peut lui en envoyer.</span></li>
   <li><span>Fixez votre mise et votre sortie avant d'entrer, avec 10 % du budget dédié au maximum.</span></li></ul>
@@ -90,8 +113,8 @@ const MINT=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 /* Pump.fun seulement pour les jetons créés là-bas (leur adresse finit par « pump »). */
 const sites=m=>[...(m.endsWith("pump")?[["Pump.fun","https://pump.fun/coin/"+m]]:[]),["DexScreener","https://dexscreener.com/solana/"+m],["GMGN","https://gmgn.ai/sol/token/"+m],["Birdeye",`https://birdeye.so/token/${m}?chain=solana`]];
 const anchors=L=>`<span class="links">${L.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</span>`;
-const link=m=>MINT.test(m)?`<code>${m.slice(0,6)}…${m.slice(-4)}</code>${anchors(sites(m))}`:`<code>${esc(m)}</code>`;
-const pick=m=>MINT.test(m)?`<button class="btn alt" data-mint="${m}">Analyser</button>`:"";
+const short=m=>MINT.test(m)?`${m.slice(0,6)}…${m.slice(-4)}`:esc(m);
+const acts=(m,n=9)=>MINT.test(m)?`<span class="acts"><button class="chip" data-mint="${m}">Analyser</button>${anchors(sites(m).slice(0,n))}</span>`:"";
 const list=(id,rows,empty)=>{$(id).innerHTML=rows.length?rows.map(r=>`<li>${r}</li>`).join(""):`<li class="soft"><span>${empty}</span></li>`};
 const WORDS={PAIR_TOO_YOUNG:"Trop récent",PAIR_TOO_OLD:"Trop ancien",LOW_H1_ACTIVITY:"Peu d'échanges sur 1 h",LOW_M5_ACTIVITY:"Peu d'échanges sur 5 min",
 LOW_M5_VOLUME_USD:"Volume faible sur 5 min",WEAK_M5_BUY_PRESSURE:"Trop peu d'acheteurs",SUSPECT_WASH_OR_BOT_RATIO:"Activité artificielle probable",
@@ -105,7 +128,9 @@ const usd=v=>v>=1e6?num(v/1e6,1)+" M$":v>=1e3?num(v/1e3,0)+" k$":num(v,v<10?2:0)
 const money=(v,d=3)=>signed(v,d)+" SOL"+(sol?` (${signed(v*sol,2)} $)`:"");
 const ago=min=>min<90?num(min)+" min":min<2880?num(min/60)+" h":num(min/1440)+" j";
 /* Nom, logo et prix en direct. Le nom est choisi par le créateur du jeton : toujours échappé, logo du seul CDN DexScreener. */
-const token=m=>{const l=live[m];return`<span class="tok">${l?.img?`<img src="${esc(l.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:"<i></i>"}<span>${l?`<b>${esc(l.name)}</b>`:""}${link(m)}</span></span>`};
+const token=m=>{const l=live[m],n=l?.name||short(m);return`<span class="tok">${l?.img?`<img src="${esc(l.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-i="${esc([...n][0]||"?")}">`:`<i>${l?esc([...n][0]||"?"):"·"}</i>`}<span><b>${l?esc(n):"Jeton"}</b><code>${short(m)}</code></span></span>`};
+/* logo indisponible : initiale à la place */
+document.addEventListener("error",e=>{const t=e.target;if(t.matches?.(".tok img")){const i=document.createElement("i");i.textContent=t.dataset.i;t.replaceWith(i)}},true);
 const socialText=(s,ts)=>{if(!s)return"";const t=s.telegram,o=[];
   if(s.soc_profile_min!=null)o.push(`annoncé ${ago(s.soc_profile_min)} avant l'analyse`);
   if(s.soc_cto)o.push("repris par sa communauté");if(s.soc_ad)o.push("publicité payée");if(s.soc_boosts)o.push(`${num(s.soc_boosts)} boosts achetés`);
@@ -122,25 +147,30 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-mint]");if
 
 /* ---- Le bot ---- */
 function chart(closed){
-  const w=Math.max(300,$("chart").clientWidth),h=230,p=[...closed].reverse();let s=0;
-  const y=[0,...p.map(c=>s+=c.pnl_sol||0)],lo=Math.min(...y),hi=Math.max(...y),r=hi-lo||1;
-  const X=i=>8+i*(w-90)/(y.length-1),Y=v=>18+(hi-v)*(h-40)/r,col=s>=0?"var(--teal)":"var(--claret)";
-  $("chart").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Résultat cumulé : ${signed(s,3)} SOL sur ${p.length} ventes"><line x1="8" x2="${w-82}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" points="${y.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/><text x="${w-76}" y="${Y(s)+5}" style="fill:${col};font-weight:700">${signed(s,3)}</text><text x="8" y="${h-3}">Cumul en SOL, frais déduits</text></svg>`;
+  const w=Math.max(260,$("chart").clientWidth),h=190,p=[...closed].reverse();let s=0;
+  const y=[0,...p.map(c=>s+=c.pnl_sol||0)],lo=Math.min(...y),hi=Math.max(...y),r=hi-lo||1,last=y.length-1;
+  const X=i=>6+i*(w-12)/last,Y=v=>12+(hi-v)*(h-24)/r,col=s>=0?"#7fe3cf":"#ffaaa5",pts=y.map((v,i)=>X(i)+","+Y(v)).join(" ");
+  $("chart").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Résultat cumulé : ${signed(s,3)} SOL sur ${p.length} ventes"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#g)" points="${X(0)},${h} ${pts} ${X(last)},${h}"/><line x1="6" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".28" stroke-dasharray="3 5"/><polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/><circle id="dot" r="5.500" fill="${col}" stroke="#0c3f3b" stroke-width="2.500"/></svg>`;
+  const at=i=>{$("dot").setAttribute("cx",X(i));$("dot").setAttribute("cy",Y(y[i]));const c=p[i-1];$("tip").textContent=i===last?`Cumul de ${p.length} ventes, frais déduits. Glissez dessus pour le détail.`:c?`${when(c.closed_at)} : vente ${signed(c.pnl_pct,0)} %, cumul ${signed(y[i],3)} SOL`:"Départ"};
+  at(last);$("chart").onpointermove=e=>{const b=$("chart").getBoundingClientRect();at(Math.max(0,Math.min(last,Math.round((e.clientX-b.left-6)/((w-12)/last)))))};$("chart").onpointerleave=()=>at(last);
 }
 function render(){
   const s=D.summary,age=Math.max(0,Math.round((Date.now()/1000-(D.last_audit_at||D.exported_at))/60)),q=D.reality||{};
   const enough=!String(s.verdict).startsWith("PAS_ASSEZ");
   $("title").textContent=!enough?"Le bot n'a pas encore assez de recul":s.realized_pnl_sol>0?q.pnl_without_best2_sol<0?"Le bot est en gain, grâce à deux ventes":"Le bot est en gain":"Le bot est en perte";
-  $("fresh").textContent=`Prix réels, frais estimés déduits, aucun argent engagé. Dernier jeton examiné il y a ${age<120?age+" min":Math.round(age/60)+" h"}${age>420?". Le bot semble arrêté : voir l'onglet Actions sur GitHub.":"."}`;
-  $("figs").innerHTML=[[money(s.realized_pnl_sol),"résultat après frais"+(q.since?`, depuis le ${new Date(q.since*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}`:""),cls(s.realized_pnl_sol)],[money(s.realized_pnl_24h_sol),"sur 24 h",cls(s.realized_pnl_24h_sol)],
-    [num(s.win_rate_pct,0)+(s.win_rate_pct==null?"":" %"),s.breakeven_win_rate_observed_pct==null?"ventes gagnantes":`ventes gagnantes (il en faut ${num(s.breakeven_win_rate_observed_pct,0)} %)`,""],[num(s.closed_trades),"ventes",""]]
+  $("fresh").textContent=`Prix réels, frais estimés déduits, aucun argent engagé. Dernier jeton examiné il y a ${age<120?age+"\u00a0min":Math.round(age/60)+"\u00a0h"}${age>420?". Le bot semble arrêté : voir l'onglet Actions sur GitHub.":"."}`;
+  $("hero").hidden=!s.closed_trades;
+  $("sum").innerHTML=`<small>Résultat après frais${q.since?` depuis le ${new Date(q.since*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}`:""}</small><div class="big">${signed(s.realized_pnl_sol,3)} SOL</div>${sol?`<div class="usd">${signed(s.realized_pnl_sol*sol,2)} $</div>`:""}`;
+  $("figs").innerHTML=[[signed(s.realized_pnl_24h_sol,3),"SOL sur 24\u00a0h",cls(s.realized_pnl_24h_sol)],[num(s.win_rate_pct,0)+(s.win_rate_pct==null?"":" %"),s.breakeven_win_rate_observed_pct==null?"de ventes gagnantes":`gagnantes (seuil ${num(s.breakeven_win_rate_observed_pct,0)}\u00a0%)`,""],[num(s.closed_trades),"ventes au total",""]]
     .map(([a,b,c])=>`<div><b class="${c}">${a}</b><small>${b}</small></div>`).join("")+(s.circuit_breaker?`<p class="neg">Limite de perte atteinte : le bot n'achète plus pendant 24 h.</p>`:"");
   D.closed.length?chart(D.closed):$("chart").innerHTML="";
   $("real").innerHTML=q.fees_sol==null?"":`Mise moyenne ${num(q.avg_size_sol,3)} SOL${sol?` (${num(q.avg_size_sol*sol,2)} $)`:""}. Déjà déduits : ${num(q.fees_sol,3)} SOL de frais et pourboires, plus l'écart de prix réel à la revente.${q.pnl_without_best2_sol==null?"":` Sans ses deux meilleures ventes, le résultat serait de <b class="${cls(q.pnl_without_best2_sol)}">${money(q.pnl_without_best2_sol)}</b>.`}`;
   const quote=m=>{const l=live[m];return l?`<span class="now"><b>${usd(l.cap)}</b><small class="${cls(l.h1)}">${l.h1==null?"":signed(l.h1,0)+" % sur 1 h"}</small></span>`:""};
-  list("passed",D.passed.slice(0,12).map(a=>`${token(a.mint)}${quote(a.mint)}${pick(a.mint)}<span class="meta">Analysé le ${when(a.ts)}${socialText(a.social)?" · "+socialText(a.social):""}</span>`),"Aucun pour l'instant. C'est normal : presque tout est rejeté.");
-  list("open",D.open.map(p=>{const l=live[p.mint],c=l&&p.entry_price_usd?(l.price/p.entry_price_usd-1)*100:null;return`${token(p.mint)}${c==null?"":`<span class="now"><b class="${cls(c)}">${signed(c,1)} %</b><small>prix en direct, avant frais</small></span>`}<span class="meta">Mise ${num(p.size_sol,3)} SOL${sol?` (${num(p.size_sol*sol,2)} $)`:""} · depuis ${when(p.opened_at)} · meilleur gain ${signed(p.peak_pnl_pct,0)} %${p.stop_pct==null?"":` · vente forcée à ${num(p.stop_pct,0)} %`}</span>`}),"Aucune position ouverte.");
-  list("closed",D.closed.slice(0,12).map(p=>`${token(p.mint)}<span class="now"><b class="${cls(p.pnl_sol)}">${signed(p.pnl_pct,0)} %</b><small>${sol?signed(p.pnl_sol*sol,2)+" $":signed(p.pnl_sol,3)+" SOL"}</small></span><span class="meta">Vendu le ${when(p.closed_at)} après ${ago((p.closed_at-p.opened_at)/60)} · ${esc(word(p.exit_reason))}</span>`),"Aucune vente pour l'instant.");
+  list("passed",D.passed.slice(0,8).map(a=>`${token(a.mint)}${quote(a.mint)}<span class="meta">Analysé le ${when(a.ts)}${socialText(a.social)?" · "+socialText(a.social):""}</span>${acts(a.mint)}`),"Aucun pour l'instant. C'est normal : presque tout est rejeté.");
+  list("open",D.open.map(p=>{const l=live[p.mint],c=l&&p.entry_price_usd?(l.price/p.entry_price_usd-1)*100:null;return`${token(p.mint)}${c==null?"":`<span class="now"><b class="pill ${cls(c)}">${signed(c,1)} %</b><small>avant frais</small></span>`}<span class="meta">Mise ${num(p.size_sol,3)} SOL${sol?` (${num(p.size_sol*sol,2)} $)`:""} · depuis ${when(p.opened_at)} · meilleur gain ${signed(p.peak_pnl_pct,0)} %${p.stop_pct==null?"":` · vente forcée à ${num(p.stop_pct,0)} %`}</span>${acts(p.mint)}`}),"Aucune position ouverte.");
+  const sale=p=>`${token(p.mint)}<span class="now"><b class="pill ${cls(p.pnl_sol)}">${signed(p.pnl_pct,0)} %</b><small>${sol?signed(p.pnl_sol*sol,2)+" $":signed(p.pnl_sol,3)+" SOL"}</small></span><span class="meta">Vendu le ${when(p.closed_at)} après ${ago((p.closed_at-p.opened_at)/60)} · ${esc(word(p.exit_reason))}</span>${acts(p.mint,2)}`;
+  list("closed",D.closed.slice(0,5).map(sale),"Aucune vente pour l'instant.");
+  $("more").hidden=D.closed.length<6;list("older",D.closed.slice(5,30).map(sale),"");
   const t=D.thresholds;
   list("nogo",["Autorité mint ou freeze active","Revente impossible, ou taxe cachée",`Liquidité sous ${num(t.min_liquidity_usd)} $`,`Liquidité verrouillée à moins de ${num(t.min_lp_locked_pct)} %`,
     `Dix premiers détenteurs au-dessus de ${num(t.max_top10_pct)} %`,`Réseau d'insiders : ${num(t.insider_max_holding_pct)} % de l'offre ou ${num(t.insider_max_wallets)} wallets`,"Risque « danger » sur RugCheck","Donnée indispensable manquante"].map(x=>`<span>${x}</span>`),"");
@@ -149,26 +179,27 @@ function render(){
   if(!m){$("pm").innerHTML="<h2>Suivi désactivé</h2>";return}
   $("pm").innerHTML=`<h2>${m.measured?`${m.missed} hausse${m.missed>1?"s":""} manquée${m.missed>1?"s":""} sur ${m.measured} jetons écartés`:"Pas encore de jeton suivi pendant 24 h"}</h2>
   <p class="soft">Compte les jetons sains, écartés par la sélection, qui ont ensuite atteint x${num(m.target_x,1)} en 24 h sans toucher d'abord le stop.${m.rose_after_stop?` ${m.rose_after_stop} autre(s) ont monté après un creux qui aurait déclenché le stop.`:""}</p>
-  ${m.top_missed.length?`<h2>Les plus fortes</h2><ul>${m.top_missed.map(c=>`<li><span>${link(c.mint)}<small>Écarté : ${esc(c.t0.reasons.map(word).join(", "))}</small></span><small>${when(c.t0.ts)}</small><span class="tag">x${num(c.outcome.peak_x,1)} en ${num(c.outcome.min_to_peak)} min, puis x${num(c.outcome.last_x,1)}</span></li>`).join("")}</ul>`:""}`;
+  ${m.top_missed.length?`<h2>Les plus fortes</h2><ul>${m.top_missed.slice(0,10).map(c=>`<li>${token(c.mint)}<span class="now"><b class="pill pos">x${num(c.outcome.peak_x,1)}</b><small>en ${ago(c.outcome.min_to_peak)}</small></span><span class="meta">Vu le ${when(c.t0.ts)}, écarté : ${esc(c.t0.reasons.map(word).join(", ").toLowerCase())}. Après 24 h : x${num(c.outcome.last_x,1)}.</span>${acts(c.mint)}</li>`).join("")}</ul>`:""}`;
 }
 /* ---- Ce que le bot apprend ---- */
 function learned(){
   const L=D.learning,e=L?.explain;if(!e){$("learn").innerHTML="";return}
   const r=e.rejected,f=e.announced_fresh,o=e.announced_stale,rate=x=>num(100*x.doubled/x.n)+" %";
   const S={TESTING:"À l'essai",PROMOTED:"Adoptée",RETIRED:"Abandonnée"},P=[...L.policies].reverse();
-  const desc=p=>`Jetons de ${num(p.min_age)} min à ${ago(p.max_age)}${{fresh:", annoncés depuis moins de 15 min",community:", groupe Telegram d'au moins 200 membres",clean:", comptes sociaux jamais réutilisés"}[p.social]||""}. Vente à −${num(p.stop)} %, +${num(p.tp)} % ou après ${num(p.hold)} min.`;
+  const desc=p=>`Jetons de ${num(p.min_age)} min à ${ago(p.max_age)}${{fresh:", annoncés depuis moins de 15 min",community:", groupe Telegram d'au moins 200 membres",clean:", comptes sociaux jamais réutilisés"}[p.social]||""}. Vente à −${num(p.stop)} %, +${num(p.tp)}\u00a0% ou après ${num(p.hold)} min.`;
   $("learn").innerHTML=`<h2>Pourquoi le bot laisse passer des gagnants</h2>
-  ${r.n?`<p>${num(r.doubled)} des ${num(r.n)} jetons sains écartés ont doublé en ${num(e.window_h)} h. Mais les acheter tous aurait donné <b class="${cls(r.avg_if_all_bought_pct)}">${signed(r.avg_if_all_bought_pct,1)} % par achat</b> en moyenne, frais compris : les perdants coûtent plus que les gagnants ne rapportent.</p>
-  <ul>${Object.entries(e.by_reason).slice(0,8).map(([k,d])=>`<li><span>${esc(word(k))}<br><small class="soft">${num(d.doubled)} sur ${num(d.n)} ont doublé</small></span><span class="now"><b class="${cls(d.avg_if_all_bought_pct)}">${signed(d.avg_if_all_bought_pct,1)} %</b><small>par achat, si tous achetés</small></span></li>`).join("")}</ul>`:"<p>Pas encore assez de jetons suivis.</p>"}
-  ${f?.n>=20&&o?.n>=20?`<h2>L'effet des annonces</h2><p>Un jeton annoncé depuis moins de 15 min double dans ${rate(f)} des cas, contre ${rate(o)} quand l'annonce est plus ancienne. Acheter tous les premiers donne pourtant ${signed(f.avg_if_all_bought_pct,1)} % par achat, et ${signed(o.avg_if_all_bought_pct,1)} % pour les autres.</p>`:""}
+  ${r.n?`<p class="note">${num(r.doubled)} des ${num(r.n)} jetons sains écartés ont doublé en ${num(e.window_h)} h. Mais les acheter tous aurait donné <b class="${cls(r.avg_if_all_bought_pct)}">${signed(r.avg_if_all_bought_pct,1)} % par achat</b> en moyenne, frais compris : les perdants coûtent plus que les gagnants ne rapportent.</p>
+  <p class="soft">Résultat moyen si le bot achetait tous les jetons écartés pour ce motif :</p>
+  <ul class="tight">${Object.entries(e.by_reason).slice(0,8).map(([k,d])=>`<li><span>${esc(word(k))}<br><small class="soft">${num(d.doubled)} sur ${num(d.n)} ont doublé</small></span><span class="now"><b class="${cls(d.avg_if_all_bought_pct)}">${signed(d.avg_if_all_bought_pct,1)} %</b><small>par achat</small></span></li>`).join("")}</ul>`:"<p>Pas encore assez de jetons suivis.</p>"}
+  ${f?.n>=20&&o?.n>=20?`<h2>L'effet des annonces</h2><p class="note">Un jeton annoncé depuis moins de 15 min double dans ${rate(f)} des cas, contre ${rate(o)} quand l'annonce est plus ancienne. Acheter tous les premiers donne pourtant ${signed(f.avg_if_all_bought_pct,1)} % par achat, et ${signed(o.avg_if_all_bought_pct,1)} % pour les autres.</p>`:""}
   <h2>Règles que le bot teste</h2><p class="soft">Chaque semaine au plus, le bot propose une règle tirée du passé, puis la juge sur des jetons apparus après. Il ne l'adopte que si elle gagne sur au moins ${num(L.milestone)} achats, et la retire si elle se remet à perdre. Les filtres anti-arnaque ne changent jamais.</p>
-  <ul>${P.length?P.map(p=>`<li><span>${desc(p.params)}${p.note?`<br><small class="soft">${esc(p.note)}</small>`:""}</span><span class="now"><b>${S[p.status]||""}</b><small>${p.stats.n?`${num(p.stats.n)} achats, ${signed(p.stats.avg_pct,1)} % en moyenne`:"0 achat jugé"}</small></span></li>`).join(""):`<li class="soft"><span>Aucune pour l'instant.</span></li>`}</ul>`;
+  <ul>${P.length?P.map(p=>`<li><span>${desc(p.params)}${p.note?`<br><small class="soft">${esc(p.note)}</small>`:""}</span><span class="now"><b class="pill ${p.status==="PROMOTED"?"pos":p.status==="RETIRED"?"neg":""}">${S[p.status]||""}</b><small>${p.stats.n?`${num(p.stats.n)} achats, ${signed(p.stats.avg_pct,1)} % en moyenne`:"0 achat jugé"}</small></span><span class="gauge" role="img" aria-label="${num(p.stats.n||0)} achats jugés sur ${num(p.stats.next_check_at||L.milestone)} avant le prochain contrôle"><i style="width:${Math.min(100,100*(p.stats.n||0)/(p.stats.next_check_at||L.milestone))}%"></i></span></li>`).join(""):`<li class="soft"><span>Aucune pour l'instant.</span></li>`}</ul>`;
 }
-/* Prix en direct : une requête groupée (30 jetons) toutes les 30 s, seulement si l'onglet est visible. */
+/* Prix en direct : requêtes groupées (30 jetons chacune) toutes les 30 s, seulement si l'onglet est visible. */
 async function prices(){
   if(!D||document.hidden)return;
-  const ms=[...new Set([SOL,...D.open.map(x=>x.mint),...D.passed.slice(0,12).map(x=>x.mint),...D.closed.slice(0,12).map(x=>x.mint)])].filter(m=>MINT.test(m)).slice(0,30);
-  try{const best={};for(const p of await getJson("https://api.dexscreener.com/tokens/v1/solana/"+ms.join(","))){const a=p?.baseToken?.address,q=F(p?.liquidity?.usd)||0;if(a&&(!best[a]||q>best[a].q))best[a]={q,p}}
+  const ms=[...new Set([SOL,...D.open.map(x=>x.mint),...D.passed.slice(0,12).map(x=>x.mint),...D.closed.slice(0,30).map(x=>x.mint),...(D.postmortem?.top_missed||[]).slice(0,10).map(x=>x.mint)])].filter(m=>MINT.test(m));
+  try{const best={},packs=[];for(let i=0;i<ms.length;i+=30)packs.push(getJson("https://api.dexscreener.com/tokens/v1/solana/"+ms.slice(i,i+30).join(",")));for(const p of(await Promise.all(packs)).flat()){const a=p?.baseToken?.address,q=F(p?.liquidity?.usd)||0;if(a&&(!best[a]||q>best[a].q))best[a]={q,p}}
     if(best[SOL])sol=F(best[SOL].p.priceUsd);
     for(const[a,{p}]of Object.entries(best)){const img=String(p.info?.imageUrl||"");live[a]={price:F(p.priceUsd),cap:F(p.marketCap)??F(p.fdv),h1:F(p.priceChange?.h1),name:String(p.baseToken.name||p.baseToken.symbol||"").slice(0,40),img:img.startsWith("https://cdn.dexscreener.com/")?img.replace("width=800&height=800","width=96&height=96"):""}}
     render()}catch{}
@@ -228,11 +259,11 @@ async function analyse(m){
   const seen=D&&[...D.passed.map(x=>({...x,flags:[],ok:1})),...D.rejected].filter(x=>x.mint===m).sort((x,y)=>y.ts-x.ts)[0];
   const verdict=bad.length?"Rejet":unk.length?"Rejet : données manquantes":"À vérifier à la main";
   const facts=C.map(c=>`- ${c.name} : ${c.text} (${c.state})`).join("\n")+"\n"+soc.map(([k,v])=>`- ${k} : ${v}`).join("\n")+"\n"+Object.entries(info).map(([k,v])=>`- ${k} : ${v??"INCONNU"}`).join("\n");
-  out.innerHTML=`<div class="verdict"><strong class="${bad.length||unk.length?"neg":"pos"}">${verdict}</strong>${bad.length?esc(bad.map(c=>c.name.toLowerCase()).join(", ")):unk.length?esc("Non lu : "+unk.map(c=>c.name.toLowerCase()).join(", ")):"Les contrôles automatiques passent. La revente réelle, les clusters et les bundles restent à vérifier."}</div>
-  <ul>${C.map(c=>`<li><span>${esc(c.name)}</span><span>${esc(c.text)}</span><span class="tag ${c.state==="OK"?"pos":"neg"}">${c.state==="OK"?"OK":c.state==="NON"?"Non":"Inconnu"}</span></li>`).join("")}</ul>
+  out.innerHTML=`<div class="verdict ${bad.length||unk.length?"no":""}"><strong class="${bad.length||unk.length?"neg":"pos"}">${verdict}</strong>${bad.length?esc(bad.map(c=>c.name.toLowerCase()).join(", ")):unk.length?esc("Non lu : "+unk.map(c=>c.name.toLowerCase()).join(", ")):"Les contrôles automatiques passent. La revente réelle, les clusters et les bundles restent à vérifier."}</div>
+  <ul class="tight">${C.map(c=>`<li><span>${esc(c.name)}</span><span>${esc(c.text)}</span><span class="tag ${c.state==="OK"?"pos":"neg"}">${c.state==="OK"?"OK":c.state==="NON"?"Non":"Inconnu"}</span></li>`).join("")}</ul>
   ${seen?`<p>Le bot l'a vu le ${when(seen.ts)} : ${seen.ok?"filtres passés":"écarté ("+esc(seen.flags.map(word).join(", "))+")"}.</p>`:""}
   <div class="row"><button class="btn" id="m1">Analyse complète avec Claude</button><button class="btn alt" id="m2">Avocat du diable</button></div>
-  <h2>Réseaux et annonces</h2><ul>${soc.map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>${socials.length?anchors(socials.map(s=>[netName(s)+(/\/status\//.test(s.url)?" (simple post)":""),esc(s.url)])):""}
+  <h2>Réseaux et annonces</h2><ul class="tight">${soc.map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>${socials.length?anchors(socials.map(s=>[netName(s)+(/\/status\//.test(s.url)?" (simple post)":""),esc(s.url)])):""}
   <p class="soft"><small>Une annonce payée prouve un budget, pas une communauté. Regardez si de vraies personnes répondent.</small></p>
   <h2>Voir le jeton</h2>${anchors([...sites(m),["Bubblemaps","https://app.bubblemaps.io/sol/token/"+m],["RugCheck","https://rugcheck.xyz/tokens/"+m],["Solscan","https://solscan.io/token/"+m]])}`;
   const data=`Jeton Solana : ${m}\nRelevé le ${new Date().toLocaleString("fr-FR")} (DexScreener, RugCheck) :\n${facts}`;
