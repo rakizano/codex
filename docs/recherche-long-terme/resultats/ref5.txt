@@ -1,0 +1,12 @@
+=====
+sans 1 meilleures ET 1 pires       CONSTR  +23.6%/an Sh +1.37 DD -16% x1.70 | VALID   +7.0%/an Sh +0.48 DD -18% x1.11 | EXAMEN  +23.6%/an Sh +1.32 DD -24% x1.67
+sans 5 meilleures ET 5 pires       CONSTR  +24.1%/an Sh +1.40 DD -16% x1.72 | VALID   +6.8%/an Sh +0.47 DD -18% x1.10 | EXAMEN  +21.5%/an Sh +1.23 DD -21% x1.60
+ALPACA [('2025-04-30', np.float64(0.173), np.float64(-0.005), 5.2), ('2025-04-28', np.float64(0.012), np.float64(0.007), 0.38), ('2026-01-28', np.float64(0.0), np.float64(-0.0), 0.0), ('2026-01-31', np.float64(0.0), np.float64(-0.0), 0.0)]
+jour 0                             CONSTR   +9.0%/an Sh +0.60 DD -24% x1.24 | VALID  +10.6%/an Sh +0.66 DD -20% x1.16 | EXAMEN  +31.5%/an Sh +1.53 DD -11% x1.94
+jour 1                             CONSTR  +28.4%/an Sh +1.51 DD -19% x1.87 | VALID   +2.4%/an Sh +0.22 DD -17% x1.04 | EXAMEN  +39.0%/an Sh +1.72 DD -8% x2.21
+jour 2                             CONSTR  +27.5%/an Sh +1.38 DD -17% x1.84 | VALID   -0.2%/an Sh +0.07 DD -18% x1.00 | EXAMEN  +23.6%/an Sh +1.27 DD -22% x1.67
+jour 3                             CONSTR  +14.7%/an Sh +0.87 DD -31% x1.41 | VALID  -13.3%/an Sh -0.67 DD -33% x0.81 | EXAMEN  +15.5%/an Sh +0.93 DD -22% x1.42
+jour 4                             CONSTR  +10.9%/an Sh +0.70 DD -25% x1.30 | VALID   +1.9%/an Sh +0.20 DD -22% x1.03 | EXAMEN  +18.1%/an Sh +1.05 DD -25% x1.49
+jour 5                             CONSTR  +18.3%/an Sh +1.08 DD -19% x1.52 | VALID  +23.7%/an Sh +1.30 DD -17% x1.37 | EXAMEN  +23.8%/an Sh +1.33 DD -18% x1.67
+jour 6                             CONSTR  +23.6%/an Sh +1.37 DD -16% x1.70 | VALID   +7.8%/an Sh +0.52 DD -18% x1.12 | EXAMEN  +33.4%/an Sh +1.55 DD -11% x2.01
+7 jours étalés (moyenne)           CONSTR  +19.1%/an Sh +1.25 DD -21% x1.55 | VALID   +4.6%/an Sh +0.37 DD -18% x1.07 | EXAMEN  +26.8%/an Sh +1.60 DD -14% x1.77

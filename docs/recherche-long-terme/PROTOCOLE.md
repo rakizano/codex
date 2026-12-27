@@ -52,3 +52,12 @@ Limite connue : août précède l'entraînement. Réussite : moyenne nette > 0 a
 Décision avant examen H4 : FUND.
 RESULTAT 4 : FUND passe l'examen (ex4.txt). Suite = tentatives de réfutation, sans changer le réglage.
 Forme en direct (décidée pour la robustesse, pas pour le score) : moyenne des 7 derniers portefeuilles quotidiens, exécution avec 1 jour de retard, taux recalculés depuis la prime horaire.
+
+RESULTATS DES CONTROLES H4 (détail : *.txt)
+- Examen : +33,4 %/an, P(<=0) 0,4 %. Forme utilisable (étalée 7 j, 1 j de retard) : examen +27 %/an, 2020-2026 +15,8 %/an, pire baisse -23 %, 925 j sous un sommet.
+- 30 tirages en retirant 25 % des cryptos : 2020-2026 médiane +12,3 %/an, 30/30 positifs, pire baisse médiane -30 % ; frais doublés +2,1 %/an.
+- Très sensible à la précision des taux : avec des taux estimés, examen +3 à +6 %/an seulement. Validation 2023 - mi-2024 médiane -3,5 %/an.
+- API Binance refusée depuis GitHub Actions (451) ; OKX, Bitget, Gate et Hyperliquid répondent. Stratégie NON testée sur leurs taux.
+
+RESULTAT 5 : EXAMEN ECHOUE de peu (août, n=405 : +5,6 %/achat, IC95 0..+11,7, P(<=0) 2,5 % pour un seuil de 1 % ; stress +1,8 % ; sans 5 meilleurs au stress -0,3 %).
+Un fichier sur 48 illisible (16 août), jetons concernés donc incomplets. Hors échantillon sept.-oct. : -5,7 %/achat.

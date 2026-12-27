@@ -1,0 +1,9 @@
+taux : couverture 0.982 corr 0.200 écart médian/an 10.28% moyenne vraie -10.08% estimée -11.81%
+jours où le seuil de vente tombe sur une égalité : 8% taille moyenne du groupe 2
+égalités au hasard 0   CONSTR  +12.2%/an Sh +0.81 DD -21% x1.33 | VALID   +4.6%/an Sh +0.36 DD -20% x1.07 | EXAMEN  +26.8%/an Sh +1.50 DD -16% x1.77
+égalités au hasard 1   CONSTR  +11.5%/an Sh +0.77 DD -22% x1.31 | VALID   +5.3%/an Sh +0.40 DD -20% x1.08 | EXAMEN  +26.6%/an Sh +1.49 DD -16% x1.77
+égalités au hasard 2   CONSTR  +12.0%/an Sh +0.80 DD -22% x1.33 | VALID   +5.1%/an Sh +0.39 DD -20% x1.08 | EXAMEN  +26.7%/an Sh +1.50 DD -16% x1.77
+égalités au hasard 3   CONSTR  +12.1%/an Sh +0.80 DD -22% x1.33 | VALID   +5.2%/an Sh +0.40 DD -19% x1.08 | EXAMEN  +26.7%/an Sh +1.50 DD -16% x1.77
+égalités au hasard 4   CONSTR  +12.0%/an Sh +0.79 DD -22% x1.33 | VALID   +4.9%/an Sh +0.38 DD -20% x1.07 | EXAMEN  +26.6%/an Sh +1.49 DD -16% x1.77
+égalités inversées     CONSTR  +11.4%/an Sh +0.76 DD -22% x1.31 | VALID   +4.5%/an Sh +0.36 DD -20% x1.07 | EXAMEN  +26.1%/an Sh +1.47 DD -16% x1.75
+volume seul            CONSTR  -13.7%/an Sh -0.83 DD -41% x0.69 | VALID   -9.2%/an Sh -0.50 DD -24% x0.87 | EXAMEN  +16.3%/an Sh +1.01 DD -18% x1.44
