@@ -263,7 +263,7 @@ fonctionnent mais répondent `PAS_ASSEZ_DE_DONNEES` — il faut plusieurs jours 
 
 https://raw.githack.com/rakizano/codex/bot-data/index.html
 
-Positions et prix en direct, résultats en SOL et en dollars (aucun argent engagé), analyse d'un jeton avec ses annonces
+Positions et prix en direct, résultats ramenés à 100 € confiés au bot (aucun argent engagé), analyse d'un jeton avec ses annonces
 (DexScreener, RugCheck, puis Claude en un clic), gagnants ratés, règles à l'essai. `…/index.html#<adresse>` ouvre
 directement un jeton. Sur téléphone : *Partager → Sur l'écran d'accueil*. Rien à installer. Les données viennent de la branche `bot-data`, republiée toutes les 10 min par
 `paper-test` et à chaque modification de l'interface par `dashboard` ; elles sont publiques, comme le dépôt.

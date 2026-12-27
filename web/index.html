@@ -122,10 +122,12 @@ DECELERATING_VOLUME:"Volume qui ralentit",DUMPING_H1:"Prix en chute",PARABOLIC_H
 STOP_LOSS:"stop de perte",TRAILING_STOP:"stop suiveur",POST_TP1_FLOOR:"plancher après premier gain",STAGNATION:"prix immobile",TIME_STOP:"durée maximale",
 STALE_ANNOUNCEMENT:"Annonce trop ancienne",SMALL_COMMUNITY:"Communauté trop petite",REUSED_SOCIAL_ACCOUNT:"Compte social déjà utilisé",UNKNOWN_VOLUME_M5_USD:"Volume inconnu",UNKNOWN_MCAP_USD:"Capitalisation inconnue",UNKNOWN_BUYS_M5:"Achats inconnus",UNKNOWN_SELLS_M5:"Ventes inconnues",TAKE_PROFIT:"objectif atteint",NO_EXIT_ROUTE:"revente impossible"};
 const word=f=>{const k=String(f).split(/[(<]/)[0];return WORDS[k]||k.replaceAll("_"," ").toLowerCase()};
-let D=null,sol=null;
-const SOL="So11111111111111111111111111111111111111112",live={};
+let D=null;
+/* Tout est ramené à 100 € confiés au bot : il mise une part fixe de son capital, donc les résultats sont
+   proportionnels. Le capital est compté en euros ; la variation du cours du SOL n'entre pas en compte. */
+const START=100,K=()=>START/(D.bankroll_start_sol||1),eur=v=>num(v,2)+"\u00a0€",gain=v=>(v>0?"+":"")+eur(v*K());
+const live={};
 const usd=v=>v>=1e6?num(v/1e6,1)+" M$":v>=1e3?num(v/1e3,0)+" k$":num(v,v<10?2:0)+" $";
-const money=(v,d=3)=>signed(v,d)+" SOL"+(sol?` (${signed(v*sol,2)} $)`:"");
 const ago=min=>min<90?num(min)+" min":min<2880?num(min/60)+" h":num(min/1440)+" j";
 /* Nom, logo et prix en direct. Le nom est choisi par le créateur du jeton : toujours échappé, logo du seul CDN DexScreener. */
 const token=m=>{const l=live[m],n=l?.name||short(m);return`<span class="tok">${l?.img?`<img src="${esc(l.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-i="${esc([...n][0]||"?")}">`:`<i>${l?esc([...n][0]||"?"):"·"}</i>`}<span><b>${l?esc(n):"Jeton"}</b><code>${short(m)}</code></span></span>`};
@@ -150,25 +152,26 @@ function chart(closed){
   const w=Math.max(260,$("chart").clientWidth),h=190,p=[...closed].reverse();let s=0;
   const y=[0,...p.map(c=>s+=c.pnl_sol||0)],lo=Math.min(...y),hi=Math.max(...y),r=hi-lo||1,last=y.length-1;
   const X=i=>6+i*(w-12)/last,Y=v=>12+(hi-v)*(h-24)/r,col=s>=0?"#7fe3cf":"#ffaaa5",pts=y.map((v,i)=>X(i)+","+Y(v)).join(" ");
-  $("chart").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Résultat cumulé : ${signed(s,3)} SOL sur ${p.length} ventes"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#g)" points="${X(0)},${h} ${pts} ${X(last)},${h}"/><line x1="6" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".28" stroke-dasharray="3 5"/><polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/><circle id="dot" r="5.500" fill="${col}" stroke="#0c3f3b" stroke-width="2.500"/></svg>`;
-  const at=i=>{$("dot").setAttribute("cx",X(i));$("dot").setAttribute("cy",Y(y[i]));const c=p[i-1];$("tip").textContent=i===last?`Cumul de ${p.length} ventes, frais déduits. Glissez dessus pour le détail.`:c?`${when(c.closed_at)} : vente ${signed(c.pnl_pct,0)} %, cumul ${signed(y[i],3)} SOL`:"Départ"};
+  $("chart").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${eur(START)} de départ, ${eur(START+s*K())} après ${p.length} ventes"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#g)" points="${X(0)},${h} ${pts} ${X(last)},${h}"/><line x1="6" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".28" stroke-dasharray="3 5"/><polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/><circle id="dot" r="5.500" fill="${col}" stroke="#0c3f3b" stroke-width="2.500"/></svg>`;
+  const at=i=>{$("dot").setAttribute("cx",X(i));$("dot").setAttribute("cy",Y(y[i]));const c=p[i-1];$("tip").textContent=i===last?`${p.length} ventes, frais déduits. Glissez dessus pour le détail.`:c?`${when(c.closed_at)} : vente ${signed(c.pnl_pct,0)} %, capital ${eur(START+y[i]*K())}`:`Départ : ${eur(START)}`};
   at(last);$("chart").onpointermove=e=>{const b=$("chart").getBoundingClientRect();at(Math.max(0,Math.min(last,Math.round((e.clientX-b.left-6)/((w-12)/last)))))};$("chart").onpointerleave=()=>at(last);
 }
 function render(){
   const s=D.summary,age=Math.max(0,Math.round((Date.now()/1000-(D.last_audit_at||D.exported_at))/60)),q=D.reality||{};
   const enough=!String(s.verdict).startsWith("PAS_ASSEZ");
-  $("title").textContent=!enough?"Le bot n'a pas encore assez de recul":s.realized_pnl_sol>0?q.pnl_without_best2_sol<0?"Le bot est en gain, grâce à deux ventes":"Le bot est en gain":"Le bot est en perte";
-  $("fresh").textContent=`Prix réels, frais estimés déduits, aucun argent engagé. Dernier jeton examiné il y a ${age<120?age+"\u00a0min":Math.round(age/60)+"\u00a0h"}${age>420?". Le bot semble arrêté : voir l'onglet Actions sur GitHub.":"."}`;
+  $("title").textContent=!enough?"Le bot n'a pas encore assez de recul":`100\u00a0€ confiés au bot seraient devenus ${eur(START+s.realized_pnl_sol*K())}`;
+  $("fresh").textContent=`Simulation sur prix réels, aucun argent engagé. Dernier jeton examiné il y a ${age<120?age+"\u00a0min":Math.round(age/60)+"\u00a0h"}${age>420?". Le bot semble arrêté : voir l'onglet Actions sur GitHub.":"."}`;
   $("hero").hidden=!s.closed_trades;
-  $("sum").innerHTML=`<small>Résultat après frais${q.since?` depuis le ${new Date(q.since*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}`:""}</small><div class="big">${signed(s.realized_pnl_sol,3)} SOL</div>${sol?`<div class="usd">${signed(s.realized_pnl_sol*sol,2)} $</div>`:""}`;
-  $("figs").innerHTML=[[signed(s.realized_pnl_24h_sol,3),"SOL sur 24\u00a0h",cls(s.realized_pnl_24h_sol)],[num(s.win_rate_pct,0)+(s.win_rate_pct==null?"":" %"),s.breakeven_win_rate_observed_pct==null?"de ventes gagnantes":`gagnantes (seuil ${num(s.breakeven_win_rate_observed_pct,0)}\u00a0%)`,""],[num(s.closed_trades),"ventes au total",""]]
+  let run=0,low=0;for(const c of[...D.closed].reverse())low=Math.min(low,run+=c.pnl_sol||0);
+  $("sum").innerHTML=`<small>Parti de ${eur(START)}${q.since?` le ${new Date(q.since*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}`:""}</small><div class="big">${eur(START+s.realized_pnl_sol*K())}</div><div class="usd">${gain(s.realized_pnl_sol)}, frais déduits</div>`;
+  $("figs").innerHTML=[[gain(s.realized_pnl_24h_sol),"sur 24\u00a0h",cls(s.realized_pnl_24h_sol)],[eur(START+low*K()),"au plus bas",""],[num(s.win_rate_pct,0)+(s.win_rate_pct==null?"":"\u00a0%"),"de ventes gagnantes",""]]
     .map(([a,b,c])=>`<div><b class="${c}">${a}</b><small>${b}</small></div>`).join("")+(s.circuit_breaker?`<p class="neg">Limite de perte atteinte : le bot n'achète plus pendant 24 h.</p>`:"");
   D.closed.length?chart(D.closed):$("chart").innerHTML="";
-  $("real").innerHTML=q.fees_sol==null?"":`Mise moyenne ${num(q.avg_size_sol,3)} SOL${sol?` (${num(q.avg_size_sol*sol,2)} $)`:""}. Déjà déduits : ${num(q.fees_sol,3)} SOL de frais et pourboires, plus l'écart de prix réel à la revente.${q.pnl_without_best2_sol==null?"":` Sans ses deux meilleures ventes, le résultat serait de <b class="${cls(q.pnl_without_best2_sol)}">${money(q.pnl_without_best2_sol)}</b>.`}`;
+  $("real").innerHTML=q.fees_sol==null?"":`Environ ${eur(q.avg_size_sol*K())} misés par achat. Déjà déduits : ${eur(q.fees_sol*K())} de frais et pourboires, plus l'écart de prix réel à la revente.${q.pnl_without_best2_sol==null?"":` <b class="${cls(q.pnl_without_best2_sol)}">Sans ses deux meilleures ventes, il resterait ${eur(START+q.pnl_without_best2_sol*K())}.</b>`}`;
   const quote=m=>{const l=live[m];return l?`<span class="now"><b>${usd(l.cap)}</b><small class="${cls(l.h1)}">${l.h1==null?"":signed(l.h1,0)+" % sur 1 h"}</small></span>`:""};
   list("passed",D.passed.slice(0,8).map(a=>`${token(a.mint)}${quote(a.mint)}<span class="meta">Analysé le ${when(a.ts)}${socialText(a.social)?" · "+socialText(a.social):""}</span>${acts(a.mint)}`),"Aucun pour l'instant. C'est normal : presque tout est rejeté.");
-  list("open",D.open.map(p=>{const l=live[p.mint],c=l&&p.entry_price_usd?(l.price/p.entry_price_usd-1)*100:null;return`${token(p.mint)}${c==null?"":`<span class="now"><b class="pill ${cls(c)}">${signed(c,1)} %</b><small>avant frais</small></span>`}<span class="meta">Mise ${num(p.size_sol,3)} SOL${sol?` (${num(p.size_sol*sol,2)} $)`:""} · depuis ${when(p.opened_at)} · meilleur gain ${signed(p.peak_pnl_pct,0)} %${p.stop_pct==null?"":` · vente forcée à ${num(p.stop_pct,0)} %`}</span>${acts(p.mint)}`}),"Aucune position ouverte.");
-  const sale=p=>`${token(p.mint)}<span class="now"><b class="pill ${cls(p.pnl_sol)}">${signed(p.pnl_pct,0)} %</b><small>${sol?signed(p.pnl_sol*sol,2)+" $":signed(p.pnl_sol,3)+" SOL"}</small></span><span class="meta">Vendu le ${when(p.closed_at)} après ${ago((p.closed_at-p.opened_at)/60)} · ${esc(word(p.exit_reason))}</span>${acts(p.mint,2)}`;
+  list("open",D.open.map(p=>{const l=live[p.mint],c=l&&p.entry_price_usd?(l.price/p.entry_price_usd-1)*100:null;return`${token(p.mint)}${c==null?"":`<span class="now"><b class="pill ${cls(c)}">${signed(c,1)} %</b><small>avant frais</small></span>`}<span class="meta">Mise ${eur(p.size_sol*K())} · depuis ${when(p.opened_at)} · meilleur gain ${signed(p.peak_pnl_pct,0)} %${p.stop_pct==null?"":` · vente forcée à ${num(p.stop_pct,0)} %`}</span>${acts(p.mint)}`}),"Aucune position ouverte.");
+  const sale=p=>`${token(p.mint)}<span class="now"><b class="pill ${cls(p.pnl_sol)}">${signed(p.pnl_pct,0)} %</b><small>${gain(p.pnl_sol)}</small></span><span class="meta">Vendu le ${when(p.closed_at)} après ${ago((p.closed_at-p.opened_at)/60)} · ${esc(word(p.exit_reason))}</span>${acts(p.mint,2)}`;
   list("closed",D.closed.slice(0,5).map(sale),"Aucune vente pour l'instant.");
   $("more").hidden=D.closed.length<6;list("older",D.closed.slice(5,30).map(sale),"");
   const t=D.thresholds;
@@ -198,9 +201,8 @@ function learned(){
 /* Prix en direct : requêtes groupées (30 jetons chacune) toutes les 30 s, seulement si l'onglet est visible. */
 async function prices(){
   if(!D||document.hidden)return;
-  const ms=[...new Set([SOL,...D.open.map(x=>x.mint),...D.passed.slice(0,12).map(x=>x.mint),...D.closed.slice(0,30).map(x=>x.mint),...(D.postmortem?.top_missed||[]).slice(0,10).map(x=>x.mint)])].filter(m=>MINT.test(m));
+  const ms=[...new Set([...D.open.map(x=>x.mint),...D.passed.slice(0,12).map(x=>x.mint),...D.closed.slice(0,30).map(x=>x.mint),...(D.postmortem?.top_missed||[]).slice(0,10).map(x=>x.mint)])].filter(m=>MINT.test(m));
   try{const best={},packs=[];for(let i=0;i<ms.length;i+=30)packs.push(getJson("https://api.dexscreener.com/tokens/v1/solana/"+ms.slice(i,i+30).join(",")));for(const p of(await Promise.all(packs)).flat()){const a=p?.baseToken?.address,q=F(p?.liquidity?.usd)||0;if(a&&(!best[a]||q>best[a].q))best[a]={q,p}}
-    if(best[SOL])sol=F(best[SOL].p.priceUsd);
     for(const[a,{p}]of Object.entries(best)){const img=String(p.info?.imageUrl||"");live[a]={price:F(p.priceUsd),cap:F(p.marketCap)??F(p.fdv),h1:F(p.priceChange?.h1),name:String(p.baseToken.name||p.baseToken.symbol||"").slice(0,40),img:img.startsWith("https://cdn.dexscreener.com/")?img.replace("width=800&height=800","width=96&height=96"):""}}
     render()}catch{}
 }
