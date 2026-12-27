@@ -78,7 +78,7 @@ label{display:block;margin:12px 0;font-weight:600}label textarea{margin-top:5px;
   <div class="row"><button class="btn alt" id="copy">Copier le prompt maître</button></div><p id="copied" role="status"></p>
 </section>
 </main>
-<footer><small>Les prix, les frais et les jetons sont réels ; le bot ne détient aucun argent et n'achète rien pour de vrai. Passer les filtres n'exclut pas un rug. Ce n'est pas un conseil financier.</small></footer>
+<footer><small>Les prix et les jetons sont réels, les frais sont estimés ; le bot ne détient aucun argent et n'achète rien pour de vrai. Passer les filtres n'exclut pas un rug. Ce n'est pas un conseil financier.</small></footer>
 <script>
 {
 const REPO="rakizano/codex",RAW=`https://raw.githubusercontent.com/${REPO}/`;
@@ -131,7 +131,7 @@ function render(){
   const s=D.summary,age=Math.max(0,Math.round((Date.now()/1000-(D.last_audit_at||D.exported_at))/60)),q=D.reality||{};
   const enough=!String(s.verdict).startsWith("PAS_ASSEZ");
   $("title").textContent=!enough?"Le bot n'a pas encore assez de recul":s.realized_pnl_sol>0?q.pnl_without_best2_sol<0?"Le bot est en gain, grâce à deux ventes":"Le bot est en gain":"Le bot est en perte";
-  $("fresh").textContent=`Prix et frais réels, aucun argent engagé. Dernier jeton examiné il y a ${age<120?age+" min":Math.round(age/60)+" h"}${age>420?". Le bot semble arrêté : voir l'onglet Actions sur GitHub.":"."}`;
+  $("fresh").textContent=`Prix réels, frais estimés déduits, aucun argent engagé. Dernier jeton examiné il y a ${age<120?age+" min":Math.round(age/60)+" h"}${age>420?". Le bot semble arrêté : voir l'onglet Actions sur GitHub.":"."}`;
   $("figs").innerHTML=[[money(s.realized_pnl_sol),"résultat après frais"+(q.since?`, depuis le ${new Date(q.since*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}`:""),cls(s.realized_pnl_sol)],[money(s.realized_pnl_24h_sol),"sur 24 h",cls(s.realized_pnl_24h_sol)],
     [num(s.win_rate_pct,0)+(s.win_rate_pct==null?"":" %"),s.breakeven_win_rate_observed_pct==null?"ventes gagnantes":`ventes gagnantes (il en faut ${num(s.breakeven_win_rate_observed_pct,0)} %)`,""],[num(s.closed_trades),"ventes",""]]
     .map(([a,b,c])=>`<div><b class="${c}">${a}</b><small>${b}</small></div>`).join("")+(s.circuit_breaker?`<p class="neg">Limite de perte atteinte : le bot n'achète plus pendant 24 h.</p>`:"");
