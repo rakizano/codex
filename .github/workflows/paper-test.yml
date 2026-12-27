@@ -23,6 +23,7 @@ concurrency:
 
 permissions:
   contents: read
+  issues: write    # alertes : le bot commente une issue, GitHub vous notifie
   actions: write   # uniquement pour relancer ce workflow à la fin (enchaînement continu)
 
 jobs:
@@ -32,7 +33,7 @@ jobs:
     env:
       EXECUTION_MODE: PAPER          # jamais LIVE ici : aucun wallet, aucune clé de fonds
       BOT_DB_PATH: data/bot.sqlite3
-      # Optionnel : alertes. Sans ces secrets de dépôt, le bot tourne sans notification.
+      # Optionnel : Telegram. Sans ces secrets, les alertes passent par une issue GitHub (rien à configurer).
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
@@ -54,6 +55,7 @@ jobs:
 
       - name: Lancer le bot (PAPER)
         env:
+          ALERTS_GITHUB_TOKEN: ${{ github.token }}   # fourni automatiquement par GitHub
           INPUT_MINUTES: ${{ github.event.inputs.minutes }}
           VAR_MINUTES: ${{ vars.PAPER_RUN_MINUTES }}
           IS_PRIVATE: ${{ github.event.repository.private }}

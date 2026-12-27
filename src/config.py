@@ -141,6 +141,9 @@ class Settings:
     # Alertes Telegram (envoi seul) : actives si les deux valeurs sont fournies
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
+    # Sinon, alertes par issue GitHub (jeton automatique de GitHub Actions)
+    alerts_github_token: str | None = None
+    alerts_github_repo: str | None = None
     source_cb_max_losses: int = 25
     macro_filter_enabled: bool = True
     sol_drop_h1_limit_pct: float = -5.0
@@ -244,6 +247,8 @@ class Settings:
             shadow_price_check_minutes=_int_list("SHADOW_PRICE_CHECK_MINUTES", cls.shadow_price_check_minutes),
             postmortem_target_x=max(1.1, _float("POSTMORTEM_TARGET_X", cls.postmortem_target_x)),
             telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN", "").strip() or None,
+            alerts_github_token=os.environ.get("ALERTS_GITHUB_TOKEN") or None,
+            alerts_github_repo=os.environ.get("GITHUB_REPOSITORY") or None,
             telegram_chat_id=os.environ.get("TELEGRAM_CHAT_ID", "").strip() or None,
             source_cb_max_losses=max(1, int(_float("SOURCE_CB_MAX_LOSSES", cls.source_cb_max_losses))),
             macro_filter_enabled=_bool("MACRO_FILTER_ENABLED", True),
@@ -310,7 +315,7 @@ class Settings:
         """Vue journalisable : les URLs RPC (qui contiennent souvent une clé API) sont masquées."""
         d = {k: v for k, v in self.__dict__.items() if k != "thresholds"}
         for k in ("helius_rpc_url", "chainstack_rpc_url", "keypair_path", "live_confirm", "x_bearer_token",
-                  "telegram_bot_token", "telegram_chat_id"):
+                  "telegram_bot_token", "telegram_chat_id", "alerts_github_token"):
             d[k] = "***" if d[k] else None
         d["thresholds"] = vars(self.thresholds)
         return d

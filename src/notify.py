@@ -1,4 +1,4 @@
-"""Alertes Telegram (envoi seul, optionnel). Le bot n'écoute aucune commande.
+"""Alertes (envoi seul) : issue GitHub, sans configuration, ou Telegram. Le bot n'écoute aucune commande.
 
 Une alerte ne contient que des nombres, le mint et le symbole assaini : jamais de texte
 fourni par le créateur du jeton. L'URL de l'API Telegram contient le jeton d'accès : elle ne
@@ -14,18 +14,45 @@ import httpx
 
 log = logging.getLogger(__name__)
 TOKEN_RE = re.compile(r"\d+:[A-Za-z0-9_-]{20,}")
+REPO_RE = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+")
 MAX_LEN = 4000          # limite Telegram : 4096
 MAX_RETRY_AFTER_S = 30
 
 
-class TelegramNotifier:
+class Notifier:
+    """Base : désactivé, n'envoie rien. `verbose` : envoyer aussi les ventes simulées."""
+    verbose = True
+
+    def __init__(self, enabled: bool = False):
+        self.enabled = enabled
+        self._tasks: set[asyncio.Task] = set()
+
+    async def start(self) -> None:
+        """Préparation au lancement de la boucle."""
+
+    async def send(self, text: str) -> bool:
+        return False
+
+    def push(self, text: str) -> None:
+        """Envoi en arrière-plan : une alerte lente ne doit jamais retarder une sortie de position."""
+        if not self.enabled:
+            return
+        task = asyncio.create_task(self.send(text))
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+
+    async def flush(self) -> None:
+        if self._tasks:
+            await asyncio.gather(*list(self._tasks), return_exceptions=True)
+
+
+class TelegramNotifier(Notifier):
     def __init__(self, token: str | None, chat_id: str | None, client: httpx.AsyncClient, sleep=asyncio.sleep):
-        self.enabled = bool(token and chat_id)
+        super().__init__(bool(token and chat_id))
         if self.enabled and not TOKEN_RE.fullmatch(token):
             log.warning("TELEGRAM_BOT_TOKEN mal formé : alertes désactivées")
             self.enabled = False
         self._token, self._chat_id, self._client, self._sleep = token, chat_id, client, sleep
-        self._tasks: set[asyncio.Task] = set()
         if self.enabled:
             # httpx journalise l'URL complète (donc le jeton) au niveau INFO, y compris avec --verbose.
             logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -55,17 +82,69 @@ class TelegramNotifier:
             return False
         return False
 
-    def push(self, text: str) -> None:
-        """Envoi en arrière-plan : une alerte lente ne doit jamais retarder une sortie de position."""
-        if not self.enabled:
-            return
-        task = asyncio.create_task(self.send(text))
-        self._tasks.add(task)
-        task.add_done_callback(self._tasks.discard)
 
-    async def flush(self) -> None:
-        if self._tasks:
-            await asyncio.gather(*list(self._tasks), return_exceptions=True)
+class GitHubNotifier(Notifier):
+    """Commente une issue unique du dépôt : GitHub prévient le propriétaire par mail ou sur son téléphone.
+    Dans GitHub Actions, le jeton est fourni automatiquement. Fermer l'issue coupe les alertes."""
+    verbose = False                    # une notification par vente simulée serait du bruit
+    TITLE = "🔔 Alertes memecoins"
+    MAX_COMMENTS = 2000                # GitHub en accepte 2 500 par issue
+
+    def __init__(self, token: str | None, repo: str | None, client: httpx.AsyncClient):
+        super().__init__(bool(token and repo and REPO_RE.fullmatch(repo)))
+        self._token, self._repo, self._client = token, repo, client
+        self._lock = asyncio.Lock()    # deux alertes simultanées ne doivent pas créer deux issues
+
+    async def _call(self, method: str, path: str, **kw):
+        r = await self._client.request(method, f"https://api.github.com/repos/{self._repo}/{path}", timeout=15,
+                                       headers={"Authorization": f"Bearer {self._token}",
+                                                "Accept": "application/vnd.github+json"}, **kw)
+        r.raise_for_status()
+        return r.json()
+
+    async def _issue(self) -> int | None:
+        """Numéro de l'issue d'alertes (créée au besoin), ou None si l'utilisateur l'a fermée."""
+        found = await self._call("GET", "issues", params={"creator": "github-actions[bot]", "state": "all",
+                                                           "sort": "created", "direction": "desc", "per_page": 100})
+        last = next((i for i in found if i.get("title") == self.TITLE and "pull_request" not in i), None)
+        if last is not None and last["state"] != "open":
+            return None
+        if last is not None and last["comments"] < self.MAX_COMMENTS:
+            return last["number"]
+        owner = self._repo.split("/")[0]
+        body = (f"@{owner} Le bot écrira ici quand un jeton passe tous ses filtres, et quand il a manqué une forte "
+                "hausse. Il n'achète rien : tout est simulé.\n\nPour arrêter les alertes, fermez cette issue. "
+                "Pour les reprendre, rouvrez-la.\n\nPas un conseil financier.")
+        return (await self._call("POST", "issues", json={"title": self.TITLE, "body": body}))["number"]
+
+    async def start(self) -> None:
+        """Crée l'issue dès le lancement : la recevoir prouve que les alertes fonctionnent."""
+        if self.enabled:
+            await self._guard(self._issue)
+
+    async def send(self, text: str) -> bool:
+        async def post():
+            number = await self._issue()
+            if number is not None:
+                await self._call("POST", f"issues/{number}/comments", json={"body": text[:MAX_LEN]})
+            return number is not None
+        return self.enabled and bool(await self._guard(post))
+
+    async def _guard(self, fn):
+        async with self._lock:
+            try:
+                return await fn()
+            except httpx.HTTPStatusError as e:
+                log.warning("alerte GitHub refusée : HTTP %d", e.response.status_code)
+            except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
+                log.warning("alerte GitHub non envoyée : %s", type(e).__name__)
+        return None
+
+
+def build_notifier(settings, client: httpx.AsyncClient) -> Notifier:
+    """Telegram s'il est configuré, sinon GitHub si le jeton est fourni, sinon rien."""
+    tg = TelegramNotifier(settings.telegram_bot_token, settings.telegram_chat_id, client)
+    return tg if tg.enabled else GitHubNotifier(settings.alerts_github_token, settings.alerts_github_repo, client)
 
 
 def _num(v, fmt: str, suffix: str = "") -> str:

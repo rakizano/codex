@@ -8,7 +8,7 @@ import pytest
 
 from config import Settings
 from fake_apis import CLEAN, HONEYPOT, FakeApis
-from notify import TelegramNotifier
+from notify import GitHubNotifier, TelegramNotifier
 from strategy.backtest import DataStore
 from strategy.postmortem import PostMortem, outcome
 from strategy.shadow import ShadowLedger
@@ -89,6 +89,71 @@ def test_bot_alerts_on_entry_and_exit_but_not_on_rejection():
     run(go())
     texts = [json.loads(r.content)["text"] for r in sent]
     assert len(texts) == 2 and CLEAN in texts[0] and "SIMULÉ" in texts[0] and "Simulé · Clôture" in texts[1]
+
+
+# --- GitHub ----------------------------------------------------------------------
+
+class FakeGitHub:
+    def __init__(self, status=200):
+        self.issues, self.comments, self.status = [], [], status
+
+    def __call__(self, req):
+        if self.status != 200:
+            return httpx.Response(self.status)
+        body = json.loads(req.content) if req.content else None
+        if req.method == "GET":
+            return httpx.Response(200, json=self.issues)
+        if req.url.path.endswith("/comments"):
+            self.comments.append(body["body"])
+            return httpx.Response(201, json={})
+        self.issues.insert(0, {"number": len(self.issues) + 1, "state": "open", "comments": 0, **body})
+        return httpx.Response(201, json=self.issues[0])
+
+    def notifier(self):
+        return GitHubNotifier("tok", "me/repo", httpx.AsyncClient(transport=httpx.MockTransport(self)))
+
+
+def test_github_creates_one_issue_and_closing_it_mutes():
+    gh = FakeGitHub()
+
+    async def go():
+        n = gh.notifier()
+        await n.start()
+        n.push("a")
+        n.push("b")
+        await n.flush()
+        gh.issues[0]["state"] = "closed"
+        assert await n.send("c") is False
+        gh.issues[0].update(state="open", comments=2000)
+        assert await n.send("d") is True
+
+    run(go())
+    assert gh.comments == ["a", "b", "d"] and len(gh.issues) == 2
+    assert gh.issues[-1]["body"].startswith("@me ")
+
+
+def test_github_failure_is_silent_and_unconfigured_is_disabled():
+    n = FakeGitHub(status=403).notifier()
+    run(n.start())
+    assert run(n.send("x")) is False
+    assert not GitHubNotifier(None, "me/repo", None).enabled
+
+
+def test_bot_uses_github_without_telegram_and_skips_simulated_exits():
+    api, gh = FakeApis(), FakeGitHub()
+
+    async def go():
+        bot = _bot(api, alerts_github_token="tok", alerts_github_repo="me/repo")
+        inner, bot.notifier._client = bot.notifier._client, gh.notifier()._client
+        await bot.process(CLEAN)
+        api.exit_multiplier = 0.3
+        assert await bot.monitor_once()
+        await bot.notifier.flush()
+        bot.notifier._client = inner
+        await bot.aclose()
+
+    run(go())
+    assert len(gh.comments) == 1 and CLEAN in gh.comments[0]
 
 
 # --- post-mortem ----------------------------------------------------------------

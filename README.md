@@ -37,7 +37,7 @@ découverte DexScreener (profils + boosts Solana)
 | `src/tx_builder.py` | **Inactif en PAPER.** Garde-fous communs : coupe-circuit, slippage ≤ 300 bps, mints valides, contrôle du résultat de simulation |
 | `src/live/executor.py` | **Mode LIVE uniquement.** Devis → instructions Jupiter → pourboire Jito + `jitodontfront…` → signature → `simulateTransaction` → envoi Jito → confirmation |
 | `src/social/` | Signaux sociaux : liens X/Telegram/site déclarés, boosts DexScreener, mentions Reddit (gratuit) et X (clé API optionnelle). Compteurs uniquement, jamais le texte des posts |
-| `src/notify.py` | Alertes Telegram optionnelles (envoi seul, jeton d'accès jamais journalisé) |
+| `src/notify.py` | Alertes par issue GitHub ou Telegram (envoi seul, jeton d'accès jamais journalisé) |
 | `src/strategy/postmortem.py` | Opportunités manquées : état à T0 contre résultat, taux par motif |
 | `src/analyzer.py` | Analyseur Ollama (Prompt 2) ; JSON invalide ou injection détectée = pas d'entrée |
 | `src/bot.py`, `scripts/run_bot.py` | Boucle principale et CLI |
@@ -257,10 +257,13 @@ Essai de 25 min de la stratégie v0.3 (`run`) : 47 jetons audités, 40 rejets de
 ouverte à −6 %. 7 jetons sains suivis (146 instantanés) : `backtest` et `optimize`
 fonctionnent mais répondent `PAS_ASSEZ_DE_DONNEES` — il faut plusieurs jours de collecte.
 
-## Alertes Telegram et post-mortem
+## Alertes et post-mortem
 
-**Alertes** (optionnelles, envoi seul : le bot n'obéit à aucun message reçu). Vous êtes prévenu quand un jeton
-passe tous les filtres, à chaque vente simulée, et quand des hausses ont été manquées.
+**Alertes par GitHub (rien à configurer)** : le workflow `paper-test` crée une issue « 🔔 Alertes memecoins » et la
+commente quand un jeton passe tous les filtres ou quand des hausses ont été manquées. GitHub vous notifie par mail
+ou dans son application mobile, selon vos réglages. Fermer l'issue coupe les alertes. Dépôt public : issue publique.
+
+**Alertes Telegram (optionnel, remplace GitHub)** : ajoute les ventes simulées. Le bot n'obéit à aucun message reçu.
 
 1. Dans Telegram, écrivez à `@BotFather` → `/newbot`, et gardez le jeton d'accès pour vous.
 2. Envoyez un message à votre nouveau bot, puis ouvrez `https://api.telegram.org/bot<JETON>/getUpdates` :

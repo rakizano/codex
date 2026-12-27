@@ -10,7 +10,7 @@ Usage :
   python3 scripts/run_bot.py track          # enregistre un instantané de prix des jetons suivis
   python3 scripts/run_bot.py report         # bilan
   python3 scripts/run_bot.py postmortem [MINT]  # opportunités manquées : T0 contre après-coup
-  python3 scripts/run_bot.py test-alert     # envoie une alerte Telegram d'essai
+  python3 scripts/run_bot.py test-alert     # envoie une alerte d'essai
   python3 scripts/run_bot.py backtest       # rejoue les réglages actuels sur les données collectées
   python3 scripts/run_bot.py optimize       # cherche les meilleurs réglages (validation hors échantillon)
 """
@@ -32,7 +32,7 @@ from analyzer import OllamaAnalyzer, combine
 from cache import TTLCache
 from config import PAPER, Settings
 from memecoin.filters import is_valid_mint
-from notify import TelegramNotifier, entry_message, exit_message
+from notify import build_notifier, entry_message, exit_message
 from fetchers import CopyTop, DexScreener, GeckoTerminal, Jupiter, RugCheck, SolanaRpc
 from filters.rug_detector import RugDetector
 from paper_trader import PaperTrader
@@ -101,7 +101,7 @@ class Bot:
         self.shadow = ShadowLedger(settings.db_path, settings.shadow_price_check_minutes) \
             if settings.shadow_ledger_enabled else None
         self.macro = MacroRegime(self.dex, settings.sol_drop_h1_limit_pct) if settings.macro_filter_enabled else None
-        self.notifier = TelegramNotifier(settings.telegram_bot_token, settings.telegram_chat_id, self.client)
+        self.notifier = build_notifier(settings, self.client)
         self.postmortem = PostMortem(self.shadow.db, self.data.db, self.trader.db, settings.track_window_h,
                                      settings.postmortem_target_x, settings.exit_rules.sl_max_abs_pct) \
             if self.shadow is not None else None
@@ -601,7 +601,8 @@ class Bot:
                 event["exit_slippage_pct"] = slip
                 log.info("clôture #%d %s (%s) : %s, PnL %.4f SOL", pos.id, pos.mint, pos.source,
                          decision.reason, event["pnl_sol"])
-            self.notifier.push(exit_message(event, self.live))
+            if self.live or self.notifier.verbose:
+                self.notifier.push(exit_message(event, self.live))
             events.append(event)
         return events
 
@@ -638,6 +639,7 @@ class Bot:
     async def run(self, max_cycles: int | None = None) -> None:
         log.info("démarrage en mode %s : %s", "LIVE" if self.live else "PAPER",
                  json.dumps(self.s.redacted(), default=str))
+        await self.notifier.start()
         next_scan = next_track = next_monitor = next_smart = next_copytop = next_macro = next_pm = 0.0
         cycles = 0
         while max_cycles is None or cycles < max_cycles:
