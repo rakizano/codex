@@ -10,6 +10,7 @@ Usage :
   python3 scripts/run_bot.py track          # enregistre un instantané de prix des jetons suivis
   python3 scripts/run_bot.py report         # bilan
   python3 scripts/run_bot.py postmortem [MINT]  # opportunités manquées : T0 contre après-coup
+  python3 scripts/run_bot.py learn          # apprentissage : règles à l'essai et raisons des ratés
   python3 scripts/run_bot.py test-alert     # envoie une alerte d'essai
   python3 scripts/run_bot.py backtest       # rejoue les réglages actuels sur les données collectées
   python3 scripts/run_bot.py optimize       # cherche les meilleurs réglages (validation hors échantillon)
@@ -23,6 +24,7 @@ import logging
 import math
 import os
 import time
+from dataclasses import replace
 from collections import deque
 from datetime import datetime, timezone
 
@@ -32,12 +34,14 @@ from analyzer import OllamaAnalyzer, combine
 from cache import TTLCache
 from config import PAPER, Settings
 from memecoin.filters import is_valid_mint
-from notify import build_notifier, entry_message, exit_message
+from memecoin.sources import normalize
+from notify import build_notifier, entry_message, exit_message, learning_message
 from fetchers import CopyTop, DexScreener, GeckoTerminal, Jupiter, RugCheck, SolanaRpc
 from filters.rug_detector import RugDetector
 from paper_trader import PaperTrader
 from smart import SmartMoneyBook
 from social import SocialChecker, evaluate_social
+from social.pulse import KEYS as SOCIAL_KEYS, SocialPulse
 from filters.holders import CreatorHistory, InsiderRules
 from smart.copytop_engine import (MigrationWatchlist, eligible_cohort, migrated_pair, still_in,
                                   watchlist_admissible)
@@ -45,6 +49,8 @@ from fetchers.copytop import parse_ts, valid_handle
 from strategy.backtest import DataStore, WFConfig, backtest_report, optimize
 from strategy.entry import FEATURES, evaluate_entry, is_selection_only_rejection
 from strategy.postmortem import PostMortem, digest_message
+from strategy.learner import Learner, entry_for, exit_for
+from strategy.recheck import RecheckQueue
 from strategy.risk import MacroRegime, quote_slippage_pct
 from strategy.shadow import ShadowLedger
 from strategy.sizing import position_size
@@ -88,6 +94,7 @@ class Bot:
                                   source_cb_max_losses=settings.source_cb_max_losses)
         self.data = DataStore(settings.db_path)
         self.social = SocialChecker(settings, self.cache, self.client) if settings.social_enabled else None
+        self.pulse = SocialPulse(self.dex, self.client, settings.db_path) if settings.social_enabled else None
         self.analyzer = analyzer
         self.require_llm = require_llm
         # Moteur 2 : Smart Money
@@ -101,6 +108,14 @@ class Bot:
         self.shadow = ShadowLedger(settings.db_path, settings.shadow_price_check_minutes) \
             if settings.shadow_ledger_enabled else None
         self.macro = MacroRegime(self.dex, settings.sol_drop_h1_limit_pct) if settings.macro_filter_enabled else None
+        self.recheck = RecheckQueue(settings.db_path) if settings.recheck_enabled else None
+        # Règles en vigueur : celles des réglages, ou une règle promue par l'apprentissage (PAPER seulement).
+        self.entry_rules, self.policy_id = settings.entry_rules, None
+        self.learning = settings.learning_enabled and settings.execution_mode == PAPER
+        if self.learning:
+            learner = self._learner()
+            self._apply_policy(learner.active(), force=True)
+            learner.close()
         self.notifier = build_notifier(settings, self.client)
         self.postmortem = PostMortem(self.shadow.db, self.data.db, self.trader.db, settings.track_window_h,
                                      settings.postmortem_target_x, settings.exit_rules.sl_max_abs_pct) \
@@ -121,6 +136,74 @@ class Bot:
             log.warning("MODE LIVE ACTIF — wallet %s, %.3f SOL max par position, fonds réels en jeu",
                         self.executor.pubkey, settings.live_max_position_sol)
 
+    def _learner(self) -> Learner:
+        store = self.data if self.s.db_path == ":memory:" else None
+        return Learner(self.s.db_path, self.s.entry_rules, self.s.exit_rules, store=store)
+
+    def _apply_policy(self, policy, force: bool = False) -> bool:
+        """Change de règle seulement sans position ouverte : une position garde les sorties de son entrée."""
+        target = policy.id if policy else None
+        if target == self.policy_id or (self.trader.open_positions() and not force):
+            return False
+        self.entry_rules = entry_for(policy.params, self.s.entry_rules) if policy else self.s.entry_rules
+        self.trader.rules = exit_for(policy.params, self.s.exit_rules) if policy else self.s.exit_rules
+        self.policy_id = target
+        log.info("règle en vigueur : %s", f"apprise #{target}" if target else "de base")
+        return True
+
+    async def learn_once(self) -> dict | None:
+        """Cycle d'apprentissage, dans un thread : il ne doit pas retarder la surveillance des positions."""
+        if not self.learning:
+            return None
+
+        def work():
+            learner = self._learner()
+            try:
+                return learner.step()
+            finally:
+                learner.close()
+        res = work() if self.s.db_path == ":memory:" else await asyncio.to_thread(work)
+        for c in res["changes"]:
+            self.notifier.push(learning_message(c))
+        return res
+
+    def refresh_policy(self) -> None:
+        if self.learning:
+            learner = self._learner()
+            self._apply_policy(learner.active())
+            learner.close()
+
+    async def recheck_once(self) -> list[dict]:
+        """Revoit les jetons sains écartés pour une raison passagère ; audit complet avant toute entrée."""
+        if self.recheck is None or self.trader.circuit_breaker_tripped():
+            return []
+        waiting = self.recheck.waiting()
+        if not waiting:
+            return []
+        pairs = await self.dex.pairs_batch(waiting)
+        if pairs is None:
+            return []
+        results = []
+        market_only = replace(self.entry_rules, max_announce_min=None, min_community=0, reject_reused_accounts=False)
+        for mint in waiting:
+            try:
+                _, obs, _ = normalize({"dexscreener": pairs.get(mint) or []})
+                created = obs.get("pair_created_at_ms")
+                if isinstance(created, (int, float)) and created > 0:
+                    obs["pair_age_min"] = max(0.0, (time.time() * 1000 - created) / 60_000)
+                self.recheck.tick(mint, {k: obs.get(k) for k in (*FEATURES, "price_usd", "price_change_m5")})
+                # Le social est mesuré dans process() : ici, seulement le marché.
+                if not evaluate_entry(obs, market_only, "scan")[0] or not self.recheck.claim_audit(mint):
+                    continue
+                res = await self.process(mint, origin="recheck")
+            except Exception:
+                log.exception("réexamen de %s en échec (ignoré)", mint)
+                continue
+            results.append(res)
+            if res["position_id"] or res["deterministic"] == "REJECT":
+                self.recheck.remove(mint)
+        return results
+
     @property
     def live(self) -> bool:
         return self.executor is not None
@@ -128,9 +211,10 @@ class Bot:
     # --- découverte -------------------------------------------------------------
     async def discover(self) -> list[str]:
         """Sources gratuites : profils et boosts DexScreener récents, top boosts, pools en tendance
-        GeckoTerminal. Une source en panne est ignorée ; le mint est validé ensuite par l'audit."""
+        GeckoTerminal, reprises par la communauté et publicités. Une source en panne est ignorée ; le mint est validé ensuite par l'audit."""
         results = await asyncio.gather(self.dex.latest_profiles(), self.dex.latest_boosts(),
                                        self.dex.top_boosts(), self.gecko.trending_pools(),
+                                       self.dex.takeovers(), self.dex.ads(),
                                        return_exceptions=True)
         if not isinstance(results[3], BaseException):
             self._remember_pools(results[3])
@@ -361,14 +445,15 @@ class Bot:
         return self.trader.roundtrip_cost_pct(self.s.position_size_sol) + 2 * scaled
 
     # --- un jeton ---------------------------------------------------------------
-    async def process(self, mint: str, smart: dict | None = None, engine: str = "smart") -> dict:
+    async def process(self, mint: str, smart: dict | None = None, engine: str = "smart",
+                      origin: str = "scan") -> dict:
         """`smart` : achats smart détectés (moteur 2, `engine` = smart ou copytop).
         Sans lui, c'est le scan classique (moteur 1)."""
         self.cache.set(f"seen:{mint}", 1, SEEN_TTL_S)
         audit = await self.detector.audit(mint)
         flags = list(audit.flags)
         final = "REJECT"
-        source = engine if smart else "scan"
+        source = engine if smart else origin
 
         vol = None
         audit_flags = list(flags)
@@ -382,13 +467,20 @@ class Bot:
             impact = (audit.metrics.buy_price_impact_pct or 0.0) * self.s.position_size_sol / self.s.audit_size_sol
             feats.update({"source": source, "impact_pct": impact,
                           "vol_pct": vol.pct if vol else None, "vol_source": vol.source if vol else None})
+            if self.pulse is not None:
+                try:
+                    feats.update(await self.pulse.measure(mint, obs.get("_social")))
+                except Exception:
+                    log.exception("mesure sociale de %s en échec (ignorée)", mint)
             self.data.record_observation(mint, obs.get("price_usd"), self._estimated_cost_pct(audit), feats)
             # 2. Sélection : vélocité, structure, âge (politique centralisée) — pour TOUS les moteurs
-            entry_ok, entry_flags = evaluate_entry(obs, self.s.entry_rules, source)
+            entry_ok, entry_flags = evaluate_entry({**obs, **{k: feats.get(k) for k in SOCIAL_KEYS}}, self.entry_rules, source)
             if smart is None:
                 flags += entry_flags
                 final = "PAPER_ENTRY" if entry_ok else "MOMENTUM_REJECT"
-                if entry_ok and self._smart_buys.get(mint):
+                if not entry_ok and self.recheck is not None and is_selection_only_rejection(entry_flags):
+                    self.recheck.add(mint, entry_flags)
+                if entry_ok and origin == "scan" and self._smart_buys.get(mint):
                     source = "both"  # le scan classique ET des wallets smart désignent ce jeton
                 if not entry_ok and self.shadow is not None:
                     self.shadow.record(mint, source, entry_flags, obs)
@@ -614,6 +706,12 @@ class Bot:
         prices = await self.dex.prices(mints)
         rows = [(m, *prices.get(m, (None, None))) for m in mints]
         self.data.record_snapshots(rows)
+        if self.pulse is not None:
+            try:
+                await self.pulse.follow()
+                await self.pulse.backfill()
+            except Exception:
+                log.exception("suivi social en échec (ignoré)")
         if self.shadow is not None:
             try:
                 await self.shadow.update_prices(self.dex)
@@ -641,7 +739,8 @@ class Bot:
                  json.dumps(self.s.redacted(), default=str))
         await self.notifier.start()
         next_scan = next_track = next_monitor = next_smart = next_copytop = next_macro = next_pm = 0.0
-        cycles = 0
+        next_recheck = next_learn = 0.0
+        cycles, learn_task = 0, None
         while max_cycles is None or cycles < max_cycles:
             now = time.monotonic()
             if self.macro is not None and now >= next_macro:
@@ -670,6 +769,16 @@ class Bot:
             if now >= next_scan:
                 await self.scan_once()
                 next_scan = now + self.s.scan_interval_s
+            if now >= next_recheck:
+                try:
+                    self.refresh_policy()
+                    await self.recheck_once()
+                except Exception:
+                    log.exception("réexamen en échec (ignoré)")
+                next_recheck = now + 60
+            if self.learning and now >= next_learn and (learn_task is None or learn_task.done()):
+                learn_task = asyncio.create_task(self._learn_safely())
+                next_learn = now + self.s.learning_interval_s
             if now >= next_monitor:
                 await self.monitor_once()
                 next_monitor = time.monotonic() + self.s.monitor_interval_s
@@ -692,6 +801,14 @@ class Bot:
                 next_pm = now + 3600
             cycles += 1
             await asyncio.sleep(self.s.fast_check_interval_s)
+        if learn_task is not None:
+            await learn_task
+
+    async def _learn_safely(self) -> None:
+        try:
+            await self.learn_once()
+        except Exception:
+            log.exception("apprentissage en échec (ignoré)")
 
     def report(self) -> dict:
         out = self.trader.summary()
@@ -768,6 +885,10 @@ class Bot:
         self.watchlist.close()
         if self.shadow is not None:
             self.shadow.close()
+        if self.recheck is not None:
+            self.recheck.close()
+        if self.pulse is not None:
+            self.pulse.close()
         await self.client.aclose()
         self.cache.close()
         self.trader.close_db()
@@ -787,10 +908,10 @@ async def _main(argv: list[str] | None = None) -> int:
                     default=os.environ.get("REQUIRE_LLM", "").lower() in ("1", "true"))
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("run", "scan", "smart", "monitor", "track", "report", "backtest", "optimize", "walkforward",
-                 "shadow", "watchlist", "test-alert"):
+                 "shadow", "watchlist", "test-alert", "learn"):
         sub.add_parser(name)
     ra = sub.add_parser("reactivate-source", help="réactive un moteur mis en pause par son coupe-circuit")
-    ra.add_argument("source", choices=["scan", "smart", "copytop"])
+    ra.add_argument("source", choices=["scan", "recheck", "smart", "copytop"])
     ra.add_argument("--note", default="")
     pm = sub.add_parser("postmortem", help="opportunités manquées (toutes, ou un jeton précis)")
     pm.add_argument("mint", nargs="?")
@@ -832,6 +953,11 @@ async def _main(argv: list[str] | None = None) -> int:
             else:
                 print(json.dumps(bot.postmortem.token(a.mint) if a.mint else bot.postmortem.report(),
                                  indent=2, ensure_ascii=False))
+        elif a.cmd == "learn":
+            await bot.learn_once()
+            learner = bot._learner()
+            print(json.dumps(learner.report(), indent=2, ensure_ascii=False))
+            learner.close()
         elif a.cmd == "test-alert":
             sent = await bot.notifier.send("✅ Alertes du bot memecoins actives.")
             print(json.dumps({"configured": bot.notifier.enabled, "sent": sent}))

@@ -126,6 +126,8 @@ def normalize(raw: dict) -> tuple[Metrics, dict, dict]:
         obs["x_link_is_post"] = any("/status/" in str(s.get("url", "")) for s in info.get("socials") or []
                                     if isinstance(s, dict) and str(s.get("type", "")).lower() == "twitter")
         obs["dexscreener_boosts_active"] = int(_f((best.get("boosts") or {}).get("active")) or 0)
+        from social.pulse import parse_links
+        obs["_social"] = parse_links(info.get("socials"))
         untrusted["websites"] = " ".join(str(w.get("url")) for w in info.get("websites") or [])
         untrusted["socials"] = " ".join(str(s.get("url")) for s in info.get("socials") or [])
 

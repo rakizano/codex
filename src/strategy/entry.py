@@ -41,6 +41,10 @@ class EntryRules:
     max_liq_mcap_ratio: float = 0.70
     min_price_change_h1: float = -15.0
     max_price_change_h1: float = 250.0
+    # Social (désactivé par défaut ; seule une règle apprise peut l'exiger). Donnée absente = refus.
+    max_announce_min: float | None = None    # annonce payée (profil DexScreener) datant d'au plus N min
+    min_community: int = 0                   # membres du groupe Telegram
+    reject_reused_accounts: bool = False     # compte X/Telegram déjà utilisé par un autre jeton
     min_liquidity_usd: float = 15_000.0      # rappel de la sécurité (jamais plus bas)
 
 
@@ -52,7 +56,7 @@ FEATURES = ("pair_age_min", "dex_id", "liquidity_usd", "mcap_usd", "buys_m5", "s
 SELECTION_REJECT_PREFIXES = (
     "PAIR_TOO_YOUNG", "PAIR_TOO_OLD", "LOW_H1_ACTIVITY", "LOW_M5_ACTIVITY", "LOW_M5_VOLUME_USD",
     "WEAK_M5_BUY_PRESSURE", "SUSPECT_WASH_OR_BOT_RATIO", "DECELERATING_VOLUME", "DUMPING_H1",
-    "PARABOLIC_H1", "ABNORMAL_LIQ_MCAP_RATIO",
+    "PARABOLIC_H1", "ABNORMAL_LIQ_MCAP_RATIO", "STALE_ANNOUNCEMENT", "SMALL_COMMUNITY", "REUSED_SOCIAL_ACCOUNT",
 )
 
 
@@ -129,6 +133,14 @@ def evaluate_entry(f: dict, r: EntryRules, source: str = "scan") -> tuple[bool, 
         flags.append(f"DUMPING_H1({ch:+.0f}%)")
     if ch > r.max_price_change_h1:
         flags.append(f"PARABOLIC_H1({ch:+.0f}%)")
+
+    announced, members, reused = (_num(f.get(k)) for k in ("soc_profile_min", "soc_members", "soc_reused"))
+    if r.max_announce_min is not None and (announced is None or announced > r.max_announce_min):
+        flags.append("STALE_ANNOUNCEMENT")
+    if r.min_community and (members is None or members < r.min_community):
+        flags.append("SMALL_COMMUNITY")
+    if r.reject_reused_accounts and (reused is None or reused > 0):
+        flags.append("REUSED_SOCIAL_ACCOUNT")
     return (not flags), flags
 
 

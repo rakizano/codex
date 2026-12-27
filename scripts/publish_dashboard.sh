@@ -7,7 +7,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 python3 "$root/scripts/export_dashboard.py" "$tmp/data.json"
 if [ -n "${EXPORT_PATHS:-}" ]; then python3 "$root/scripts/export_paths.py" "$tmp/paths.json.gz"; fi
-cp "$root/web/index.html" "$tmp/index.html"
+cp "$root"/web/* "$tmp/"
 touch "$tmp/.nojekyll"
 cd "$tmp"
 git init -q -b bot-data

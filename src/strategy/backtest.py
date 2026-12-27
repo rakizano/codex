@@ -83,14 +83,14 @@ class DataStore:
         n_snap = self.db.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0]
         return {"tokens_observed": n_obs, "snapshots": n_snap}
 
-    def load_paths(self) -> list["TokenPath"]:
+    def load_paths(self, window_h: float = 1e6) -> list["TokenPath"]:
         paths = []
         for mint, ts, price, cost, feats in self.db.execute(
                 "SELECT mint, MIN(ts), price_usd, cost_pct, features FROM observations GROUP BY mint ORDER BY MIN(ts)"):
             if not price:
                 continue
             snaps = self.db.execute("SELECT ts, price_usd, liquidity_usd FROM snapshots WHERE mint=? AND ts>? "
-                                    "ORDER BY ts", (mint, ts)).fetchall()
+                                    "AND ts<=? ORDER BY ts", (mint, ts, ts + window_h * 3600)).fetchall()
             snaps = [s for s in snaps if s[1]]
             if snaps:
                 paths.append(TokenPath(mint, ts, price, cost or 0.0, json.loads(feats or "{}"), snaps))

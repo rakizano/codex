@@ -137,6 +137,9 @@ class Settings:
     # Shadow Ledger, risque par moteur, régime macro
     shadow_ledger_enabled: bool = True
     shadow_price_check_minutes: tuple[int, ...] = (15, 60, 120)
+    recheck_enabled: bool = True           # réexamen des jetons écartés pour une raison passagère
+    learning_enabled: bool = True          # règles challengers, prouvées sur jetons futurs (PAPER)
+    learning_interval_s: float = 6 * 3600
     postmortem_target_x: float = 2.0       # hausse à partir de laquelle un rejet compte comme manqué
     # Alertes Telegram (envoi seul) : actives si les deux valeurs sont fournies
     telegram_bot_token: str | None = None
@@ -245,6 +248,8 @@ class Settings:
             creator_check_required=_bool("CREATOR_CHECK_REQUIRED", False),
             shadow_ledger_enabled=_bool("SHADOW_LEDGER_ENABLED", True),
             shadow_price_check_minutes=_int_list("SHADOW_PRICE_CHECK_MINUTES", cls.shadow_price_check_minutes),
+            recheck_enabled=_bool("RECHECK_ENABLED", True),
+            learning_enabled=_bool("LEARNING_ENABLED", True),
             postmortem_target_x=max(1.1, _float("POSTMORTEM_TARGET_X", cls.postmortem_target_x)),
             telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN", "").strip() or None,
             alerts_github_token=os.environ.get("ALERTS_GITHUB_TOKEN") or None,

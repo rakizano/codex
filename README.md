@@ -1,5 +1,7 @@
 # Audit & paper-trading meme coins Solana (sans abonnement)
 
+**[Ouvrir l'interface](https://raw.githack.com/rakizano/codex/bot-data/index.html)** : résultats, prix en direct, analyse d'un jeton.
+
 Bot modulaire de **filtrage défensif, simulation et aide à la décision** pour meme coins
 Solana, reposant uniquement sur des APIs gratuites. Il fonctionne en **paper trading par
 défaut** ; un mode d'exécution réelle existe mais exige une triple activation manuelle,
@@ -261,11 +263,27 @@ fonctionnent mais répondent `PAS_ASSEZ_DE_DONNEES` — il faut plusieurs jours 
 
 https://raw.githack.com/rakizano/codex/bot-data/index.html
 
-Résultats simulés du bot, analyse d'un jeton en direct (DexScreener et RugCheck, puis Claude en un clic), occasions
-manquées et règles. Rien à installer. Les données viennent de la branche `bot-data`, republiée toutes les 10 min par
+Positions et prix en direct, résultats en SOL et en dollars (aucun argent engagé), analyse d'un jeton avec ses annonces
+(DexScreener, RugCheck, puis Claude en un clic), gagnants ratés, règles à l'essai. `…/index.html#<adresse>` ouvre
+directement un jeton. Sur téléphone : *Partager → Sur l'écran d'accueil*. Rien à installer. Les données viennent de la branche `bot-data`, republiée toutes les 10 min par
 `paper-test` et à chaque modification de l'interface par `dashboard` ; elles sont publiques, comme le dépôt.
 raw.githack.com est un service tiers gratuit. Pour s'en passer : *Settings → Pages → Deploy from a branch →
 `bot-data`*, puis https://rakizano.github.io/codex/.
+
+## Social, réexamen et apprentissage
+
+- **Social** (`src/social/pulse.py`) : pour chaque jeton sain, le bot enregistre les annonces payées et leur date
+  (profil, publicité, reprise par la communauté, boosts), la taille, la croissance et l'activité du groupe Telegram, et
+  les comptes X/Telegram déjà utilisés par un autre jeton. Les mentions X exigent toujours `X_BEARER_TOKEN` (payant).
+- **Réexamen** (`src/strategy/recheck.py`) : un jeton sain écarté pour une raison passagère est revu chaque minute
+  pendant 6 h, avec les mêmes règles et un audit de sécurité complet avant toute entrée.
+- **Apprentissage** (`src/strategy/learner.py`, PAPER seulement) : au plus une règle proposée par semaine, jugée sur des
+  jetons apparus après sa création, adoptée seulement si elle gagne sur au moins 50 achats, retirée si elle reperd.
+  Les filtres de sécurité n'en font pas partie. État : `python3 scripts/run_bot.py learn`.
+
+Mesuré sur 570 jetons (22 nov.-27 déc. 2026), aller-retour avec coûts : un jeton annoncé depuis moins de 15 min double
+bien plus souvent, mais acheter tous ces jetons perd quand même. Les règles choisies sur les 60 % les plus anciens
+ont perdu sur la suite, d'où la preuve exigée sur des jetons nouveaux.
 
 ## Alertes et post-mortem
 
