@@ -19,15 +19,19 @@ def one(name):
     k=get("candlesticks",contract=c,interval="1d",**{"from":NOW-1990*86400,"to":NOW})
     if not k:return base,None,None
     K={int(x["t"])//86400:(float(x["o"]),float(x["c"]),float(x.get("sum") or 0)) for x in k if float(x["o"])>0}
-    F={};to=NOW;first=min(K)*86400
-    for _ in range(80):
-        z=get("funding_rate",contract=c,limit=1000,**{"from":first,"to":to})
-        if not z:break
-        n=len(F)
-        for x in z:F[int(x["t"])]=float(x["r"])
-        to=min(int(x["t"]) for x in z)-1
-        if len(F)==n or to<=first:break
+    F={};first=min(K)*86400;lo=max(first,NOW-1990*86400)
+    for a in range(lo,NOW,STEP):
+        for x in get("funding_rate",contract=c,limit=1000,**{"from":a,"to":min(NOW,a+STEP)-1}) or []:F[int(x["t"])]=float(x["r"])
     return base,K,F
+STEP=0
+for jours in(160,90,30,10):   # plus longue fenêtre servie, sur des dates anciennes
+    a=NOW-1000*86400;z=get("funding_rate",contract="BTC_USDT",limit=1000,**{"from":a,"to":a+jours*86400-1});print("fenêtre",jours,"j :",None if z is None else len(z),flush=True)
+    if z and len(z)>=jours*3-3 and not STEP:STEP=min(jours,40)*86400
+if not STEP:
+    u=B+"funding_rate?contract=BTC_USDT&limit=5&from=%d&to=%d"%(NOW-1000*86400,NOW-990*86400)
+    try:print(urllib.request.urlopen(u).read()[:300])
+    except urllib.error.HTTPError as e:print(e.code,e.read()[:300])
+    sys.exit("pas d'historique ancien")
 names=Path(__file__).with_name("noms.txt").read_text().split();t0=time.time()
 with ThreadPoolExecutor(10) as ex:res=list(ex.map(one,names))
 got={b:(k,f) for b,k,f in res if k};miss=[b for b,k,_ in res if not k]
@@ -43,10 +47,11 @@ for j,b in enumerate(base):
     for t,r in f.items():s[t//86400]=s.get(t//86400,0)+r
     for d,r in s.items():
         if d0<=d<=d1:F[d-d0,j]=r
-print("bougies",dates[0],dates[-1],"cryptos par année",{y:int(np.isfinite(C[[i for i in range(T) if dates[i].year==y]]).any(0).sum()) for y in range(2021,2027)},"taux présents %.3f"%(np.isfinite(F)&np.isfinite(C)).sum().__truediv__(np.isfinite(C).sum()),"volume médian BTC/j %.0f"%np.nanmedian(V[:,base.index("BTC")]),"variation/j max %.1f"%np.nanmax(O[1:]/O[:-1]-1))
+print("bougies",dates[0],dates[-1],"cryptos par année",{y:int(np.isfinite(C[[i for i in range(T) if dates[i].year==y]]).any(0).sum()) for y in range(2021,2027)},"taux présents %.3f"%(np.isfinite(F)&np.isfinite(C)).sum().__truediv__(np.isfinite(C).sum()),"volume médian BTC/j %.0f"%np.nanmedian(V[:,base.index("BTC")]),"")
 def roll(A,n):
     out=np.full_like(A,np.nan);out[n-1:]=np.lib.stride_tricks.sliding_window_view(A,n,axis=0).mean(-1);return out
 f7,dv=roll(F,7),roll(V,30);pr=np.full((T,N),np.nan);pr[:-1]=O[1:]/O[:-1]-1
+BAD=pr>7;print("sauts > x8 en un jour neutralisés (changement de jeton) :",int(BAD.sum()),[(base[j],str(dates[t])) for t,j in zip(*np.where(BAD))][:15]);PRB=pr.copy();pr[BAD]=0
 def book(keep):
     w=np.zeros((T,N));cnt=np.zeros(T)
     for t in range(30,T):
@@ -68,6 +73,7 @@ al=np.ones(N,bool);w=book(al);a=next(i for i in range(T) if np.abs(w[i]).sum()>0
 f=lambda z:"%+.1f%%/an Sh %+.2f DD %.0f%% x%.2f"%(100*z[0],z[1],100*z[2],z[3])
 S=lambda n,r:print(f"{n:26s} TOUT ({dates[a]}) {f(st(r,a,b))} | avant 2024-07 {f(st(r,a,x))} | depuis {f(st(r,x,b))}",flush=True)
 r=sim(w);S("GATE règle figée",r);S("frais doublés",sim(w,.004));S("variation/j bornée 30 %",sim(w,cap=.3));S("sans intérêts",sim(w,fund=False))
+print("positions tenues pendant un saut neutralisé :",int((np.abs(w[:-1])[BAD[1:]]>0).sum()))
 print({y:"%+.0f%%"%(100*(np.prod(1+r[[i for i in range(a,b) if dates[i].year==y]])-1)) for y in range(2021,2027)})
 z=r[a:b];L=20;rng=np.random.default_rng(1);k=len(z)//L+1;i=(rng.integers(0,len(z)-L,(4000,k))[...,None]+np.arange(L)).reshape(4000,-1)[:,:len(z)];g=np.exp(np.log1p(z[i]).sum(1)*365/len(z))-1
 print("IC95 %+.0f..%+.0f"%tuple(100*np.percentile(g,[2.5,97.5])),"P(<=0) %.3f"%(g<=0).mean())

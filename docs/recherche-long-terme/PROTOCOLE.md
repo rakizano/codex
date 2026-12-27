@@ -67,3 +67,4 @@ prix, volumes et taux de Gate seulement ; 50 plus gros volumes 30 j. Noms : ceux
 Période : tout l'historique servi (bougies depuis mi-2021), rapportée en entier et depuis 2024-07. Coût 0,20 % par côté, stress 0,40 %.
 Réussite : gain annuel net > 0 sur l'ensemble ET depuis 2024-07, positif au stress sur l'ensemble, et >= 90 % des 30 tirages (25 % des cryptos retirées) positifs.
 Biais connu : contrats retirés de Gate peut-être absents ; leur nombre est rapporté.
+Règle de données (avant résultats) : hausse > x8 en un jour = changement de jeton, neutralisée et comptée ; les chutes sont gardées.
