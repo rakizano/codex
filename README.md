@@ -37,12 +37,14 @@ découverte DexScreener (profils + boosts Solana)
 | `src/tx_builder.py` | **Inactif en PAPER.** Garde-fous communs : coupe-circuit, slippage ≤ 300 bps, mints valides, contrôle du résultat de simulation |
 | `src/live/executor.py` | **Mode LIVE uniquement.** Devis → instructions Jupiter → pourboire Jito + `jitodontfront…` → signature → `simulateTransaction` → envoi Jito → confirmation |
 | `src/social/` | Signaux sociaux : liens X/Telegram/site déclarés, boosts DexScreener, mentions Reddit (gratuit) et X (clé API optionnelle). Compteurs uniquement, jamais le texte des posts |
+| `src/notify.py` | Alertes Telegram optionnelles (envoi seul, jeton d'accès jamais journalisé) |
+| `src/strategy/postmortem.py` | Opportunités manquées : état à T0 contre résultat, taux par motif |
 | `src/analyzer.py` | Analyseur Ollama (Prompt 2) ; JSON invalide ou injection détectée = pas d'entrée |
 | `src/bot.py`, `scripts/run_bot.py` | Boucle principale et CLI |
 | `scripts/fetch_token_audit.py` | Audit ponctuel sans dépendance (stdlib), utilisé par la Skill |
 | `.claude/skills/memecoin-scanner/` | Skill `/memecoin-scanner <mint>`, invocation manuelle uniquement |
 | `.claude/settings.json`, `.claude/hooks/guard-trading.sh` | Hook `PreToolUse` déterministe : bloque secrets et toute signature/envoi, fail-closed |
-| `prompts/` | Prompt 1 (architecture) et Prompt 2 (analyse CoT anti-injection) |
+| `prompts/` | Prompt 1 (architecture), Prompt 2 (analyse CoT anti-injection) et Prompt 3 (prompt maître pour Claude) |
 
 ## Installation et utilisation
 
@@ -57,7 +59,7 @@ python3 scripts/run_bot.py run             # boucle continue (scan + suivi + col
 python3 scripts/run_bot.py report          # bilan : PnL net, taux de réussite, données collectées
 python3 scripts/run_bot.py backtest        # rejoue vos réglages sur les prix collectés
 python3 scripts/run_bot.py optimize        # meilleurs réglages, validés hors échantillon
-python3 -m pytest -q                       # 119 tests, tous hors-ligne (APIs simulées)
+python3 -m pytest -q                       # tous hors-ligne (APIs simulées)
 ```
 
 Dans Claude Code : `/memecoin-scanner <MINT>`. Avec un autre agent (OpenCode, Cline, Aider…),
@@ -254,6 +256,33 @@ Essai de 25 min de la stratégie v0.3 (`run`) : 47 jetons audités, 40 rejets de
 1 stop-loss à −29 % (stop à −25 % glissé de 4 points malgré un suivi à 15 s), 1 position
 ouverte à −6 %. 7 jetons sains suivis (146 instantanés) : `backtest` et `optimize`
 fonctionnent mais répondent `PAS_ASSEZ_DE_DONNEES` — il faut plusieurs jours de collecte.
+
+## Alertes Telegram et post-mortem
+
+**Alertes** (optionnelles, envoi seul : le bot n'obéit à aucun message reçu). Vous êtes prévenu quand un jeton
+passe tous les filtres, à chaque vente simulée, et quand des hausses ont été manquées.
+
+1. Dans Telegram, écrivez à `@BotFather` → `/newbot`, et gardez le jeton d'accès pour vous.
+2. Envoyez un message à votre nouveau bot, puis ouvrez `https://api.telegram.org/bot<JETON>/getUpdates` :
+   votre identifiant est `chat.id`.
+3. Renseignez `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID` dans votre environnement local, ou comme secrets du
+   dépôt pour GitHub Actions (*Settings → Secrets and variables → Actions → Secrets*).
+4. Vérifiez avec `python3 scripts/run_bot.py test-alert`.
+
+**Post-mortem** :
+
+```bash
+python3 scripts/run_bot.py postmortem          # tous les jetons sains écartés, taux de ratés par motif
+python3 scripts/run_bot.py postmortem <MINT>   # pourquoi n'est-on pas entré sur ce jeton ?
+```
+
+Chaque fiche sépare `t0` (connu au moment du rejet) de `outcome` (connu après coup). `MANQUE` = le prix a atteint
+x2 (`POSTMORTEM_TARGET_X`) en 24 h sans toucher d'abord le stop le plus large ; `MONTEE_APRES_STOP` = le stop aurait
+vendu avant. Aucune conclusion n'est donnée sous 30 cas par motif, et aucun seuil n'est modifié automatiquement.
+Les rejets de sécurité ne sont pas suivis en prix.
+
+**Prompt maître** : [`prompts/03_prompt_maitre.md`](prompts/03_prompt_maitre.md), à coller dans un Projet Claude
+pour l'analyse manuelle (opportunité, avocat du diable, post-mortem).
 
 ## Phase de test sans serveur (gratuit)
 

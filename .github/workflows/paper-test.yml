@@ -30,8 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      EXECUTION_MODE: PAPER          # jamais LIVE ici : aucun secret, aucun wallet
+      EXECUTION_MODE: PAPER          # jamais LIVE ici : aucun wallet, aucune clé de fonds
       BOT_DB_PATH: data/bot.sqlite3
+      # Optionnel : alertes. Sans ces secrets de dépôt, le bot tourne sans notification.
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -78,6 +81,10 @@ jobs:
             echo "## Bilan paper trading"
             echo '```json'
             python3 scripts/run_bot.py report || true
+            echo '```'
+            echo "## Post-mortem des opportunités manquées"
+            echo '```json'
+            python3 scripts/run_bot.py postmortem || true
             echo '```'
             echo "## Smart Money (meilleurs wallets et leurs achats)"
             echo '```json'

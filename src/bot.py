@@ -9,6 +9,8 @@ Usage :
   python3 scripts/run_bot.py monitor        # réévalue les positions ouvertes
   python3 scripts/run_bot.py track          # enregistre un instantané de prix des jetons suivis
   python3 scripts/run_bot.py report         # bilan
+  python3 scripts/run_bot.py postmortem [MINT]  # opportunités manquées : T0 contre après-coup
+  python3 scripts/run_bot.py test-alert     # envoie une alerte Telegram d'essai
   python3 scripts/run_bot.py backtest       # rejoue les réglages actuels sur les données collectées
   python3 scripts/run_bot.py optimize       # cherche les meilleurs réglages (validation hors échantillon)
 """
@@ -30,6 +32,7 @@ from analyzer import OllamaAnalyzer, combine
 from cache import TTLCache
 from config import PAPER, Settings
 from memecoin.filters import is_valid_mint
+from notify import TelegramNotifier, entry_message, exit_message
 from fetchers import CopyTop, DexScreener, GeckoTerminal, Jupiter, RugCheck, SolanaRpc
 from filters.rug_detector import RugDetector
 from paper_trader import PaperTrader
@@ -41,6 +44,7 @@ from smart.copytop_engine import (MigrationWatchlist, eligible_cohort, migrated_
 from fetchers.copytop import parse_ts, valid_handle
 from strategy.backtest import DataStore, WFConfig, backtest_report, optimize
 from strategy.entry import FEATURES, evaluate_entry, is_selection_only_rejection
+from strategy.postmortem import PostMortem, digest_message
 from strategy.risk import MacroRegime, quote_slippage_pct
 from strategy.shadow import ShadowLedger
 from strategy.sizing import position_size
@@ -97,6 +101,10 @@ class Bot:
         self.shadow = ShadowLedger(settings.db_path, settings.shadow_price_check_minutes) \
             if settings.shadow_ledger_enabled else None
         self.macro = MacroRegime(self.dex, settings.sol_drop_h1_limit_pct) if settings.macro_filter_enabled else None
+        self.notifier = TelegramNotifier(settings.telegram_bot_token, settings.telegram_chat_id, self.client)
+        self.postmortem = PostMortem(self.shadow.db, self.data.db, self.trader.db, settings.track_window_h,
+                                     settings.postmortem_target_x, settings.exit_rules.sl_max_abs_pct) \
+            if self.shadow is not None else None
         self._ct_signals: dict[int, tuple[bool, bool]] = {}   # position -> (distribution, désengagement)
 
         # Exécution réelle : uniquement si toutes les conditions de live.executor sont réunies.
@@ -461,6 +469,11 @@ class Bot:
                 final = f"PAPER_ENTRY_BLOCKED:{why}"
         log.info("%s -> %s (%s)%s", mint, final, ",".join(flags) or "aucun drapeau",
                  f" position #{opened} {size_info}" if opened else "")
+        if final.startswith(("PAPER_ENTRY", "LIVE_ENTRY")) and self.notifier.enabled and \
+                (opened or self.cache.get(f"alerted:{mint}") is None):
+            self.cache.set(f"alerted:{mint}", 1, SEEN_TTL_S)
+            self.notifier.push(entry_message(mint, audit.symbol, final, source, audit.metrics,
+                                             audit.observations, size_info if opened else None))
         return {"mint": mint, "deterministic": audit.verdict, "final": final, "source": source,
                 "flags": flags, "audit_flags": audit_flags, "position_id": opened, "size": size_info,
                 "volatility": {"pct": round(vol.pct, 2), "source": vol.source} if vol else None}
@@ -588,6 +601,7 @@ class Bot:
                 event["exit_slippage_pct"] = slip
                 log.info("clôture #%d %s (%s) : %s, PnL %.4f SOL", pos.id, pos.mint, pos.source,
                          decision.reason, event["pnl_sol"])
+            self.notifier.push(exit_message(event, self.live))
             events.append(event)
         return events
 
@@ -606,10 +620,25 @@ class Bot:
                 log.exception("relevé du Shadow Ledger en échec (ignoré)")
         return len(rows)
 
+    async def postmortem_once(self) -> int:
+        """Envoie le bilan des jetons écartés dont la fenêtre de suivi vient de se terminer.
+        Retourne le nombre de cas traités ; un envoi raté est retenté au passage suivant."""
+        if self.postmortem is None or not self.notifier.enabled:
+            return 0
+        since = time.time() - (self.s.track_window_h + 72) * 3600
+        cases = [c for c in self.postmortem.cases(since) if self.cache.get(f"pm:{c['id']}") is None]
+        if any(c["outcome"] and c["outcome"]["verdict"] == "MANQUE" for c in cases):
+            if not await self.notifier.send(digest_message(cases, self.s.postmortem_target_x)):
+                return 0
+            for c in cases:
+                self.cache.set(f"pm:{c['id']}", 1, 7 * 86400)
+            return len(cases)
+        return 0     # rien de manqué : les cas restent en attente pour le dénominateur du prochain bilan
+
     async def run(self, max_cycles: int | None = None) -> None:
         log.info("démarrage en mode %s : %s", "LIVE" if self.live else "PAPER",
                  json.dumps(self.s.redacted(), default=str))
-        next_scan = next_track = next_monitor = next_smart = next_copytop = next_macro = 0.0
+        next_scan = next_track = next_monitor = next_smart = next_copytop = next_macro = next_pm = 0.0
         cycles = 0
         while max_cycles is None or cycles < max_cycles:
             now = time.monotonic()
@@ -653,6 +682,12 @@ class Bot:
                 except Exception:
                     log.exception("collecte de prix en échec (ignorée)")
                 next_track = now + self.s.track_interval_s
+            if now >= next_pm:
+                try:
+                    await self.postmortem_once()
+                except Exception:
+                    log.exception("post-mortem en échec (ignoré)")
+                next_pm = now + 3600
             cycles += 1
             await asyncio.sleep(self.s.fast_check_interval_s)
 
@@ -723,6 +758,7 @@ class Bot:
         return optimize(self.data.load_paths(), self.s.entry_rules, self.s.exit_rules, self.wf_config())
 
     async def aclose(self) -> None:
+        await self.notifier.flush()
         if self.analyzer:
             await self.analyzer.aclose()
         if self.social:
@@ -749,11 +785,13 @@ async def _main(argv: list[str] | None = None) -> int:
                     default=os.environ.get("REQUIRE_LLM", "").lower() in ("1", "true"))
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("run", "scan", "smart", "monitor", "track", "report", "backtest", "optimize", "walkforward",
-                 "shadow", "watchlist"):
+                 "shadow", "watchlist", "test-alert"):
         sub.add_parser(name)
     ra = sub.add_parser("reactivate-source", help="réactive un moteur mis en pause par son coupe-circuit")
     ra.add_argument("source", choices=["scan", "smart", "copytop"])
     ra.add_argument("--note", default="")
+    pm = sub.add_parser("postmortem", help="opportunités manquées (toutes, ou un jeton précis)")
+    pm.add_argument("mint", nargs="?")
     au = sub.add_parser("audit")
     au.add_argument("mint")
     a = ap.parse_args(argv)
@@ -786,6 +824,16 @@ async def _main(argv: list[str] | None = None) -> int:
             print(json.dumps(bot.run_optimize(), indent=2, ensure_ascii=False, default=str))
         elif a.cmd == "shadow":
             print(json.dumps(bot.shadow.stats() if bot.shadow else {}, indent=2, ensure_ascii=False))
+        elif a.cmd == "postmortem":
+            if bot.postmortem is None:
+                print(json.dumps({"postmortem": "désactivé (SHADOW_LEDGER_ENABLED=false)"}, ensure_ascii=False))
+            else:
+                print(json.dumps(bot.postmortem.token(a.mint) if a.mint else bot.postmortem.report(),
+                                 indent=2, ensure_ascii=False))
+        elif a.cmd == "test-alert":
+            sent = await bot.notifier.send("✅ Alertes du bot memecoins actives.")
+            print(json.dumps({"configured": bot.notifier.enabled, "sent": sent}))
+            return 0 if sent else 1
         elif a.cmd == "watchlist":
             await bot.watchlist_once()
             print(json.dumps({"stats": bot.watchlist.stats(), "waiting": bot.watchlist.waiting()}, indent=2))
