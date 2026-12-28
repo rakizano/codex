@@ -178,3 +178,13 @@ Modèle : régression ridge (alpha 30) du résultat net de la sortie A (stop -25
 Départ quand 200 jetons sont disponibles. Achat si la note dépasse le 80e centile des notes du passé, calculées hors échantillon (5 blocs de temps).
 Réussite : >= 40 achats, moyenne > 0 avec P(<=0) < 0,5 % par jour, positive à 4,41 % par côté et sans ses 5 meilleurs achats, et mieux que tout acheter sur la même période.
 Contrôle : même calcul avec résultats mélangés entre jetons (20 tirages). Limite : j'ai déjà vu, sur ces jetons, quelles mesures distinguent les hausses ; aucune n'est donc choisie à la main.
+
+RESULTAT 13 : EXAMEN ECHOUE (resultats/h13.txt). Score : -6,3 %/achat (n=66, P(<=0) 87 %), -10,4 % au stress ; tout acheter : -7,6 % (n=331).
+Les jetons choisis doublent à 27 %, contre 30 % sans tri : les mesures connues à l'audit ne reconnaissent pas les hausses à venir.
+
+ETUDE DES HAUSSES MANQUEES (28/12/2026, descriptif). 170 jetons sains sur 562 ont doublé en 24 h. Achetés à l'audit (stop -25 %, +100 %, 2 h) : 118 gagnants, 52 perdants
+(49 passent sous -25 % avant de doubler). 122 sur 170 finissent sous la moitié du prix initial. Pour 170 hausses, 392 jetons ne doublent pas (-31 % en moyenne).
+Jetons jamais vus (resultats/jamais_vus.txt, classements GeckoTerminal du jour, donc biais du survivant) : 29 dépassent 1 M$ avec moins de 14 jours, 28 jamais vus, dont la plupart
+montrent des signes d'activité fabriquée : mêmes noms sous plusieurs adresses, milliards affichés pour quelques M$ de liquidité, jusqu'à 68 215 achats pour 17 ventes, 99,6 % chez un détenteur.
+Indices forts, pas une preuve pour chacun. Le seul autre cas crédible vérifié, MEOWZILLA, avait bien été vu et écarté.
+CONCLUSION : aucune règle testée ne permet de prendre ces hausses sans perdre davantage sur les autres. Aucun filtre n'est modifié.
