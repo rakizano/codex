@@ -3,9 +3,9 @@ import datetime as dt,html,json,re,time,urllib.error,urllib.parse,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 def get(u):
-    for i in range(5):
+    for i in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0 (compatible; research)"}),timeout=25) as r:return r.read().decode("utf8","replace")
+            with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0 (compatible; research)"}),timeout=15) as r:return r.read().decode("utf8","replace")
         except urllib.error.HTTPError as e:
             if e.code in(400,404):return ""
         except Exception:pass
@@ -23,9 +23,12 @@ def chan(m):
     return None if t is None else [int(x)//1000 for x in re.findall(r'class="posttime" title="(\d{13})"',t)]
 def run(a):
     n,f,d=a;out={}
-    for m,_ in J:out[m]=f(m);time.sleep(d)
-    return n,out
-with ThreadPoolExecutor(3) as ex:R=dict(ex.map(run,[("bluesky",bsky,.4),("farcaster",cast,.6),("4chan",chan,1.2)]))
-for n,o in R.items():
-    b=[sum(x<int(t) for x in (o[m] or [])) for m,t in J];print("fenêtre",n,"illisibles",sum(v is None for v in o.values()),"jetons mentionnés un jour",sum(bool(v) for v in o.values()),"avant l'audit",sum(x>0 for x in b))
-    print("AVANT",n,json.dumps({m[:8]:x for (m,_),x in zip(J,b) if x},separators=(",",":")))
+    fin=time.time()+720
+    for m,_ in J:
+        if time.time()>fin:break
+        out[m]=f(m);time.sleep(d)
+    b={m[:8]:sum(x<int(t) for x in out[m]) for m,t in J if out.get(m)}
+    print("fenêtre",n,"consultés",len(out),"illisibles",sum(v is None for v in out.values()),"mentionnés un jour",sum(bool(v) for v in out.values()),"avant l'audit",sum(x>0 for x in b.values()),round(720-fin+time.time()),"s",flush=True)
+    print("LUS",n,json.dumps([m[:8] for m in out if out[m] is not None],separators=(",",":")),flush=True)
+    print("AVANT",n,json.dumps({k:x for k,x in b.items() if x},separators=(",",":")),flush=True)
+with ThreadPoolExecutor(3) as ex:list(ex.map(run,[("bluesky",bsky,.3),("farcaster",cast,.4),("4chan",chan,.8)]))

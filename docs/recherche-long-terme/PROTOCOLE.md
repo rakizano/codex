@@ -106,3 +106,7 @@ HYPOTHESE 7 (fixée avant toute mesure) : une mention publique ANTERIEURE à l'a
 570 jetons sains du bot, recherche par adresse exacte (jamais par nom) sur Bluesky, Farcaster, 4chan (archive), StockTwits exclu (pas de recherche par adresse).
 Mesures : part des jetons mentionnés avant l'audit ; puis achat 1 relevé après l'audit, +100 % / -25 % / 3 h, frais 9 % et 4,5 %, mentionnés contre non mentionnés.
 Utile si >= 30 jetons mentionnés et écart de moyenne avec P < 1 % (rééchantillonnage). Limite : messages supprimés depuis invisibles.
+
+HYPOTHESE 8 (fixée avant calcul) : suivre un canal public d'alertes (Smurfetc/solana-memecoin-calls, CC0, 16 937 alertes datées, perdants compris).
+a) Alertes tombées pendant nos 4 h de prix réels (août-oct.) : achat 1 minute après, H3 (+100 % / -25 % / 30 min) et variante 120 min, coût 2,25 % par côté, stress 4 %.
+b) Toutes les alertes, vente à x K : K x P(pic >= K), perdants comptés à 0 puis à -50 % ; aller-retour 4,5 %. K = 1,5 / 2 / 3 / 5 / 10. Réussite : a) moyenne > 0 avec P < 1 %, stress > 0.
