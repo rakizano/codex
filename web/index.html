@@ -228,7 +228,10 @@ async function prices(){
 }
 async function getJson(u){const r=await fetch(u,{cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()}
 async function load(){
-  for(const u of["data.json",RAW+"bot-data/data.json"])try{const d=await getJson(u);if(d&&d.summary){D=d;render();prices();return}}catch{}
+  // L'hébergeur de la page peut garder une vieille copie : on lit aussi GitHub et on affiche la plus récente.
+  const got=await Promise.allSettled([RAW+"bot-data/data.json","data.json"].map(getJson));
+  const d=got.map(r=>r.value).filter(x=>x?.summary).sort((x,y)=>y.exported_at-x.exported_at)[0];
+  if(d){if(!D||d.exported_at>=D.exported_at)D=d;render();prices();return}
   if(!D)$("fresh").textContent="Données du bot indisponibles pour le moment. L'analyse d'un jeton fonctionne quand même.";
 }
 load();setInterval(load,3e5);setInterval(prices,3e4);document.addEventListener("visibilitychange",prices);let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>D&&D.closed.length&&chart(D.closed),150)});
