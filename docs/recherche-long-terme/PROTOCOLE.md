@@ -131,3 +131,5 @@ ET dev correct (<= 5 lancements passés, ou >= 20 % migrés) ET dev ayant vendu 
 Réussite : >= 100 achats, moyenne > 0 à 2,25 % par côté, P(<=0) < 0,5 % (rééchantillonnage par jour), positive à 4 % par côté et sans ses 5 meilleurs achats ;
 H9a doit aussi battre le tri sans mesures. Contrôles : effacement du futur, mélange des devs/wallets entre jetons. Limite : période d'examen déjà utilisée par H3/H6.
 Echec = arrêt des recherches sur cette base.
+Précision H9 (avant tout calcul de gain) : à la date des notes, un jeton est « clos » s'il a migré depuis plus de 4 h, ou s'il a été créé depuis plus de 24 h sans avoir migré à cette date ;
+les gains d'un wallet ne comptent que les échanges antérieurs à cette date. La 1re version mettait en attente les jetons qui migraient ensuite, ce qui utilisait un peu le futur.
