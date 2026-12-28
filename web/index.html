@@ -82,6 +82,7 @@ nav svg{width:23px;height:23px}footer{padding-bottom:110px}.acts,.acts .links{fl
 </section>
 <section id="missed" hidden>
   <div id="whales"></div>
+  <div id="exits"></div>
   <div id="learn"></div>
   <div id="pm"></div>
   <h2>Analyser un jeton que vous avez manqué</h2>
@@ -181,7 +182,7 @@ function render(){
   const t=D.thresholds;
   list("nogo",["Autorité mint ou freeze active","Revente impossible, ou taxe cachée",`Liquidité sous ${num(t.min_liquidity_usd)} $`,`Liquidité verrouillée à moins de ${num(t.min_lp_locked_pct)} %`,
     `Dix premiers détenteurs au-dessus de ${num(t.max_top10_pct)} %`,`Réseau d'insiders : ${num(t.insider_max_holding_pct)} % de l'offre ou ${num(t.insider_max_wallets)} wallets`,"Risque « danger » sur RugCheck","Donnée indispensable manquante"].map(x=>`<span>${x}</span>`),"");
-  learned();errors();whales();
+  learned();errors();whales();exits();
   const m=D.postmortem;
   if(!m){$("pm").innerHTML="<h2>Suivi désactivé</h2>";return}
   $("pm").innerHTML=`<h2>${m.measured?`${m.missed} hausse${m.missed>1?"s":""} manquée${m.missed>1?"s":""} sur ${m.measured} jetons écartés`:"Pas encore de jeton suivi pendant 24 h"}</h2>
@@ -203,6 +204,16 @@ function whales(){
   const text=v=>v?(v.proven?"Essai réussi. Le bot ne l'utilise pas sans votre accord.":"Essai échoué : elle reste une simple information."):"À l'essai, elle ne vend rien pour l'instant.";
   $("whales").innerHTML=`<h2>Alarme gros porteurs</h2><p class="soft">Toutes les 5 secondes, le bot lit la blockchain pour voir si les plus gros détenteurs d'un jeton vendent. Il compare ensuite ce qu'une vente à l'alarme aurait rapporté avec ses ventes habituelles. ${num(w.followed)} jeton${w.followed>1?"s":""} suivi${w.followed>1?"s":""}, dont ${num(w.watching)} en ce moment.</p>
   <ul>${w.levels.map(l=>{const n=Math.min(l.judged,w.judge_at);return`<li><span><b>S'ils vendent ${num(l.level_pct)} % en 2 min</b><br><small class="soft">${text(l.verdict)}</small></span><span class="now"><b class="pill">${num(n)} / ${num(w.judge_at)}</b><small>cas jugés</small></span><span class="gauge" role="img" aria-label="${num(n)} cas jugés sur ${num(w.judge_at)}"><i style="width:${100*n/w.judge_at}%"></i></span><span class="meta">${num(l.alarms)} alarme${l.alarms>1?"s":""}${n?` · en moyenne ${signed(l.avg_alarm_pct,1)} % en vendant à l'alarme, ${signed(l.avg_now_pct,1)} % sinon`:""}</span></li>`}).join("")}</ul>`;
+}
+/* ---- Quatre façons de vendre ---- */
+function exits(){
+  const x=D.vigie?.exits;if(!x){$("exits").innerHTML="";return}
+  const at=D.vigie.judge_at,n=Math.min(x.judged,at);
+  const M={actuelle:["Méthode actuelle","Celle que le bot utilise."],serree:["Stop serré","Tout vendre dès que le prix perd 10 % depuis son plus haut."],mise:["Mise récupérée","À x2, reprendre la mise et garder le reste."],rapide:["Sortie rapide","Vendre au bout de 10 min si le prix n'a pas monté, au lieu de 20."]};
+  const end=(m)=>!m.verdict?"":m.verdict.proven?(m.avg_pct>0?" Mieux que l'actuelle. Le bot ne l'utilise pas sans votre accord.":" Mieux que l'actuelle, mais perd encore de l'argent."):" Pas mieux que l'actuelle.";
+  $("exits").innerHTML=`<h2>Quatre façons de vendre</h2><p class="soft">Sur chaque jeton sain, acheté ou non, le bot calcule ce qu'aurait donné chaque méthode à partir du même prix d'achat. C'est une mesure : ses ventes ne changent pas.</p>
+  <p class="note">${num(n)} jeton${n>1?"s":""} sur ${num(at)} avant le verdict.<span class="gauge" role="img" aria-label="${num(n)} jetons sur ${num(at)}" style="display:block;margin-top:10px"><i style="width:${100*n/at}%"></i></span></p>
+  <ul>${x.methods.map(m=>`<li><span><b>${M[m.name][0]}</b><br><small class="soft">${M[m.name][1]}${end(m)}</small></span><span class="now"><b class="pill ${m.avg_pct==null?"":cls(m.avg_pct)}">${m.avg_pct==null?"–":signed(m.avg_pct,1)+" %"}</b><small>par achat</small></span></li>`).join("")}</ul>`;
 }
 /* ---- Ce que le bot apprend ---- */
 function learned(){
