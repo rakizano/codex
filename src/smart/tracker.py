@@ -15,6 +15,7 @@ Rien n'est inventé : un trade incomplet ou anormal est ignoré.
 """
 from __future__ import annotations
 
+import asyncio
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -114,7 +115,7 @@ class SmartMoneyBook:
         self.db.executescript(SCHEMA)
         self.rules = rules or SmartRules()
         self.manual = {w for w in self.rules.manual_wallets if is_valid_mint(w)}
-        self.clock = clock
+        self.clock, self.path = clock, str(db_path)
 
     # --- collecte ---------------------------------------------------------------
     def ingest(self, mint: str, trades: list[dict]) -> int:
@@ -174,9 +175,22 @@ class SmartMoneyBook:
             m["entry_price_usd"] = m["usd"] / m["tokens"]
         return out
 
-    def candidates(self) -> list[tuple[str, dict]]:
+    async def refresh(self, smart: set[str] | None) -> tuple[set[str], dict[str, dict]]:
+        """(wallets smart, leurs achats récents). Calcul lourd (tout l'historique) : fait dans un thread, avec sa
+        propre connexion, pour ne jamais figer la surveillance des positions. `smart` évite de reclasser."""
+        def work():
+            book = self if self.path == ":memory:" else SmartMoneyBook(self.path, self.rules, self.clock)
+            try:
+                found = book.smart_wallets() if smart is None else smart
+                return found, book.smart_buys(found)
+            finally:
+                if book is not self:
+                    book.db.close()
+        return work() if self.path == ":memory:" else await asyncio.to_thread(work)
+
+    def candidates(self, buys: dict[str, dict] | None = None) -> list[tuple[str, dict]]:
         """Jetons achetés par au moins `min_wallets` wallets smart, les plus suivis d'abord."""
-        buys = self.smart_buys()
+        buys = self.smart_buys() if buys is None else buys
         ok = [(mint, b) for mint, b in buys.items() if len(b["wallets"]) >= self.rules.min_wallets]
         return sorted(ok, key=lambda x: (len(x[1]["wallets"]), x[1]["usd"]), reverse=True)
 

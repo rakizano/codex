@@ -57,10 +57,11 @@ from strategy.shadow import ShadowLedger
 from strategy.sizing import position_size
 from strategy.volatility import atr_pct, m5_proxy
 from config import HARD_MAX_POSITION_SOL
-from watch import watch_positions
+from watch import FreezeDetector, watch_positions
 from vigie import PUBLIC_RPC, Vigie, watch_whales
 
 log = logging.getLogger("bot")
+SMART_RANK_EVERY_S = 600.0                 # classement des wallets : tout l'historique est relu
 COPYTOP_WAIT_S, VOL_WAIT_S = 3.0, 2.0      # une source secondaire lente ne retarde jamais une vente
 SEEN_TTL_S = 6 * 3600
 LAMPORTS = 1_000_000_000
@@ -106,6 +107,7 @@ class Bot:
         self._pools: deque[tuple[str, str]] = deque()   # (pool, mint) interrogés à tour de rôle
         self._smart_buys: dict[str, dict] = {}          # dernier état des achats smart, par jeton
         self._smart_cycles = 0
+        self._smart_set, self._smart_at = None, 0.0
         self.copytop = CopyTop(self.client, self.cache) if settings.copytop_enabled else None
         self.watchlist = MigrationWatchlist(settings.db_path, settings.copytop_wait_migration_ttl_min,
                                             settings.copytop_watchlist_max_size)
@@ -447,11 +449,14 @@ class Bot:
         self._smart_cycles += 1
         if self._smart_cycles % 1000 == 0:
             self.smart.prune()
-        self._smart_buys = self.smart.smart_buys()
+        now = time.monotonic()
+        stale = self._smart_set is None or now - self._smart_at >= SMART_RANK_EVERY_S
+        self._smart_set, self._smart_buys = await self.smart.refresh(None if stale else self._smart_set)
+        self._smart_at = now if stale else self._smart_at
         results = []
         if self.trader.circuit_breaker_tripped():
             return results
-        for mint, buys in self.smart.candidates():
+        for mint, buys in self.smart.candidates(self._smart_buys):
             if self.cache.get(f"smart_seen:{mint}") is not None:
                 continue
             self.cache.set(f"smart_seen:{mint}", 1, 2 * 3600)
@@ -817,6 +822,8 @@ class Bot:
         next_recheck = next_learn = 0.0
         cycles, learn_task = 0, None
         tasks = [asyncio.create_task(watch_positions(self))]     # indépendantes des analyses
+        freeze = FreezeDetector(self.incidents)
+        tasks.append(asyncio.create_task(freeze.pulse()))
         if self.vigie is not None:
             tasks.append(asyncio.create_task(watch_whales(self)))
         try:
@@ -879,6 +886,7 @@ class Bot:
             if learn_task is not None:
                 await learn_task
         finally:
+            freeze.stop()
             for t in tasks:
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
