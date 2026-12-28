@@ -77,6 +77,7 @@ async def export(settings: Settings, now: float | None = None) -> dict:
                                     "size_sol, fees_sol "
                                     "FROM positions WHERE status='CLOSED' ORDER BY closed_at DESC LIMIT 500"),
                 "passed": passed, "rejected": rejected, "reality": reality, "learning": learning,
+                "vigie": bot.vigie.report() if bot.vigie else None,
                 "incidents": bot.incidents.report(),
                 "postmortem": bot.postmortem.report(20) if bot.postmortem else None,
                 "thresholds": {"min_liquidity_usd": t.min_liquidity_usd, "min_lp_locked_pct": t.min_lp_locked_pct,

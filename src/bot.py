@@ -50,7 +50,7 @@ from fetchers.copytop import parse_ts, valid_handle
 from strategy.backtest import DataStore, WFConfig, backtest_report, optimize
 from strategy.entry import FEATURES, evaluate_entry, is_selection_only_rejection
 from strategy.postmortem import PostMortem, digest_message
-from strategy.learner import Learner, entry_for, exit_for
+from strategy.learner import Learner, entry_for, exit_for, measured_cost
 from strategy.recheck import RecheckQueue
 from strategy.risk import MacroRegime, quote_slippage_pct
 from strategy.shadow import ShadowLedger
@@ -58,6 +58,7 @@ from strategy.sizing import position_size
 from strategy.volatility import atr_pct, m5_proxy
 from config import HARD_MAX_POSITION_SOL
 from watch import watch_positions
+from vigie import PUBLIC_RPC, Vigie, watch_whales
 
 log = logging.getLogger("bot")
 COPYTOP_WAIT_S, VOL_WAIT_S = 3.0, 2.0      # une source secondaire lente ne retarde jamais une vente
@@ -126,6 +127,10 @@ class Bot:
         self.incidents = IncidentLog(settings.db_path, on_repeat=self._repeated_failure)
         self._incident_handler = IncidentHandler(self.incidents)
         log.addHandler(self._incident_handler)
+        # Alarme « gros porteurs » : mesure seule, en PAPER. L'accès public n'est utilisé que par elle.
+        rpc = self.rpc if self.rpc.configured else SolanaRpc(PUBLIC_RPC, client=self.client, retries=1)
+        self.vigie = Vigie(settings.db_path, rpc, self.jup, settings.exit_rules, measured_cost) \
+            if settings.vigie_enabled and settings.execution_mode == PAPER else None
         self._monitor_lock = asyncio.Lock()
         self._slow: dict[str, asyncio.Task] = {}
         self._vols: dict[str, object] = {}      # dernière volatilité connue par pool
@@ -512,6 +517,8 @@ class Bot:
                     log.exception("mesure sociale de %s en échec (ignorée)", mint)
             feats["rt_quote_pct"] = audit.metrics.roundtrip_loss_pct     # vrai coût coté, aller et retour
             self.data.record_observation(mint, obs.get("price_usd"), self._estimated_cost_pct(audit), feats)
+            if self.vigie is not None:
+                self.vigie.add(mint, obs.get("_whales"), feats)
             # 2. Sélection : vélocité, structure, âge (politique centralisée) — pour TOUS les moteurs
             entry_ok, entry_flags = evaluate_entry({**obs, **{k: feats.get(k) for k in SOCIAL_KEYS}}, self.entry_rules, source)
             if smart is None:
@@ -809,7 +816,9 @@ class Bot:
         next_scan = next_track = next_smart = next_copytop = next_macro = next_pm = 0.0
         next_recheck = next_learn = 0.0
         cycles, learn_task = 0, None
-        watcher = asyncio.create_task(watch_positions(self))     # indépendante des analyses
+        tasks = [asyncio.create_task(watch_positions(self))]     # indépendantes des analyses
+        if self.vigie is not None:
+            tasks.append(asyncio.create_task(watch_whales(self)))
         try:
             while max_cycles is None or cycles < max_cycles:
                 now = time.monotonic()
@@ -870,8 +879,9 @@ class Bot:
             if learn_task is not None:
                 await learn_task
         finally:
-            watcher.cancel()
-            await asyncio.gather(watcher, return_exceptions=True)
+            for t in tasks:
+                t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     async def _learn_safely(self) -> None:
         try:
@@ -967,6 +977,8 @@ class Bot:
         self.trader.close_db()
         self.data.close()
         self.incidents.close()
+        if self.vigie is not None:
+            self.vigie.close()
 
 
 def build_bot(require_llm: bool = False) -> Bot:

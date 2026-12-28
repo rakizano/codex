@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from memecoin.filters import Metrics, Thresholds, detect_injection, evaluate, is_valid_mint, wrap_untrusted
 from memecoin.sources import normalize
 
+from vigie import watch_spec
 from .holders import CreatorHistory, InsiderRules, insider_flags
 
 
@@ -98,6 +99,8 @@ class RugDetector:
             metrics.extra_flags += insider_flags(report, self.insider_rules)
         elif self.insider_rules.enabled:
             metrics.extra_flags.append("UNKNOWN_INSIDER_NETWORKS")
+
+        obs["_whales"] = watch_spec(report, obs.get("pair_address"), mint) if isinstance(report, dict) else None
 
         created_ms = obs.get("pair_created_at_ms")
         if isinstance(created_ms, (int, float)) and created_ms > 0:
