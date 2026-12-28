@@ -15,12 +15,12 @@ Rien n'est inventé : un trade incomplet ou anormal est ignoré.
 """
 from __future__ import annotations
 
-import sqlite3
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from db import connect
 from memecoin.filters import is_valid_mint
 
 SOL = "So11111111111111111111111111111111111111112"
@@ -110,7 +110,7 @@ class SmartMoneyBook:
     def __init__(self, db_path: str | Path = ":memory:", rules: SmartRules | None = None, clock=time.time):
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(db_path))
+        self.db = connect(str(db_path))
         self.db.executescript(SCHEMA)
         self.rules = rules or SmartRules()
         self.manual = {w for w in self.rules.manual_wallets if is_valid_mint(w)}

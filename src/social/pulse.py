@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from db import connect
 from fetchers.base import USER_AGENT, TokenBucket
 
 REMEASURE_S = 15 * 60
@@ -135,7 +136,7 @@ class SocialPulse:
         self.bucket = bucket or TokenBucket(15, 60, burst=3)
         self.web = TokenBucket(30, 60, burst=5)     # Bluesky et Pump.fun, loin de leurs limites
         self._lives: tuple[float, tuple[set[str], bool] | None] = (-1e18, None)
-        self.db = sqlite3.connect(str(db_path))
+        self.db = connect(str(db_path))
         self.db.executescript(SCHEMA)
 
     async def telegram(self, handle: str) -> tuple[int, int | None] | None:

@@ -12,10 +12,10 @@ from __future__ import annotations
 
 import json
 import math
-import sqlite3
 import time
 from pathlib import Path
 
+from db import connect
 from fetchers.copytop import valid_handle
 from strategy.entry import MIGRATED_DEXES
 
@@ -88,7 +88,7 @@ class MigrationWatchlist:
                  clock=time.time):
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(db_path))
+        self.db = connect(str(db_path))
         self.db.executescript(SCHEMA)
         self.ttl_s, self.max_size, self.clock = ttl_min * 60, max_size, clock
 
