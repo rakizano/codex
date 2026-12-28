@@ -1,0 +1,24 @@
+jetons : choix 327 examen 225
+choix 60 30 A n 120 -12.9
+choix 60 30 B n 119 -20.0
+choix 60 30 C n 119 -18.4
+choix 60 60 A n 104 -10.7
+choix 60 60 B n 103 -18.6
+choix 60 60 C n 103 -17.6
+choix 120 30 A n 99 -13.0
+choix 120 30 B n 98 -19.4
+choix 120 30 C n 98 -17.5
+choix 120 60 A n 95 -12.9
+choix 120 60 B n 94 -18.6
+choix 120 60 C n 94 -17.6
+choix 240 30 A n 83 -12.7
+choix 240 30 B n 81 -20.7
+choix 240 30 C n 81 -18.6
+choix 240 60 A n 81 -12.6
+choix 240 60 B n 79 -20.6
+choix 240 60 C n 79 -18.5
+RETENU (-10.693852642178877, 60, 60, 'A')
+EXAMEN 2,25 % n=70 moyenne -13.9 % médiane -25.3 gagnants 19% IC95 -19.0..-8.2 P(<=0) 100.0% sans 5 meilleurs -20.6
+EXAMEN stress n=70 moyenne -17.7 % médiane -28.5 gagnants 17% IC95 -22.6..-12.2 P(<=0) 100.0% sans 5 meilleurs -24.0
+EXAMEN sans frais n=70 moyenne -9.9 % médiane -21.8 gagnants 29% IC95 -15.3..-3.9 P(<=0) 99.9% sans 5 meilleurs -16.9
+annexe : achetés à l'audit, sortie A : jetons qui doublent dans les 24 h +53.7 % (n=170), autres -31.3 % (n=392) ; part de 'doubleurs' nécessaire 37%, part réelle 30%

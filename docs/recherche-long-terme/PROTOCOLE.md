@@ -158,3 +158,23 @@ Mise récupérée = règles du bot, mais la vente partielle a lieu à +100 % net
 Jeton retenu seulement si le prix est vérifié (H10) et si les quatre ventes tombent sans trou de lecture de plus de 5 min : la comparaison reste appariée.
 Réussite d'une variante, sur les 100 premiers jetons, un seul examen : écart moyen avec l'actuelle > 0 avec P(<=0) < 0,3 % (trois essais), et encore > 0 sans les 5 meilleurs écarts.
 « Mieux que l'actuelle » ne veut pas dire rentable : la moyenne par achat de chaque méthode est toujours affichée. Aucune règle de vente ne change sans l'accord de l'utilisateur.
+
+HYPOTHESE 12 (fixée le 28/12/2026 avant calcul) : DEUXIEME CHANCE, acheter un jeton sain écarté quand il repart plus tard.
+Constat préalable (descriptif) : 170 des 562 jetons sains suivis 24 h ont doublé, 90 des 170 pics arrivent plus de 2 h après l'audit, 122 des 170 finissent sous la moitié du prix initial.
+Signal : au moins W min après l'audit (60/120/240), le prix dépasse son plus haut depuis l'audit, plus haut vieux d'au moins C min (30/60), liquidité >= 15 000 $.
+Achat au relevé suivant (1 min), une fois par jeton. Vente au relevé qui suit le déclenchement. Relevés sous 1 000 $ de liquidité = perte totale. Trou > 5 min autour de l'achat = pas d'achat.
+Sorties : A = stop -25 %, objectif +100 %, 2 h ; B = stop -25 %, suiveur 35 % sous le plus haut, sans objectif, 12 h ; C = stop -25 %, moitié à +100 %, reste suiveur 35 %, 12 h.
+18 réglages. Découpe dans le temps : 60 % CHOIX (>= 30 achats, meilleure moyenne), 40 % EXAMEN une fois, purge 24 h. Coût 2,25 % par côté, stress 4,41 %.
+Réussite à l'examen : moyenne > 0 avec P(<=0) < 0,5 % (rééchantillonnage par jour), positive au stress et sans ses 5 meilleurs achats, >= 30 achats.
+Limite : ces jetons ont déjà servi à d'autres essais ; une réussite devrait encore être confirmée sur des jetons à venir.
+Rapport annexe, sans choix : part de gagnants nécessaire pour être rentable si on achète tout à l'audit.
+
+RESULTAT 12 : EXAMEN ECHOUE (resultats/h12.txt). Réglage retenu 60/60/A, déjà négatif au choix (-10,7 %) : -13,9 %/achat à l'examen (n=70), -9,9 % même sans frais.
+Annexe : tout acheter à l'audit (sortie A) demande 37 % de jetons qui doublent, il y en a 30 %.
+
+HYPOTHESE 13 (fixée avant calcul, un seul réglage, aucun choix) : SCORE DE HAUSSE. Classer les jetons sains à l'audit avec toutes les mesures déjà connues à cet instant
+(marché, âge, volatilité, impact, social ; absent = médiane du passé + indicateur), remplacées par leur rang dans le passé.
+Modèle : régression ridge (alpha 30) du résultat net de la sortie A (stop -25 %, +100 %, 2 h, 2,25 % par côté). Réentraîné chaque jour sur les seuls jetons audités plus de 24 h avant.
+Départ quand 200 jetons sont disponibles. Achat si la note dépasse le 80e centile des notes du passé, calculées hors échantillon (5 blocs de temps).
+Réussite : >= 40 achats, moyenne > 0 avec P(<=0) < 0,5 % par jour, positive à 4,41 % par côté et sans ses 5 meilleurs achats, et mieux que tout acheter sur la même période.
+Contrôle : même calcul avec résultats mélangés entre jetons (20 tirages). Limite : j'ai déjà vu, sur ces jetons, quelles mesures distinguent les hausses ; aucune n'est donc choisie à la main.
