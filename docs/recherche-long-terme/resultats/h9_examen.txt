@@ -1,0 +1,7 @@
+EXAMEN H9a sans normal n 256 moy +3.1 IC95 -3.9..+9.6 P(<=0) 0.1835 gagnants 45% sans 5 meilleurs -1.9
+EXAMEN H9a sans stress n 256 moy -0.5 IC95 -7.3..+5.7 P(<=0) 0.5625 gagnants 44% sans 5 meilleurs -5.3
+EXAMEN H9a avec normal n 211 moy +1.3 IC95 -8.8..+11.1 P(<=0) 0.4109 gagnants 38% sans 5 meilleurs -5.3
+EXAMEN H9a avec stress n 211 moy -2.3 IC95 -12.1..+7.2 P(<=0) 0.6957 gagnants 37% sans 5 meilleurs -8.6
+EXAMEN H9b normal n 186 moy -9.9 IC95 -13.5..-6.6 P(<=0) 1.0000 gagnants 25% sans 5 meilleurs -11.4
+EXAMEN H9b stress n 186 moy -13.1 IC95 -16.5..-9.9 P(<=0) 1.0000 gagnants 23% sans 5 meilleurs -14.6
+EXAMEN H9b sans filtre n 1137 moy -9.0 IC95 -10.6..-7.6 P(<=0) 1.0000 gagnants 25% sans 5 meilleurs -9.2

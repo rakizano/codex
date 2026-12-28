@@ -134,3 +134,8 @@ Echec = arrêt des recherches sur cette base.
 Précision H9 (avant tout calcul de gain) : à la date des notes, un jeton est « clos » s'il a migré depuis plus de 4 h, ou s'il a été créé depuis plus de 24 h sans avoir migré à cette date ;
 les gains d'un wallet ne comptent que les échanges antérieurs à cette date. La 1re version mettait en attente les jetons qui migraient ensuite, ce qui utilisait un peu le futur.
 Décision avant examen H9 : H9a seuils du réglage (sans/avec) ; H9b = bundle <= 30 %, >= 1 bon wallet (réglage négatif : -14,4 %, n=76).
+
+RESULTAT 9 : EXAMEN ECHOUE (resultats/h9_*.txt). H9a avec mesures : +1,3 %/achat (n=211, IC95 -8,8..+11,1, P 41 %), -2,3 % au stress, -5,3 % sans ses 5 meilleurs ;
+sans mesures : +3,1 % (n=256) : les mesures n'apportent rien. H9b (méthode vidéo complète) : -9,9 %/achat (n=186), contre -9,0 % sans filtrer (n=1 137).
+Limites : wallets notés sur 3 à 8 semaines seulement ; transferts entre wallets non suivis ; catalyseur (tweet, live) absent.
+Conformément au protocole : arrêt des recherches sur cette base.
