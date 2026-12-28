@@ -19,10 +19,13 @@ CREATE TABLE IF NOT EXISTS recheck (
   mint TEXT PRIMARY KEY, added REAL NOT NULL, reasons TEXT NOT NULL,
   audited REAL NOT NULL DEFAULT 0, ticked REAL NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS missing_data (mint TEXT PRIMARY KEY, first REAL NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS ticks (ts REAL NOT NULL, mint TEXT NOT NULL, features TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ticks_mint ON ticks(mint, ts);
 """
 # Une paire trop vieille ne rajeunit pas ; un ratio liquidité/capitalisation anormal est structurel.
+RETRY_AFTER_S = (120.0, 300.0, 600.0)   # donnée manquante : 3 nouvelles analyses COMPLÈTES, puis abandon
+RETRY_PER_PASS = 5
 PERMANENT = ("PAIR_TOO_OLD", "ABNORMAL_LIQ_MCAP_RATIO")
 
 
@@ -42,6 +45,26 @@ class RecheckQueue:
                         "(SELECT mint FROM recheck ORDER BY added DESC LIMIT ?)", (self.max_size,))
         self.db.commit()
         return True
+
+    def add_missing(self, mint: str) -> None:
+        """Jeton rejeté uniquement parce qu'une source n'a pas répondu. Il reste refusé tant qu'elle manque."""
+        self.db.execute("INSERT OR IGNORE INTO missing_data (mint, first) VALUES (?,?)", (mint, self.clock()))
+        self.db.commit()
+
+    def claim_missing(self) -> list[str]:
+        """Jetons à réanalyser maintenant ; chaque passage compte pour un essai."""
+        now = self.clock()
+        self.db.execute("DELETE FROM missing_data WHERE first<?", (now - 86400,))
+        due = [m for m, first, tries in self.db.execute("SELECT mint, first, tries FROM missing_data ORDER BY first DESC")
+               if tries < len(RETRY_AFTER_S) and now - first >= RETRY_AFTER_S[tries]][:RETRY_PER_PASS]
+        self.db.executemany("UPDATE missing_data SET tries=tries+1 WHERE mint=?", [(m,) for m in due])
+        self.db.commit()
+        return due
+
+    def drop_missing(self, mint: str) -> None:
+        """La donnée est revenue : plus de nouvel essai."""
+        self.db.execute("UPDATE missing_data SET tries=? WHERE mint=?", (len(RETRY_AFTER_S), mint))
+        self.db.commit()
 
     def waiting(self) -> list[str]:
         self.db.execute("DELETE FROM recheck WHERE added<?", (self.clock() - TTL_S,))

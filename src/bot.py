@@ -39,6 +39,7 @@ from notify import build_notifier, entry_message, exit_message, learning_message
 from fetchers import CopyTop, DexScreener, GeckoTerminal, Jupiter, RugCheck, SolanaRpc
 from filters.rug_detector import RugDetector
 from paper_trader import PaperTrader
+from incidents import LATE_STOP_POINTS, IncidentHandler, IncidentLog
 from smart import SmartMoneyBook
 from social import SocialChecker, evaluate_social
 from social.pulse import KEYS as SOCIAL_KEYS, SocialPulse
@@ -56,8 +57,10 @@ from strategy.shadow import ShadowLedger
 from strategy.sizing import position_size
 from strategy.volatility import atr_pct, m5_proxy
 from config import HARD_MAX_POSITION_SOL
+from watch import watch_positions
 
 log = logging.getLogger("bot")
+COPYTOP_WAIT_S, VOL_WAIT_S = 3.0, 2.0      # une source secondaire lente ne retarde jamais une vente
 SEEN_TTL_S = 6 * 3600
 LAMPORTS = 1_000_000_000
 
@@ -120,6 +123,13 @@ class Bot:
         self.postmortem = PostMortem(self.shadow.db, self.data.db, self.trader.db, settings.track_window_h,
                                      settings.postmortem_target_x, settings.exit_rules.sl_max_abs_pct) \
             if self.shadow is not None else None
+        self.incidents = IncidentLog(settings.db_path, on_repeat=self._repeated_failure)
+        self._incident_handler = IncidentHandler(self.incidents)
+        log.addHandler(self._incident_handler)
+        self._monitor_lock = asyncio.Lock()
+        self._slow: dict[str, asyncio.Task] = {}
+        self._vols: dict[str, object] = {}      # dernière volatilité connue par pool
+        self._paused: set[str] = {s for s in ("scan", "recheck", "copytop", "smart") if self.trader.source_paused(s)}
         self._ct_signals: dict[int, tuple[bool, bool]] = {}   # position -> (distribution, désengagement)
 
         # Exécution réelle : uniquement si toutes les conditions de live.executor sont réunies.
@@ -172,6 +182,33 @@ class Bot:
             learner = self._learner()
             self._apply_policy(learner.active())
             learner.close()
+
+    def _repeated_failure(self, detail: str, n: int) -> None:
+        self.notifier.push(f"Le bot rencontre la même panne {n} fois en une heure : {detail}. Il continue de tourner.")
+
+    def check_brakes(self) -> None:
+        """Signale une seule fois chaque mise en pause d'un moteur."""
+        now = {s for s in ("scan", "recheck", "copytop", "smart") if self.trader.source_paused(s)}
+        for s in sorted(now - self._paused):
+            self.incidents.add("PAUSE", f"Moteur {s} en pause")
+            self.notifier.push(f"Moteur {s} en pause 7 jours : ses {self.s.source_cb_max_losses} dernières ventes "
+                               "simulées perdent au total. Il n'achète plus pendant ce temps.")
+        self._paused = now
+
+    async def retry_missing_once(self) -> list[dict]:
+        """Nouvelle analyse complète des jetons dont une donnée manquait (mêmes filtres de sécurité)."""
+        if self.recheck is None or self.trader.circuit_breaker_tripped():
+            return []
+        out = []
+        for mint in self.recheck.claim_missing():
+            try:
+                res = await self.process(mint, origin="recheck")
+                out.append(res)
+                if not all(f.startswith("UNKNOWN_") for f in res["flags"] or ["OK"]):
+                    self.recheck.drop_missing(mint)
+            except Exception:
+                log.exception("nouvelle analyse en échec (ignorée)")
+        return out
 
     async def recheck_once(self) -> list[dict]:
         """Revoit les jetons sains écartés pour une raison passagère ; audit complet avant toute entrée."""
@@ -473,6 +510,7 @@ class Bot:
                     feats.update(await self.pulse.measure(mint, obs.get("_social")))
                 except Exception:
                     log.exception("mesure sociale de %s en échec (ignorée)", mint)
+            feats["rt_quote_pct"] = audit.metrics.roundtrip_loss_pct     # vrai coût coté, aller et retour
             self.data.record_observation(mint, obs.get("price_usd"), self._estimated_cost_pct(audit), feats)
             # 2. Sélection : vélocité, structure, âge (politique centralisée) — pour TOUS les moteurs
             entry_ok, entry_flags = evaluate_entry({**obs, **{k: feats.get(k) for k in SOCIAL_KEYS}}, self.entry_rules, source)
@@ -505,6 +543,9 @@ class Bot:
                     if self.shadow is not None:
                         self.shadow.record(mint, source, entry_flags, obs)
                 final = "PAPER_ENTRY" if ok and entry_ok else "SMART_REJECT"
+
+        elif smart is None and self.recheck is not None and flags and all(f.startswith("UNKNOWN_") for f in flags):
+            self.recheck.add_missing(mint)
 
         # 3. Social (ne peut qu'empêcher ; seulement si le reste est bon, pour ménager les quotas)
         if final == "PAPER_ENTRY" and self.social is not None:
@@ -652,10 +693,32 @@ class Bot:
         return await self.monitor_once(urgent) if urgent else []
 
     async def monitor_once(self, only_mints: set[str] | None = None) -> list[dict]:
+        """Un seul contrôle à la fois : deux surveillances simultanées ne vendent jamais deux fois."""
+        async with self._monitor_lock:
+            return await self._monitor(only_mints)
+
+    async def _soon(self, key: str, start, wait_s: float, fallback):
+        """Attend au plus `wait_s`. La demande lente continue en arrière-plan et sert au contrôle suivant."""
+        task = self._slow.get(key) or asyncio.create_task(start())
+        self._slow[key] = task
+        done, _ = await asyncio.wait({task}, timeout=wait_s)
+        if not done:
+            return fallback
+        self._slow.pop(key, None)
+        return task.result()
+
+    async def _known_volatility(self, pool: str | None):
+        """Volatilité récente, ou la dernière connue si GeckoTerminal est lent."""
+        vol = await self._soon(f"vol:{pool}", lambda: self.volatility(pool), VOL_WAIT_S, None)
+        if vol is not None and pool:
+            self._vols[pool] = vol
+        return vol or self._vols.get(pool)
+
+    async def _monitor(self, only_mints: set[str] | None = None) -> list[dict]:
         positions = self.trader.open_positions()
         if not positions:
             return []
-        ct = await self.copytop_exit_once()
+        ct = await self._soon("copytop", self.copytop_exit_once, COPYTOP_WAIT_S, dict(self._ct_signals))
         try:
             prices = await self.dex.prices([p.mint for p in positions])
         except Exception:
@@ -665,7 +728,7 @@ class Bot:
             if only_mints is not None and pos.mint not in only_mints:
                 continue
             value = await self.jup.sell_value_sol(pos.mint, pos.token_amount, self.s.max_slippage_bps)
-            vol = None if self.live else await self.volatility(pos.pool_address)
+            vol = None if self.live else await self._known_volatility(pos.pool_address)
             distribution, disengaged = ct.get(pos.id, (False, False))
             decision = self.trader.evaluate(pos, value, vol=vol, copytop_exit=distribution,
                                             copytop_disengaged=disengaged)
@@ -692,6 +755,10 @@ class Bot:
                 slip = quote_slippage_pct(mark, value)
                 event["pnl_sol"] = self.trader.close(pos, value, decision.reason, slip)
                 event["exit_slippage_pct"] = slip
+                pnl_now, stop = self.trader.pnl_pct(pos, value), pos.stop_pct
+                if decision.reason == "STOP_LOSS" and pnl_now is not None and stop is not None \
+                        and stop - pnl_now >= LATE_STOP_POINTS:
+                    self.incidents.add("VENTE_TARDIVE", "Vente au stop trop tard", round(stop - pnl_now, 1))
                 log.info("clôture #%d %s (%s) : %s, PnL %.4f SOL", pos.id, pos.mint, pos.source,
                          decision.reason, event["pnl_sol"])
             if self.live or self.notifier.verbose:
@@ -739,77 +806,72 @@ class Bot:
         log.info("démarrage en mode %s : %s", "LIVE" if self.live else "PAPER",
                  json.dumps(self.s.redacted(), default=str))
         await self.notifier.start()
-        next_scan = next_track = next_monitor = next_smart = next_copytop = next_macro = next_pm = 0.0
+        next_scan = next_track = next_smart = next_copytop = next_macro = next_pm = 0.0
         next_recheck = next_learn = 0.0
         cycles, learn_task = 0, None
-        while max_cycles is None or cycles < max_cycles:
-            now = time.monotonic()
-            if self.macro is not None and now >= next_macro:
-                try:
-                    await self.macro.refresh()
-                    st = self.macro.state()
-                    if st.stress:
-                        log.warning("régime macro : %s -> %d positions simultanées max", st.reason,
-                                    self.s.risk_max_active_positions_stress)
-                except Exception:
-                    log.exception("régime macro indisponible (stress supposé)")
-                next_macro = now + 60
-            if self.smart is not None and now >= next_smart:
-                try:
-                    await self.smart_once()
-                except Exception:
-                    log.exception("moteur smart money en échec (ignoré)")
-                next_smart = now + self.s.smart_interval_s
-            if self.copytop is not None and now >= next_copytop:
-                try:
-                    await self.copytop_once()
-                    await self.watchlist_once()
-                except Exception:
-                    log.exception("signaux copy.top en échec (ignorés)")
-                next_copytop = now + self.s.copytop_interval_s
-            if now >= next_scan:
-                try:
-                    await self.scan_once()
-                except Exception:
-                    log.exception("scan en échec (ignoré)")
-                next_scan = now + self.s.scan_interval_s
-            if now >= next_recheck:
-                try:
-                    self.refresh_policy()
-                    await self.recheck_once()
-                except Exception:
-                    log.exception("réexamen en échec (ignoré)")
-                next_recheck = now + 60
-            if self.learning and now >= next_learn and (learn_task is None or learn_task.done()):
-                learn_task = asyncio.create_task(self._learn_safely())
-                next_learn = now + self.s.learning_interval_s
-            if now >= next_monitor:
-                try:
-                    await self.monitor_once()
-                except Exception:
-                    log.exception("suivi des positions en échec (nouvel essai au prochain passage)")
-                next_monitor = time.monotonic() + self.s.monitor_interval_s
-            else:
-                try:
-                    await self.fast_watch_once()
-                except Exception:
-                    log.exception("surveillance rapide en échec (ignorée)")
-            if now >= next_track:
-                try:
-                    await self.track_once()
-                except Exception:
-                    log.exception("collecte de prix en échec (ignorée)")
-                next_track = now + self.s.track_interval_s
-            if now >= next_pm:
-                try:
-                    await self.postmortem_once()
-                except Exception:
-                    log.exception("post-mortem en échec (ignoré)")
-                next_pm = now + 3600
-            cycles += 1
-            await asyncio.sleep(self.s.fast_check_interval_s)
-        if learn_task is not None:
-            await learn_task
+        watcher = asyncio.create_task(watch_positions(self))     # indépendante des analyses
+        try:
+            while max_cycles is None or cycles < max_cycles:
+                now = time.monotonic()
+                if self.macro is not None and now >= next_macro:
+                    try:
+                        await self.macro.refresh()
+                        st = self.macro.state()
+                        if st.stress:
+                            log.warning("régime macro : %s -> %d positions simultanées max", st.reason,
+                                        self.s.risk_max_active_positions_stress)
+                    except Exception:
+                        log.exception("régime macro indisponible (stress supposé)")
+                    next_macro = now + 60
+                if self.smart is not None and now >= next_smart:
+                    try:
+                        await self.smart_once()
+                    except Exception:
+                        log.exception("moteur smart money en échec (ignoré)")
+                    next_smart = now + self.s.smart_interval_s
+                if self.copytop is not None and now >= next_copytop:
+                    try:
+                        await self.copytop_once()
+                        await self.watchlist_once()
+                    except Exception:
+                        log.exception("signaux copy.top en échec (ignorés)")
+                    next_copytop = now + self.s.copytop_interval_s
+                if now >= next_scan:
+                    try:
+                        await self.scan_once()
+                    except Exception:
+                        log.exception("scan en échec (ignoré)")
+                    next_scan = now + self.s.scan_interval_s
+                if now >= next_recheck:
+                    try:
+                        self.refresh_policy()
+                        await self.recheck_once()
+                        await self.retry_missing_once()
+                    except Exception:
+                        log.exception("réexamen en échec (ignoré)")
+                    next_recheck = now + 60
+                if self.learning and now >= next_learn and (learn_task is None or learn_task.done()):
+                    learn_task = asyncio.create_task(self._learn_safely())
+                    next_learn = now + self.s.learning_interval_s
+                if now >= next_track:
+                    try:
+                        await self.track_once()
+                    except Exception:
+                        log.exception("collecte de prix en échec (ignorée)")
+                    next_track = now + self.s.track_interval_s
+                if now >= next_pm:
+                    try:
+                        await self.postmortem_once()
+                    except Exception:
+                        log.exception("post-mortem en échec (ignoré)")
+                    next_pm = now + 3600
+                cycles += 1
+                await asyncio.sleep(self.s.fast_check_interval_s)
+            if learn_task is not None:
+                await learn_task
+        finally:
+            watcher.cancel()
+            await asyncio.gather(watcher, return_exceptions=True)
 
     async def _learn_safely(self) -> None:
         try:
@@ -884,6 +946,10 @@ class Bot:
         return optimize(self.data.load_paths(), self.s.entry_rules, self.s.exit_rules, self.wf_config())
 
     async def aclose(self) -> None:
+        for task in self._slow.values():
+            task.cancel()
+        await asyncio.gather(*self._slow.values(), return_exceptions=True)
+        log.removeHandler(self._incident_handler)
         await self.notifier.flush()
         if self.analyzer:
             await self.analyzer.aclose()
@@ -900,6 +966,7 @@ class Bot:
         self.cache.close()
         self.trader.close_db()
         self.data.close()
+        self.incidents.close()
 
 
 def build_bot(require_llm: bool = False) -> Bot:

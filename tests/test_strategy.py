@@ -227,7 +227,7 @@ def test_source_circuit_breaker_is_isolated_and_reactivable():
     tr.reactivate_source("copytop", "revue manuelle")
     assert tr.can_open(CLEAN, "copytop")[0]
     stats = tr.by_source()["copytop"]
-    assert stats["losses"] == 2 and stats["losses_since_reset"] == 0 and stats["profit_factor"] == 0.0
+    assert stats["losses"] == 2 and stats["losses_since_reset"] == 0 and not stats["paused"] and stats["profit_factor"] == 0.0
 
 
 def test_macro_limit_on_open_positions():

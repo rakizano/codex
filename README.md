@@ -89,7 +89,8 @@ valeurs dans votre environnement local, jamais dans le dépôt.
 | `SIZING_MODE`, `KELLY_MULTIPLIER`, `MAX_POSITION_SOL`, `PAPER_BANKROLL_SOL`, `MIN_TRADES_FOR_SIZING` | fixed, 0,25, 0,2, 1,0, 30 | Taille de position ; pause automatique si l'avantage mesuré est négatif |
 | `REENTRY_COOLDOWN_H` | `24` | Délai avant de racheter un jeton clôturé en perte |
 | `MONITOR_INTERVAL_S`, `TRACK_INTERVAL_S`, `TRACK_WINDOW_H` | 15, 60, 24 | Fréquence de suivi des positions et de collecte des prix |
-| `DAILY_MAX_LOSS_SOL` | `1.0` | Coupe-circuit sur 24 h glissantes |
+| `DAILY_MAX_LOSS_SOL` | `0.10` | Coupe-circuit sur 24 h glissantes (10 % du capital simulé) |
+| `SOURCE_CB_MAX_LOSSES` | `25` | Un moteur dont les 25 dernières ventes perdent au total est mis en pause 7 jours |
 | `MAX_OPEN_POSITIONS` | `5` | Positions simultanées |
 | `MIN_LIQUIDITY_USD`, `MIN_LP_LOCKED_PCT`, `MAX_TOP10_PCT`, `MAX_PRICE_IMPACT_PCT`, `MAX_ROUNDTRIP_LOSS_PCT` | 15000, 90, 25, 5, 10 | Seuils éliminatoires |
 | `SOCIAL_ENABLED`, `REQUIRE_SOCIAL_LINK` | `true`, `true` | Active les signaux sociaux ; exige au moins un lien déclaré |

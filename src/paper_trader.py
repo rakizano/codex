@@ -26,6 +26,7 @@ from strategy.exit import (LEGACY_EXIT_RULES, Decision, ExitContext, ExitRules, 
 from strategy.volatility import Volatility
 
 FEE_PCT = 1.0
+SOURCE_PAUSE_S = 7 * 86400
 DAY_S = 86_400
 
 SCHEMA = """
@@ -180,8 +181,26 @@ class PaperTrader:
         return self.db.execute("SELECT COUNT(*) FROM positions WHERE status='CLOSED' AND source=? AND pnl_sol<0 "
                                "AND closed_at>?", (source, since)).fetchone()[0]
 
+    def pause_until(self, source: str) -> float | None:
+        """Fin de la pause du moteur, ou None. Pause de 7 jours quand ses N dernières ventes perdent au TOTAL :
+        25 petites pertes couvertes par de gros gains ne bloquent plus le bot. Après la pause, le compte
+        repart de zéro : seules les ventes conclues ensuite sont jugées."""
+        row = self.db.execute("SELECT MAX(reset_at) FROM source_cb_resets WHERE source=?", (source,)).fetchone()
+        rows = self.db.execute("SELECT closed_at, pnl_sol FROM positions WHERE status='CLOSED' AND source=? AND closed_at>? "
+                               "ORDER BY closed_at", (source, row[0] or 0.0)).fetchall()
+        n, i = self.source_cb_max_losses, 0
+        for j in range(len(rows)):
+            if j + 1 - i >= n and sum(p for _, p in rows[j + 1 - n:j + 1]) < 0:
+                end = rows[j][0] + SOURCE_PAUSE_S
+                if self.clock() < end:
+                    return end
+                i = j + 1
+        return None
+
     def source_paused(self, source: str) -> bool:
-        return self.source_losses(source) >= self.source_cb_max_losses
+        if self.legacy:            # LIVE : ancienne règle, plus stricte, inchangée
+            return self.source_losses(source) >= self.source_cb_max_losses
+        return self.pause_until(source) is not None
 
     def reactivate_source(self, source: str, note: str = "") -> None:
         """Réactivation contrôlée : remet le compteur de pertes du moteur à zéro (journalisé)."""
@@ -448,6 +467,7 @@ class PaperTrader:
                 "recent_10_pnl_sol": round(sum(r[1] for r in rs[-10:]), 6),
                 "losses_since_reset": self.source_losses(src),
                 "paused": src != "both" and self.source_paused(src),
+                "paused_until": None if self.legacy or src == "both" else self.pause_until(src),
             }
         for src, n in self.db.execute("SELECT source, COUNT(*) FROM positions WHERE status='OPEN' GROUP BY source"):
             out.setdefault(src, {"closed_trades": 0})["open_trades"] = n

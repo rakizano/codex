@@ -17,10 +17,6 @@ on:
         required: false
         default: ""
 
-concurrency:
-  group: paper-test
-  cancel-in-progress: false
-
 permissions:
   contents: write  # publie l'interface sur la branche bot-data (scripts/publish_dashboard.sh)
   issues: write    # alertes : le bot commente une issue, GitHub vous notifie
@@ -29,6 +25,9 @@ permissions:
 jobs:
   paper:
     runs-on: ubuntu-latest
+    concurrency:            # un seul bot à la fois ; le bilan, à part, ne bloque pas le cycle suivant
+      group: paper-test
+      cancel-in-progress: false
     timeout-minutes: 360
     env:
       EXECUTION_MODE: PAPER          # jamais LIVE ici : aucun wallet, aucune clé de fonds
@@ -72,7 +71,15 @@ jobs:
           publisher=$!
           timeout --signal=INT "${MIN}m" python3 scripts/run_bot.py run || true
           kill "$publisher" || true
-          GH_TOKEN="$ALERTS_GITHUB_TOKEN" bash scripts/publish_dashboard.sh || true
+
+      # Enchaînement : le déclenchement programmé de GitHub n'est pas garanti, donc chaque
+      # exécution relance la suivante (dépôt public uniquement). Pour arrêter : variable de
+      # dépôt PAPER_CHAIN=false, ou désactiver le workflow dans l'onglet Actions.
+      - name: Relancer l'exécution suivante
+        if: ${{ always() && !github.event.repository.private && vars.PAPER_CHAIN != 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run paper-test.yml --ref "${{ github.ref_name }}"
 
       - name: Sauvegarder les données collectées
         if: always()
@@ -81,8 +88,32 @@ jobs:
           path: data/
           key: paper-db-${{ github.run_id }}
 
+  # À part : ces 2 à 3 minutes de calcul ne retardent plus le redémarrage de la surveillance.
+  bilan:
+    needs: paper
+    if: ${{ always() && needs.paper.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXECUTION_MODE: PAPER
+      BOT_DB_PATH: data/bot.sqlite3
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restaurer les données du cycle terminé
+        uses: actions/cache/restore@v4
+        with:
+          path: data/
+          key: paper-db-${{ github.run_id }}
+
       - name: Bilan
-        if: always()
         run: |
           {
             echo "## Bilan paper trading"
@@ -102,12 +133,3 @@ jobs:
             python3 scripts/run_bot.py optimize | tail -40 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-
-      # Enchaînement : le déclenchement programmé de GitHub n'est pas garanti, donc chaque
-      # exécution relance la suivante (dépôt public uniquement). Pour arrêter : variable de
-      # dépôt PAPER_CHAIN=false, ou désactiver le workflow dans l'onglet Actions.
-      - name: Relancer l'exécution suivante
-        if: ${{ always() && !github.event.repository.private && vars.PAPER_CHAIN != 'false' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run paper-test.yml --ref "${{ github.ref_name }}"

@@ -21,21 +21,26 @@ class TokenBucket:
         self.fill_rate = rate / per
         self._clock, self._sleep = clock, sleep
         self._last = clock()
-        self._lock = asyncio.Lock()
+        self._lock, self._urgent_lock, self._urgent = asyncio.Lock(), asyncio.Lock(), 0
 
     def _refill(self) -> None:
         now = self._clock()
         self.tokens = min(self.capacity, self.tokens + (now - self._last) * self.fill_rate)
         self._last = now
 
-    async def acquire(self, n: float = 1.0) -> None:
-        async with self._lock:
-            while True:
-                self._refill()
-                if self.tokens >= n:
-                    self.tokens -= n
-                    return
-                await self._sleep((n - self.tokens) / self.fill_rate)
+    async def acquire(self, n: float = 1.0, urgent: bool = False) -> None:
+        """`urgent` : passe devant les demandes ordinaires en attente (une vente avant une analyse)."""
+        self._urgent += urgent
+        try:
+            async with self._urgent_lock if urgent else self._lock:
+                while True:
+                    self._refill()
+                    if self.tokens >= n and (urgent or not self._urgent):
+                        self.tokens -= n
+                        return
+                    await self._sleep(max(0.05, (n - self.tokens) / self.fill_rate))
+        finally:
+            self._urgent -= urgent
 
 
 class ApiClient:
@@ -50,12 +55,12 @@ class ApiClient:
         self.client = client or httpx.AsyncClient(timeout=timeout_s)
         self.headers = {"User-Agent": USER_AGENT, "Accept": "application/json", **(headers or {})}
 
-    async def request(self, method: str, path: str, *, params=None, json=None):
+    async def request(self, method: str, path: str, *, params=None, json=None, urgent: bool = False):
         """Renvoie le JSON décodé, ou None après épuisement des tentatives / 4xx."""
         url = path if path.startswith("http") else f"{self.base_url}/{path.lstrip('/')}"
         delay = self.backoff_s
         for attempt in range(self.retries):
-            await self.bucket.acquire()
+            await self.bucket.acquire(urgent=urgent)
             try:
                 r = await self.client.request(method, url, params=params, json=json, headers=self.headers)
             except httpx.HTTPError as e:

@@ -1,0 +1,2 @@
+H6b refait (attendu n 2056, -11.4) : 2056 -11.4
+effacement du futur : valeurs différentes 0 sur 14400

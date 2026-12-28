@@ -63,7 +63,7 @@ class Settings:
     position_size_sol: float = 0.05   # taille des positions (simulées ET réelles : même coût relatif)
     audit_size_sol: float = 0.5       # taille du devis de test d'impact/honeypot
     max_open_positions: int = 5
-    daily_max_loss_sol: float = 1.0  # coupe-circuit
+    daily_max_loss_sol: float = 0.10  # coupe-circuit : 10 % du capital simulé
     reentry_cooldown_h: float = 24.0  # pas de rachat d'un jeton clôturé en perte depuis moins de N h
 
     # Taille adaptative (Kelly fractionné) : coupe aussi le trading si l'avantage mesuré est négatif
@@ -147,7 +147,7 @@ class Settings:
     # Sinon, alertes par issue GitHub (jeton automatique de GitHub Actions)
     alerts_github_token: str | None = None
     alerts_github_repo: str | None = None
-    source_cb_max_losses: int = 25
+    source_cb_max_losses: int = 25     # PAPER : nombre de ventes jugées ensemble ; LIVE : pertes cumulées
     macro_filter_enabled: bool = True
     sol_drop_h1_limit_pct: float = -5.0
     risk_max_active_positions_stress: int = 2

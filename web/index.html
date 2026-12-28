@@ -73,6 +73,7 @@ nav svg{width:23px;height:23px}footer{padding-bottom:110px}.acts,.acts .links{fl
   <h2>Positions en cours</h2><ul id="open"></ul>
   <h2>Jetons qui ont passé les filtres</h2><p class="soft"><small>À vérifier sur Bubblemaps : le bot ne mesure pas les clusters ni les bundles.</small></p><ul id="passed"></ul>
   <h2>Dernières ventes</h2><ul id="closed"></ul><details id="more" hidden><summary>Voir les ventes précédentes</summary><ul id="older"></ul></details>
+  <div id="errs"></div>
 </section>
 <section id="audit" hidden>
   <h2>Coller l'adresse du jeton (Solana)</h2>
@@ -166,7 +167,8 @@ function render(){
   let run=0,low=0;for(const c of[...D.closed].reverse())low=Math.min(low,run+=c.pnl_sol||0);
   $("sum").innerHTML=`<small>Parti de ${eur(START)}${q.since?` le ${new Date(q.since*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}`:""}</small><div class="big">${eur(START+s.realized_pnl_sol*K())}</div><div class="usd">${gain(s.realized_pnl_sol)}, frais déduits</div>`;
   $("figs").innerHTML=[[gain(s.realized_pnl_24h_sol),"sur 24\u00a0h",cls(s.realized_pnl_24h_sol)],[eur(START+low*K()),"au plus bas",""],[num(s.win_rate_pct,0)+(s.win_rate_pct==null?"":"\u00a0%"),"de ventes gagnantes",""]]
-    .map(([a,b,c])=>`<div><b class="${c}">${a}</b><small>${b}</small></div>`).join("")+(s.circuit_breaker?`<p class="neg">Limite de perte atteinte : le bot n'achète plus pendant 24 h.</p>`:"");
+    .map(([a,b,c])=>`<div><b class="${c}">${a}</b><small>${b}</small></div>`).join("")+(s.circuit_breaker?`<p class="neg">Limite de perte atteinte : le bot n'achète plus pendant 24 h.</p>`:"")
+    +Object.entries(s.by_source||{}).filter(([,v])=>v.paused).map(([k,v])=>`<p class="neg">${ENGINE[k]||esc(k)} : achats en pause${v.paused_until?` jusqu'au ${when(v.paused_until)}`:""}, ses dernières ventes perdent au total.</p>`).join("");
   D.closed.length?chart(D.closed):$("chart").innerHTML="";
   $("real").innerHTML=q.fees_sol==null?"":`Environ ${eur(q.avg_size_sol*K())} misés par achat. Déjà déduits : ${eur(q.fees_sol*K())} de frais et pourboires, plus l'écart de prix réel à la revente.${q.pnl_without_best2_sol==null?"":` <b class="${cls(q.pnl_without_best2_sol)}">Sans ses deux meilleures ventes, il resterait ${eur(START+q.pnl_without_best2_sol*K())}.</b>`}`;
   const quote=m=>{const l=live[m];return l?`<span class="now"><b>${usd(l.cap)}</b><small class="${cls(l.h1)}">${l.h1==null?"":signed(l.h1,0)+" % sur 1 h"}</small></span>`:""};
@@ -178,12 +180,21 @@ function render(){
   const t=D.thresholds;
   list("nogo",["Autorité mint ou freeze active","Revente impossible, ou taxe cachée",`Liquidité sous ${num(t.min_liquidity_usd)} $`,`Liquidité verrouillée à moins de ${num(t.min_lp_locked_pct)} %`,
     `Dix premiers détenteurs au-dessus de ${num(t.max_top10_pct)} %`,`Réseau d'insiders : ${num(t.insider_max_holding_pct)} % de l'offre ou ${num(t.insider_max_wallets)} wallets`,"Risque « danger » sur RugCheck","Donnée indispensable manquante"].map(x=>`<span>${x}</span>`),"");
-  learned();
+  learned();errors();
   const m=D.postmortem;
   if(!m){$("pm").innerHTML="<h2>Suivi désactivé</h2>";return}
   $("pm").innerHTML=`<h2>${m.measured?`${m.missed} hausse${m.missed>1?"s":""} manquée${m.missed>1?"s":""} sur ${m.measured} jetons écartés`:"Pas encore de jeton suivi pendant 24 h"}</h2>
   <p class="soft">Compte les jetons sains, écartés par la sélection, qui ont ensuite atteint x${num(m.target_x,1)} en 24 h sans toucher d'abord le stop.${m.rose_after_stop?` ${m.rose_after_stop} autre(s) ont monté après un creux qui aurait déclenché le stop.`:""}</p>
   ${m.top_missed.length?`<h2>Les plus fortes</h2><ul>${m.top_missed.slice(0,10).map(c=>`<li>${token(c.mint)}<span class="now"><b class="pill pos">x${num(c.outcome.peak_x,1)}</b><small>en ${ago(c.outcome.min_to_peak)}</small></span><span class="meta">Vu le ${when(c.t0.ts)}, écarté : ${esc(c.t0.reasons.map(word).join(", ").toLowerCase())}. Après 24 h : x${num(c.outcome.last_x,1)}.</span>${acts(c.mint)}</li>`).join("")}</ul>`:""}`;
+}
+/* ---- Carnet d'erreurs ---- */
+const ENGINE={scan:"Recherche principale",recheck:"Deuxième examen",copytop:"Signaux copy.top",smart:"Wallets suivis"};
+const FAULT={PANNE:"Panne contournée",TROU:"Surveillance interrompue",VENTE_TARDIVE:"Vente trop tardive",PAUSE:"Achats mis en pause"};
+function errors(){
+  const I=D.incidents;if(!I){$("errs").innerHTML="";return}
+  const by={};for(const x of I.items){const b=by[x.kind]??={n:0,last:0,max:0,d:[]};b.n+=x.n;b.last=Math.max(b.last,x.last);b.max=Math.max(b.max,x.max||0);b.d.push(x.detail)}
+  const info=(k,b)=>k==="TROU"?`Au pire ${ago(b.max/60)} sans contrôle des positions.`:k==="VENTE_TARDIVE"?`Au pire ${num(b.max,0)} points sous le seuil prévu.`:k==="PAUSE"?"Les dernières ventes de ce moteur perdaient au total.":esc(b.d.slice(0,3).join(", "))+".";
+  $("errs").innerHTML=`<h2>Erreurs du bot sur ${num(I.days)} jours</h2><ul>${Object.entries(by).map(([k,b])=>`<li><b>${FAULT[k]||esc(k)}</b><span class="now"><b class="pill">${num(b.n)} fois</b></span><span class="meta">${info(k,b)} Dernière : ${when(b.last)}.</span></li>`).join("")||'<li class="soft"><span>Aucune erreur relevée.</span></li>'}</ul>`;
 }
 /* ---- Ce que le bot apprend ---- */
 function learned(){

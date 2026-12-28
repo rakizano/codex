@@ -85,6 +85,13 @@ def exit_for(params: dict, base: ExitRules) -> ExitRules:
 def measured_cost(db: sqlite3.Connection, size_sol: float = 0.05) -> CostScenario:
     """Le glissement enregistré à la clôture couvre l'aller ET le retour (écart entre la valeur affichée
     depuis l'entrée et le devis de sortie) : on en compte la moitié de chaque côté, au moins 1 %."""
+    rt = [r[0] for r in db.execute("SELECT json_extract(features, '$.rt_quote_pct') FROM observations "
+                                   "ORDER BY ts DESC LIMIT 200") if isinstance(r[0], (int, float))] \
+        if _has(db, "observations") else []
+    if len(rt) >= 10:
+        # Vrai coût : devis d'achat et de vente demandés au même instant. Jamais moins de 2,25 % par côté.
+        return CostScenario("devis", slip_mult=2.0, slip_floor_pct=min(6.0, max(2.25, sum(rt) / len(rt) / 2)),
+                            size_sol=size_sol)
     xs = [r[0] for r in db.execute("SELECT exit_slippage_pct FROM positions WHERE status='CLOSED' "
                                    "AND exit_slippage_pct IS NOT NULL")] if _has(db, "positions") else []
     side = min(6.0, max(1.0, sum(xs) / len(xs) / 2)) if len(xs) >= 10 else 2.0
