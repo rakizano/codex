@@ -1,0 +1,15 @@
+base (recalculée)                  CONSTR  +23.6%/an Sh +1.37 DD -16% x1.70 | VALID   +7.8%/an Sh +0.52 DD -18% x1.12 | EXAMEN  +33.4%/an Sh +1.55 DD -11% x2.01
+sans 1er intérêt du jour d'achat   CONSTR  +20.4%/an Sh +1.21 DD -17% x1.59 | VALID   +4.3%/an Sh +0.33 DD -19% x1.07 | EXAMEN  +27.6%/an Sh +1.32 DD -12% x1.80
+exécution 1 jour plus tard         CONSTR  +10.4%/an Sh +0.68 DD -20% x1.28 | VALID   +4.4%/an Sh +0.33 DD -20% x1.07 | EXAMEN  +41.2%/an Sh +1.91 DD -10% x2.30
+exécution 2 jours plus tard        CONSTR  +14.5%/an Sh +0.89 DD -19% x1.41 | VALID   +3.7%/an Sh +0.29 DD -21% x1.06 | EXAMEN  +39.1%/an Sh +1.69 DD -10% x2.22
+retrait de contrat : -30 %         CONSTR  +13.6%/an Sh +0.78 DD -29% x1.38 | VALID   +7.8%/an Sh +0.52 DD -18% x1.12 | EXAMEN  +32.7%/an Sh +1.52 DD -11% x1.98
+variation/jour bornée à 30 %       CONSTR  +19.4%/an Sh +1.19 DD -18% x1.56 | VALID  +11.7%/an Sh +0.73 DD -15% x1.18 | EXAMEN  +17.1%/an Sh +1.05 DD -23% x1.46
+coût x3                            CONSTR   +7.6%/an Sh +0.52 DD -25% x1.20 | VALID   -7.6%/an Sh -0.36 DD -27% x0.89 | EXAMEN  +16.0%/an Sh +0.84 DD -14% x1.43
+sans intérêts (prix seul)          CONSTR   +9.9%/an Sh +0.66 DD -21% x1.27 | VALID   -8.8%/an Sh -0.43 DD -31% x0.87 | EXAMEN   +6.9%/an Sh +0.43 DD -26% x1.17
+sans levier (<=100 %)              CONSTR  +23.5%/an Sh +1.37 DD -16% x1.70 | VALID   +8.1%/an Sh +0.54 DD -18% x1.12 | EXAMEN  +33.3%/an Sh +1.55 DD -11% x2.00
+tout ensemble (pessimiste)         CONSTR  -11.8%/an Sh -0.58 DD -45% x0.73 | VALID   -4.3%/an Sh -0.16 DD -25% x0.94 | EXAMEN  +10.5%/an Sh +0.68 DD -26% x1.27
+examen, somme simple : prix achats -0.56 ventes 0.94 | intérêts achats 0.49 ventes 0.04
+meilleurs [('ALPACA', np.float64(0.183)), ('PENGU', np.float64(0.074)), ('SUI', np.float64(0.073)), ('WLFI', np.float64(0.047)), ('TAO', np.float64(0.044)), ('PNUT', np.float64(0.043)), ('PEPE', np.float64(0.042)), ('GIGGLE', np.float64(0.041))] pires [('USUAL', np.float64(-0.032)), ('RARE', np.float64(-0.035)), ('APT', np.float64(-0.041)), ('OM', np.float64(-0.049)), ('BONK', np.float64(-0.073))] total 0.91 cryptos 263
+sans les 5 meilleures cryptos      CONSTR  +23.6%/an Sh +1.37 DD -16% x1.70 | VALID   +8.9%/an Sh +0.58 DD -18% x1.14 | EXAMEN   +9.1%/an Sh +0.60 DD -28% x1.24
+variations >50%/j détenues 24 max 5.201146430432517 nan 5 n 17620
+corrélation BTC -0.12 positions moyennes 20.0 exposition brute 1.0

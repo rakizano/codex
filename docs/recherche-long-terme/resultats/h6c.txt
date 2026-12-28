@@ -1,0 +1,21 @@
+contrôle : prix 0 min après l'achat / prix payé, quantiles 10/50/90 [0.01 0.57 1.05]
+contrôle : prix 1 min après l'achat / prix payé, quantiles 10/50/90 [0.01 0.43 1.14]
+contrôle : prix 5 min après l'achat / prix payé, quantiles 10/50/90 [0.01 0.23 1.13]
+contrôle : prix 15 min après l'achat / prix payé, quantiles 10/50/90 [0.01 0.18 0.99]
+contrôle : prix 30 min après l'achat / prix payé, quantiles 10/50/90 [0.01 0.16 0.89]
+minute médiane d'achat 14.0 chute d'une seule minute (>60 %) 0.6
+(5, 10, 0.15) n 3091 moy -14.9 gagnants 39% | sans aucun frais -11.0
+(5, 10, 0.3) n 3091 moy -14.9 gagnants 29% | sans aucun frais -11.0
+(5, 10, 0.5) n 3091 moy -15.1 gagnants 23% | sans aucun frais -11.1
+(5, 30, 0.15) n 1757 moy -15.8 gagnants 43% | sans aucun frais -11.9
+(5, 30, 0.3) n 1757 moy -16.1 gagnants 33% | sans aucun frais -12.2
+(5, 30, 0.5) n 1757 moy -16.9 gagnants 24% | sans aucun frais -13.0
+(15, 10, 0.15) n 2017 moy -12.5 gagnants 34% | sans aucun frais -8.4
+(15, 10, 0.3) n 2017 moy -12.1 gagnants 25% | sans aucun frais -8.0
+(15, 10, 0.5) n 2017 moy -11.2 gagnants 22% | sans aucun frais -7.1
+(15, 30, 0.15) n 1119 moy -14.0 gagnants 37% | sans aucun frais -9.9
+(15, 30, 0.3) n 1119 moy -13.8 gagnants 27% | sans aucun frais -9.8
+(15, 30, 0.5) n 1119 moy -12.8 gagnants 23% | sans aucun frais -8.8
+CHOIX (np.float64(-11.236285514533074), (15, 10, 0.5))
+EXAMEN normal n 2056 moy -11.4 IC95 -12.9..-10.0 P(<=0) 1.000 gagnants 22% sans 5 meilleurs -11.5
+EXAMEN stress n 2056 moy -14.5 IC95 -16.0..-13.2 P(<=0) 1.000 gagnants 20% sans 5 meilleurs -14.7

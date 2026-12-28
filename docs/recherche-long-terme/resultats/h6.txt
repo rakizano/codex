@@ -1,0 +1,42 @@
+août 17589
+(0.8, 0.15, 0.2, 1) n 12334 moy -54.9 gagnants 21%
+(0.8, 0.15, 0.2, 0) n 13163 moy -54.1 gagnants 21%
+(0.8, 0.15, 0, 1) n 12334 moy -57.7 gagnants 27%
+(0.8, 0.15, 0, 0) n 13163 moy -56.9 gagnants 26%
+(0.8, 0.3, 0.2, 1) n 12334 moy -54.8 gagnants 17%
+(0.8, 0.3, 0.2, 0) n 13163 moy -54.0 gagnants 17%
+(0.8, 0.3, 0, 1) n 12334 moy -58.1 gagnants 22%
+(0.8, 0.3, 0, 0) n 13163 moy -57.2 gagnants 21%
+(0.8, 0.5, 0.2, 1) n 12334 moy -54.9 gagnants 13%
+(0.8, 0.5, 0.2, 0) n 13163 moy -54.1 gagnants 13%
+(0.8, 0.5, 0, 1) n 12334 moy -58.6 gagnants 18%
+(0.8, 0.5, 0, 0) n 13163 moy -57.6 gagnants 17%
+(0.85, 0.15, 0.2, 1) n 11568 moy -57.0 gagnants 19%
+(0.85, 0.15, 0.2, 0) n 12506 moy -55.6 gagnants 18%
+(0.85, 0.15, 0, 1) n 11568 moy -59.7 gagnants 23%
+(0.85, 0.15, 0, 0) n 12506 moy -58.1 gagnants 23%
+(0.85, 0.3, 0.2, 1) n 11568 moy -56.7 gagnants 15%
+(0.85, 0.3, 0.2, 0) n 12506 moy -55.2 gagnants 15%
+(0.85, 0.3, 0, 1) n 11568 moy -59.7 gagnants 19%
+(0.85, 0.3, 0, 0) n 12506 moy -58.1 gagnants 19%
+(0.85, 0.5, 0.2, 1) n 11568 moy -56.5 gagnants 12%
+(0.85, 0.5, 0.2, 0) n 12506 moy -55.0 gagnants 12%
+(0.85, 0.5, 0, 1) n 11568 moy -59.7 gagnants 16%
+(0.85, 0.5, 0, 0) n 12506 moy -58.1 gagnants 16%
+(0.9, 0.15, 0.2, 1) n 10194 moy -62.4 gagnants 13%
+(0.9, 0.15, 0.2, 0) n 11242 moy -59.7 gagnants 13%
+(0.9, 0.15, 0, 1) n 10194 moy -64.4 gagnants 16%
+(0.9, 0.15, 0, 0) n 11242 moy -61.6 gagnants 16%
+(0.9, 0.3, 0.2, 1) n 10194 moy -62.1 gagnants 11%
+(0.9, 0.3, 0.2, 0) n 11242 moy -59.4 gagnants 11%
+(0.9, 0.3, 0, 1) n 10194 moy -64.3 gagnants 13%
+(0.9, 0.3, 0, 0) n 11242 moy -61.4 gagnants 13%
+(0.9, 0.5, 0.2, 1) n 10194 moy -62.1 gagnants 8%
+(0.9, 0.5, 0.2, 0) n 11242 moy -59.3 gagnants 9%
+(0.9, 0.5, 0, 1) n 10194 moy -64.4 gagnants 11%
+(0.9, 0.5, 0, 0) n 11242 moy -61.4 gagnants 11%
+CHOIX (np.float64(-53.99467797436551), (0.8, 0.3, 0.2, 0))
+EXAMEN normal n 21559 moy -67.5 IC95 -69.5..-65.7 P(<=0) 1.000 gagnants 10% sans 5 meilleurs -67.6
+   gros sommets (>x5) n 10202 moy -81.0
+EXAMEN stress n 21559 moy -68.7 IC95 -70.6..-66.9 P(<=0) 1.000 gagnants 10% sans 5 meilleurs -68.7
+   gros sommets (>x5) n 10202 moy -81.6

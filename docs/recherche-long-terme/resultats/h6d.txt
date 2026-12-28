@@ -1,0 +1,4 @@
+-80 à -93 % tous: n=174 gagnants 40% sans frais -4.3 (IC95 -7.7..-1.4) | frais 4,5 % -8.6 | frais mesurés 9 % -12.9
+-80 à -93 % DEX payé avant: n=170 gagnants 40% sans frais -3.6 (IC95 -6.6..-1.1) | frais 4,5 % -7.9 | frais mesurés 9 % -12.3
+-50 à -80 % tous: n=244 gagnants 40% sans frais -2.6 (IC95 -5.8..+0.4) | frais 4,5 % -7.0 | frais mesurés 9 % -11.4
+-50 à -80 % DEX payé avant: n=237 gagnants 38% sans frais -3.1 (IC95 -6.4..+0.1) | frais 4,5 % -7.4 | frais mesurés 9 % -11.8

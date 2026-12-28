@@ -184,7 +184,8 @@ class Bot:
         if pairs is None:
             return []
         results = []
-        market_only = replace(self.entry_rules, max_announce_min=None, min_community=0, reject_reused_accounts=False)
+        market_only = replace(self.entry_rules, max_announce_min=None, min_community=0, reject_reused_accounts=False,
+                              min_authors=0)
         for mint in waiting:
             try:
                 _, obs, _ = normalize({"dexscreener": pairs.get(mint) or []})
