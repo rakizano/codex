@@ -110,3 +110,7 @@ Utile si >= 30 jetons mentionnés et écart de moyenne avec P < 1 % (rééchanti
 HYPOTHESE 8 (fixée avant calcul) : suivre un canal public d'alertes (Smurfetc/solana-memecoin-calls, CC0, 16 937 alertes datées, perdants compris).
 a) Alertes tombées pendant nos 4 h de prix réels (août-oct.) : achat 1 minute après, H3 (+100 % / -25 % / 30 min) et variante 120 min, coût 2,25 % par côté, stress 4 %.
 b) Toutes les alertes, vente à x K : K x P(pic >= K), perdants comptés à 0 puis à -50 % ; aller-retour 4,5 %. K = 1,5 / 2 / 3 / 5 / 10. Réussite : a) moyenne > 0 avec P < 1 %, stress > 0.
+
+RESULTATS H7/H8 (resultats/h7.txt, h8.txt) : aucun critère de réussite atteint. Mentions par adresse avant audit : Bluesky 27/570, Farcaster 2, 4chan 1 (seuil de 30 non atteint).
+Canal d'alertes : +0,2 %/achat (IC95 -17,6..+18,2, n=115), négatif au stress ; vendre à x2 perd même si les perdants gardent la moitié de leur valeur.
+Sources gratuites joignables depuis GitHub Actions : Bluesky, Farcaster, StockTwits, 4chan, Telegram public, lives Pump.fun. Refusées : Reddit.

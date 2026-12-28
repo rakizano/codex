@@ -1,0 +1,10 @@
+alertes 16937 2026-06-30 2026-12-27 capitalisation médiane 11656 $
+vente à x1.5: atteint 53% | gain moyen si perdants à 0 : -23% ; perdants à -50 % : -1%
+vente à x2: atteint 35% | gain moyen si perdants à 0 : -32% ; perdants à -50 % : -1%
+vente à x3: atteint 21% | gain moyen si perdants à 0 : -40% ; perdants à -50 % : -3%
+vente à x5: atteint 10% | gain moyen si perdants à 0 : -50% ; perdants à -50 % : -7%
+vente à x10: atteint 4% | gain moyen si perdants à 0 : -59% ; perdants à -50 % : -13%
+achat réel après alerte, 30 min, frais 0.0225: n=115 moy +0.2 IC95 -17.6..+18.2 gagnants 28%
+achat réel après alerte, 30 min, frais 0.04: n=115 moy -3.4 IC95 -20.5..+14.0 gagnants 27%
+achat réel après alerte, 120 min, frais 0.0225: n=115 moy +0.0 IC95 -17.8..+18.0 gagnants 28%
+achat réel après alerte, 120 min, frais 0.04: n=115 moy -3.5 IC95 -20.8..+13.8 gagnants 27%
