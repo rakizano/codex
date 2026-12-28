@@ -139,3 +139,14 @@ RESULTAT 9 : EXAMEN ECHOUE (resultats/h9_*.txt). H9a avec mesures : +1,3 %/achat
 sans mesures : +3,1 % (n=256) : les mesures n'apportent rien. H9b (méthode vidéo complète) : -9,9 %/achat (n=186), contre -9,0 % sans filtrer (n=1 137).
 Limites : wallets notés sur 3 à 8 semaines seulement ; transferts entre wallets non suivis ; catalyseur (tweet, live) absent.
 Conformément au protocole : arrêt des recherches sur cette base.
+
+HYPOTHESE 10 (fixée le 28/12/2026 avant toute donnée) : ALARME GROS PORTEURS, jugée uniquement sur des jetons à venir.
+Suivi : chaque jeton sain dès son audit, pendant 3 h, une lecture de la blockchain toutes les 5 s (10 premiers vrais détenteurs, créateur, réserves du pool).
+Alarme : ventes de ces comptes >= 20 % de leur total en 2 min. Une baisse de solde ne compte que dans la limite des jetons arrivés au même moment dans la réserve du pool.
+Prix : (SOL de la réserve + SOL virtuels) / jetons ; SOL virtuels étalonnés sur un devis Jupiter aller-retour à la 1re lecture, puis contrôlés 10 min après : écart > 3 % = jeton non jugé.
+Comparaison par jeton, même achat et mêmes frais (ceux de l'apprentissage) : règles de vente actuelles, contre les mêmes règles avec vente totale à la 1re lecture qui suit l'alarme.
+Cas jugé : alarme pendant la détention simulée, sans trou de lecture de plus de 5 min avant la sortie. Une alarme après la sortie ne change rien et n'est pas comptée.
+Réussite, sur les 100 premiers cas jugés, un seul examen : écart moyen > 0 avec P(<=0) < 1 % (rééchantillonnage), et encore > 0 sans les 5 meilleurs écarts.
+Précision H10, avant toute donnée : verser 20 % des avoirs des gros porteurs dans le pool fait déjà baisser le prix de 15 à 30 % par simple mécanique, donc l'alarme
+peut sonner avec le stop. Deux seuils sont suivis, 10 % et 20 %, jugés séparément sur leurs 100 premiers cas : la réussite exige alors P < 0,5 % pour chacun.
+Avant ce résultat l'alarme ne déclenche aucune vente. Après, elle ne serait activée qu'avec l'accord de l'utilisateur, en simulation.

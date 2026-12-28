@@ -147,6 +147,7 @@ class Settings:
     # Sinon, alertes par issue GitHub (jeton automatique de GitHub Actions)
     alerts_github_token: str | None = None
     alerts_github_repo: str | None = None
+    vigie_enabled: bool = True         # alarme gros porteurs : mesure seule, ne vend jamais
     source_cb_max_losses: int = 25     # PAPER : nombre de ventes jugées ensemble ; LIVE : pertes cumulées
     macro_filter_enabled: bool = True
     sol_drop_h1_limit_pct: float = -5.0
@@ -255,6 +256,7 @@ class Settings:
             alerts_github_token=os.environ.get("ALERTS_GITHUB_TOKEN") or None,
             alerts_github_repo=os.environ.get("GITHUB_REPOSITORY") or None,
             telegram_chat_id=os.environ.get("TELEGRAM_CHAT_ID", "").strip() or None,
+            vigie_enabled=_bool("VIGIE_ENABLED", cls.vigie_enabled),
             source_cb_max_losses=max(1, int(_float("SOURCE_CB_MAX_LOSSES", cls.source_cb_max_losses))),
             macro_filter_enabled=_bool("MACRO_FILTER_ENABLED", True),
             sol_drop_h1_limit_pct=-abs(_float("SOL_DROP_H1_LIMIT_PCT", cls.sol_drop_h1_limit_pct)),

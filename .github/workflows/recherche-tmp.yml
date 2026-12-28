@@ -1,0 +1,45 @@
+name: Recherche temporaire
+on:
+  push:
+    branches: [claude/nifty-ramanujan-1jvct0]
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          pip install -q -r requirements.txt
+          cat > /tmp/v.py <<'P'
+          import sys,asyncio,time,httpx;sys.path.insert(0,"src")
+          import vigie;vigie.CHECK_AFTER_S=150
+          from fetchers import Jupiter,SolanaRpc,DexScreener,RugCheck
+          from strategy.exit import ExitRules
+          from strategy.backtest import CostScenario
+          async def main():
+              c=httpx.AsyncClient(timeout=15);dex,rug,jup=DexScreener(c),RugCheck(c),Jupiter(c)
+              v=vigie.Vigie(":memory:",SolanaRpc(vigie.PUBLIC_RPC,client=c,retries=1),jup,ExitRules(),lambda d:CostScenario("t",slip_floor_pct=2.25))
+              seen=[p["tokenAddress"] for p in (await dex.latest_boosts())+(await dex.latest_profiles())]
+              for m in dict.fromkeys(seen):
+                  if v.report()["watching"]>=12:break
+                  ps=[p for p in await dex.token_pairs(m) if (p.get("liquidity") or {}).get("usd",0)>8000]
+                  if not ps:continue
+                  p=max(ps,key=lambda p:p["liquidity"]["usd"]);r=await rug.report(m)
+                  if not r:continue
+                  s=vigie.watch_spec(r,p["pairAddress"],m);print(m[:6],p["dexId"],round(p["liquidity"]["usd"]),"suivi" if s else "non suivi",len(s["holders"]) if s else [(x.get("marketType"),x.get("pubkey")==p["pairAddress"]) for x in (r.get("markets") or [])[:3]])
+                  v.add(m,s,{})
+              t0=time.time();n=0;fail=0
+              while time.time()-t0<330:
+                  a=time.time();k=await v.tick();n+=1;fail+=k==0;await asyncio.sleep(max(0,5-(time.time()-a)))
+              print("lectures",n,"échecs",fail)
+              for m,vi,tr,e in v.db.execute("SELECT mint,virtual,tries,err_pct FROM vigie"):
+                  pts=v.db.execute("SELECT COUNT(*),MIN(price),MAX(price),MAX(ts)-MIN(ts) FROM vigie_points WHERE mint=?",(m,)).fetchone()
+                  print(m[:6],"SOL virtuels",round(vi/1e9,2) if vi is not None else None,"essais",tr,"écart %",e,"points",pts)
+              print("alarmes",v.db.execute("SELECT mint,level,frac FROM vigie_alarms").fetchall(),v.report())
+          asyncio.run(main())
+          P
+          python3 /tmp/v.py
