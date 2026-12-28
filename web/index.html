@@ -190,11 +190,11 @@ function render(){
 }
 /* ---- Carnet d'erreurs ---- */
 const ENGINE={scan:"Recherche principale",recheck:"Deuxième examen",copytop:"Signaux copy.top",smart:"Wallets suivis"};
-const FAULT={PANNE:"Panne contournée",TROU:"Surveillance interrompue",VENTE_TARDIVE:"Vente trop tardive",PAUSE:"Achats mis en pause"};
+const FAULT={PANNE:"Panne contournée",TROU:"Surveillance interrompue",BLOCAGE:"Bot figé par un calcul",VENTE_TARDIVE:"Vente trop tardive",PAUSE:"Achats mis en pause"};
 function errors(){
   const I=D.incidents;if(!I){$("errs").innerHTML="";return}
   const by={};for(const x of I.items){const b=by[x.kind]??={n:0,last:0,max:0,d:[]};b.n+=x.n;b.last=Math.max(b.last,x.last);b.max=Math.max(b.max,x.max||0);b.d.push(x.detail)}
-  const info=(k,b)=>k==="TROU"?`Au pire ${ago(b.max/60)} sans contrôle des positions.`:k==="VENTE_TARDIVE"?`Au pire ${num(b.max,0)} points sous le seuil prévu.`:k==="PAUSE"?"Les dernières ventes de ce moteur perdaient au total.":esc(b.d.slice(0,3).join(", "))+".";
+  const info=(k,b)=>k==="TROU"?`Au pire ${ago(b.max/60)} sans contrôle des positions.`:k==="BLOCAGE"?`Au pire ${num(b.max,0)} s, dans ${esc(b.d.slice(0,2).join(", "))}.`:k==="VENTE_TARDIVE"?`Au pire ${num(b.max,0)} points sous le seuil prévu.`:k==="PAUSE"?"Les dernières ventes de ce moteur perdaient au total.":esc(b.d.slice(0,3).join(", "))+".";
   $("errs").innerHTML=`<h2>Erreurs du bot sur ${num(I.days)} jours</h2><ul>${Object.entries(by).map(([k,b])=>`<li><b>${FAULT[k]||esc(k)}</b><span class="now"><b class="pill">${num(b.n)} fois</b></span><span class="meta">${info(k,b)} Dernière : ${when(b.last)}.</span></li>`).join("")||'<li class="soft"><span>Aucune erreur relevée.</span></li>'}</ul>`;
 }
 /* ---- Alarme gros porteurs ---- */

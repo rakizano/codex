@@ -213,3 +213,55 @@ def test_incidents_gap_repeat_and_no_secret():
     now[0] += 31 * DAY
     book.add("PANNE", "x")
     assert book.db.execute("SELECT COUNT(*) FROM incidents").fetchone()[0] == 1
+
+
+def test_ranking_wallets_never_freezes_the_watch(tmp_path, monkeypatch):
+    from smart import SmartMoneyBook
+    calls = []
+
+    def slow(self):
+        calls.append(1)
+        time.sleep(0.4)
+        return {"w"}
+    monkeypatch.setattr(SmartMoneyBook, "smart_wallets", slow)
+
+    async def go():
+        bot = _bot(FakeApis())
+        bot.smart = SmartMoneyBook(str(tmp_path / "s.sqlite3"))
+        worst, last, stop = 0.0, time.monotonic(), asyncio.Event()
+
+        async def ticker():
+            nonlocal worst, last
+            while not stop.is_set():
+                await asyncio.sleep(0.01)
+                worst, last = max(worst, time.monotonic() - last), time.monotonic()
+        t = asyncio.create_task(ticker())
+        await bot.smart_once()
+        await bot.smart_once()                             # classement récent : pas recalculé
+        stop.set()
+        await t
+        await bot.aclose()
+        return worst
+    assert asyncio.run(go()) < 0.2 and len(calls) == 1
+
+
+def test_freeze_is_recorded_with_its_cause(tmp_path, monkeypatch):
+    import watch
+    monkeypatch.setattr(watch, "SRC", __import__("pathlib").Path(__file__).resolve().parent)
+    book = IncidentLog(str(tmp_path / "i.sqlite3"))
+
+    def heavy_step():
+        time.sleep(0.4)
+
+    async def go():
+        det = watch.FreezeDetector(book, limit_s=0.15, every_s=0.02)
+        t = asyncio.create_task(det.pulse())
+        await asyncio.sleep(0.1)
+        heavy_step()
+        await asyncio.sleep(0.15)
+        det.stop()
+        t.cancel()
+    asyncio.run(go())
+    items = book.report()["items"]
+    assert [(i["kind"], i["detail"], i["n"]) for i in items] == [("BLOCAGE", "test_watch.py heavy_step", 1)]
+    assert 0.3 < items[0]["max"] + 0.15
