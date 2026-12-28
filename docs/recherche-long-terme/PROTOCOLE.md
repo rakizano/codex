@@ -74,3 +74,30 @@ mêmes règles et mêmes critères ; bougies depuis 2020-06 si servies. Taux dem
 RESULTAT DE LA REPLICATION H4 : ECHEC (resultats/kucoin.txt). KuCoin, 421 cryptos dont 95 contrats retirés, taux présents à 99,6 % :
 2021-2026 +3,7 %/an (IC95 -10..+16), depuis 2024-07 -7,0 %/an, frais doublés -6,2 %/an, 30 tirages : 50 % positifs (seuil 90 %).
 CONCLUSION : H4 n'est pas retenue. Le gain vu sur Binance ne se transpose pas à la plateforme accessible au bot. Aucune des 5 hypothèses n'est validée.
+
+HYPOTHESE 6 (méthode vidéo fournie par l'utilisateur, règles fixées avant calcul) : premier rebond après -80/-90 % depuis le sommet, jetons Pump.fun migrés, 4 premières heures.
+Sommet = plus haut de clôture minute depuis la migration, connu à la minute précédente. Ordre limite à sommet x (1-chute), un seul achat par jeton,
+rempli si le 5e centile des prix de la minute passe 3 % sous la limite. Sortie : ordre limite à +objectif (rempli si 95e centile 3 % au-dessus),
+stop vendu au prix moyen de la minute suivante, sinon vente à 30 min. Jamais de 2e rebond. Coût 2,25 % par côté, stress 4 %.
+36 réglages : chute 80/85/90 ; objectif 15/30/50 % ; stop -20 % ou aucun ; attention exigée (>= 10 acheteurs distincts sur 5 min avant) ou non.
+CHOIX sur août (>= 200 achats, meilleure moyenne) ; EXAMEN septembre-octobre une fois. Réussite : moyenne > 0, P(<=0) < 1 % par jour, positive au stress et sans 5 meilleurs.
+Non testable ici : insiders, DEX payé, livestream, X, wallets connus. Limite : ces mois ont déjà servi à H3/H5 (autre stratégie).
+Rapport annexe (sans choix) : même réglage sur les jetons dont le sommet dépasse 5 fois le prix de migration ; et gros jetons Binance, 1er passage à -85 % du sommet, 7/30 j.
+
+RESULTAT 6 : EXAMEN ECHOUE (-67,5 %/achat, n=21 559). Contrôle du calcul, puis variante H6b fixée avant calcul : ne pas acheter le couteau qui tombe.
+Achat au prix moyen de la minute suivante quand le prix est resté S minutes (5/15) entre -80 et -93 % du sommet, n'a pas fait de nouveau plus bas de plus de 5 %
+sur ces S minutes, avec >= 10 ou >= 30 acheteurs distincts et >= 5 SOL échangés dessus. Objectif 15/30/50 %, stop -20 %, 30 min. 12 réglages ; choix sur août (>= 100 achats), sept.-oct. une fois.
+
+RESULTAT 6b : ECHEC (sept.-oct. -11,4 %/achat, n=2 056 ; négatif même sans frais). 60 % des passages à -80 % se font en une minute. Annexe Binance : 30 j après -85 %, moyenne -3 %, médiane -10 %.
+
+FAISABILITE EN DIRECT DU TRI : mêmes règles que H3 (15 min, +100 %, stop -25 %, 30 min) avec les seules mesures données par DexScreener
+(volume 5 min et depuis la migration, variation 5/10 min et depuis la migration, prix). Entraîné sur un mois, jugé sur l'autre, dans les deux sens. Mois déjà vus : indicatif.
+
+RESULTAT FAISABILITE : le tri perd avec les données DexScreener (-4,7 % août, -15,1 % sept.-oct.). Non mis en ligne.
+
+H6c (fixée avant calcul, un seul réglage, aucun choix) : règle H6b retenue (prix resté 15 min entre -80 et -93 % du sommet suivi, sans nouveau plus bas de plus de 5 %,
+objectif +50 %, stop -20 %, 30 min) sur les jetons jugés SAINS par le bot (nov.-déc. 2026, relevés de prix sur 24 h). Coût mesuré : 9 % aller-retour ; aussi 4,5 % et 0 %.
+Rapportée aussi pour les zones -50/-80 % et pour les jetons à profil DexScreener payé. Indicatif : ces jetons ont déjà servi à d'autres essais.
+
+RESULTAT H6c : ECHEC. Jetons sains du bot, n=174 : -4,3 %/achat sans frais (IC95 -7,7..-1,4), -12,9 % aux frais mesurés ; DEX payé : pas mieux (-3,6 % sans frais).
+Non testés faute de données : X, wallets connus, livestreams, jugement humain sur le catalyseur.

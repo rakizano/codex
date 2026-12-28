@@ -1,0 +1,6 @@
+appris sept-oct -> août 5 % (seuil appris): n=439 moy -4.7 IC95 -11.3..+1.4 stress -8.1 sans 5 meilleurs -6.5 | tout -13.3
+appris sept-oct -> août 5 % du mois: n=490 moy -4.8 IC95 -10.9..+0.8 stress -8.2 sans 5 meilleurs -6.4 | tout -13.3
+appris sept-oct -> août 20 % du mois: n=1981 moy -7.0 IC95 -8.9..-4.9 stress -10.3 sans 5 meilleurs -7.5 | tout -13.3
+appris août -> sept-oct 5 % (seuil appris): n=541 moy -15.1 IC95 -20.7..-8.9 stress -18.1 sans 5 meilleurs -17.9 | tout -18.2
+appris août -> sept-oct 5 % du mois: n=660 moy -16.2 IC95 -21.1..-10.9 stress -19.2 sans 5 meilleurs -18.5 | tout -18.2
+appris août -> sept-oct 20 % du mois: n=2639 moy -14.2 IC95 -16.7..-11.7 stress -17.2 sans 5 meilleurs -15.0 | tout -18.2

@@ -1,0 +1,6 @@
+toutes -80% n 568 7 j moy +0.5% méd -0.4% | 30 j moy -3.3% méd -10.0% gagnants 35%
+toutes -85% n 549 7 j moy +0.5% méd -1.4% | 30 j moy -3.1% méd -9.7% gagnants 37%
+toutes -90% n 524 7 j moy +1.1% méd -0.4% | 30 j moy -3.7% méd -8.6% gagnants 37%
+memecoins -80% n 26 7 j moy +6.0% méd -9.3% | 30 j moy -8.7% méd -15.1% gagnants 31%
+memecoins -85% n 26 7 j moy -2.2% méd -0.3% | 30 j moy -5.9% méd -16.8% gagnants 23%
+memecoins -90% n 24 7 j moy -0.3% méd +2.7% | 30 j moy -7.5% méd -13.3% gagnants 29%
