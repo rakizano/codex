@@ -1,0 +1,13 @@
+name: Recherche temporaire
+on:
+  push:
+    branches: [claude/nifty-ramanujan-1jvct0]
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u docs/recherche-long-terme/sonde_social.py
