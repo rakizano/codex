@@ -2,16 +2,17 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 import time
 from pathlib import Path
+
+from db import connect
 
 
 class TTLCache:
     def __init__(self, path: str | Path = ":memory:"):
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(str(path), check_same_thread=False)
+        self._db = connect(str(path), check_same_thread=False)
         self._db.execute("CREATE TABLE IF NOT EXISTS cache (k TEXT PRIMARY KEY, v TEXT, exp REAL)")
         self._db.commit()
 

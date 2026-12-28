@@ -29,12 +29,12 @@ from __future__ import annotations
 import itertools
 import json
 import math
-import sqlite3
 import statistics
 import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
+from db import connect
 from .entry import EntryRules, evaluate_entry
 from .exit import ExitContext, ExitRules, decide, stop_pct_for, trail_pct_for
 from .volatility import Volatility
@@ -58,7 +58,7 @@ class DataStore:
     def __init__(self, db_path: str | Path = ":memory:", clock=time.time):
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(db_path))
+        self.db = connect(str(db_path))
         self.db.executescript(SCHEMA)
         self.clock = clock
 

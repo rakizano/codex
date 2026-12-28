@@ -768,7 +768,10 @@ class Bot:
                     log.exception("signaux copy.top en échec (ignorés)")
                 next_copytop = now + self.s.copytop_interval_s
             if now >= next_scan:
-                await self.scan_once()
+                try:
+                    await self.scan_once()
+                except Exception:
+                    log.exception("scan en échec (ignoré)")
                 next_scan = now + self.s.scan_interval_s
             if now >= next_recheck:
                 try:
@@ -781,7 +784,10 @@ class Bot:
                 learn_task = asyncio.create_task(self._learn_safely())
                 next_learn = now + self.s.learning_interval_s
             if now >= next_monitor:
-                await self.monitor_once()
+                try:
+                    await self.monitor_once()
+                except Exception:
+                    log.exception("suivi des positions en échec (nouvel essai au prochain passage)")
                 next_monitor = time.monotonic() + self.s.monitor_interval_s
             else:
                 try:

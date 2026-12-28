@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import json
 import math
-import sqlite3
 import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from db import connect
 from strategy.exit import (LEGACY_EXIT_RULES, Decision, ExitContext, ExitRules, decide, decide_legacy,
                            lock_trail, stop_pct_for, trail_pct_for)
 from strategy.volatility import Volatility
@@ -111,7 +111,7 @@ class PaperTrader:
                  max_hold_minutes: float | None = None, legacy: bool = False, source_cb_max_losses: int = 25):
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(db_path))
+        self.db = connect(str(db_path))
         self.db.executescript(SCHEMA)
         existing = {r[1] for r in self.db.execute("PRAGMA table_info(positions)")}
         for col, ddl in MIGRATIONS.items():

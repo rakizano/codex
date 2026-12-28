@@ -8,10 +8,10 @@ ne peut en découler.
 from __future__ import annotations
 
 import json
-import sqlite3
 import time
 from pathlib import Path
 
+from db import connect
 from .entry import is_selection_only_rejection
 
 SCHEMA = """
@@ -29,7 +29,7 @@ class ShadowLedger:
                  clock=time.time):
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(db_path))
+        self.db = connect(str(db_path))
         self.db.executescript(SCHEMA)
         self.horizons, self.clock = tuple(sorted(horizons_min)), clock
 

@@ -7,8 +7,9 @@ sécurité COMPLET est refait avant toute entrée. Le relevé vient d'un appel D
 from __future__ import annotations
 
 import json
-import sqlite3
 import time
+
+from db import connect
 
 TTL_S = 6 * 3600
 AUDIT_COOLDOWN_S = 15 * 60
@@ -27,7 +28,7 @@ PERMANENT = ("PAIR_TOO_OLD", "ABNORMAL_LIQ_MCAP_RATIO")
 
 class RecheckQueue:
     def __init__(self, db_path: str = ":memory:", max_size: int = 90, clock=time.time):
-        self.db = sqlite3.connect(str(db_path))
+        self.db = connect(str(db_path))
         self.db.executescript(SCHEMA)
         self.max_size, self.clock = max_size, clock
 
