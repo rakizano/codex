@@ -133,3 +133,4 @@ H9a doit aussi battre le tri sans mesures. Contrôles : effacement du futur, mé
 Echec = arrêt des recherches sur cette base.
 Précision H9 (avant tout calcul de gain) : à la date des notes, un jeton est « clos » s'il a migré depuis plus de 4 h, ou s'il a été créé depuis plus de 24 h sans avoir migré à cette date ;
 les gains d'un wallet ne comptent que les échanges antérieurs à cette date. La 1re version mettait en attente les jetons qui migraient ensuite, ce qui utilisait un peu le futur.
+Décision avant examen H9 : H9a seuils du réglage (sans/avec) ; H9b = bundle <= 30 %, >= 1 bon wallet (réglage négatif : -14,4 %, n=76).
