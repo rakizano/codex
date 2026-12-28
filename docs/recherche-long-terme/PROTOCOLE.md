@@ -114,3 +114,20 @@ b) Toutes les alertes, vente à x K : K x P(pic >= K), perdants comptés à 0 pu
 RESULTATS H7/H8 (resultats/h7.txt, h8.txt) : aucun critère de réussite atteint. Mentions par adresse avant audit : Bluesky 27/570, Farcaster 2, 4chan 1 (seuil de 30 non atteint).
 Canal d'alertes : +0,2 %/achat (IC95 -17,6..+18,2, n=115), négatif au stress ; vendre à x2 perd même si les perdants gardent la moitié de leur valeur.
 Sources gratuites joignables depuis GitHub Actions : Bluesky, Farcaster, StockTwits, 4chan, Telegram public, lives Pump.fun. Refusées : Reddit.
+
+HYPOTHESE 9 (fixée le 28/12/2026 avant toute extraction) : QUI est derrière le jeton (dev, bundle, wallets), phases 1-2 de la 2e méthode vidéo.
+Données : tables create, trade (courbe) et swap (4 h après migration), 10 août -> 8 oct. 2026. Notes des devs et wallets recalculées chaque jour à 0 h UTC,
+avec les seuls jetons dont création + courbe + 4 h après migration sont terminées avant ce jour. Relevé des positions : dernière tranche complète de 15 min avant la décision.
+Découpage : août = historique seul ; REGLAGE 1er-20 sept. ; EXAMEN 23 sept. -> 8 oct., ouvert une fois. Deux essais, donc seuil P < 0,5 %.
+Mesures : dev = lancements passés, part migrée, sort médian de ses jetons migrés à 4 h, mise au bloc de création, part déjà vendue ;
+bundle = part de l'offre achetée dans le bloc de création et les 2 suivants (dev compris), part déjà vendue, part de montants non ronds, plus longue suite de montants identiques ;
+wallets = nombre et part d'achats des « bons », des « farmers », des « dormants » ; combien sont entrés, combien ont vendu >= 50 %.
+Wallet BON : >= 10 jetons clos, >= 40 % gagnants, gain réalisé >= 5 SOL, encore positif sans son meilleur jeton, <= 50 jetons/jour. FARMER : > 100 jetons/jour actif.
+DORMANT : déjà vu, sans achat depuis >= 14 jours. Gain réalisé = ventes - achats, reste compté à 0.
+H9a : tri H3 à l'identique (15 min, +100 %, stop -25 %, 30 min, même modèle), sans puis avec ces mesures ; seuil = 5 % mieux notés, estimé hors échantillon
+(5 blocs) sur le réglage. H9b : entrée H6b (15 min entre -80 et -93 % du sommet, sans nouveau plus bas de plus de 5 %, >= 10 acheteurs, >= 5 SOL, objectif +50 %, stop -20 %, 30 min)
+ET dev correct (<= 5 lancements passés, ou >= 20 % migrés) ET dev ayant vendu >= 95 % ET bundle ayant vendu >= 80 % ET bundle <= 20/30 % de l'offre ET >= 1/2 bons wallets entrés.
+4 réglages, choix sur le réglage (>= 50 achats, meilleure moyenne).
+Réussite : >= 100 achats, moyenne > 0 à 2,25 % par côté, P(<=0) < 0,5 % (rééchantillonnage par jour), positive à 4 % par côté et sans ses 5 meilleurs achats ;
+H9a doit aussi battre le tri sans mesures. Contrôles : effacement du futur, mélange des devs/wallets entre jetons. Limite : période d'examen déjà utilisée par H3/H6.
+Echec = arrêt des recherches sur cette base.
