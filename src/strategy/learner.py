@@ -41,7 +41,7 @@ MIN_FORWARD_AFTER_PROMOTION = 30
 GRID = {
     "min_age": (10.0, 15.0, 30.0), "max_age": (360.0, 10080.0), "min_accel": (0.0, 0.6, 1.3),
     "min_bs5": (0.0, 1.15),
-    "social": ("any", "fresh", "community", "clean"), "stop": (12.0, 18.0, 25.0), "tp": (100.0, 300.0), "hold": (60.0, 120.0),
+    "social": ("any", "fresh", "community", "clean", "mentioned"), "stop": (12.0, 18.0, 25.0), "tp": (100.0, 300.0), "hold": (60.0, 120.0),
 }
 ENTRY_KEYS = ("min_age", "max_age", "min_accel", "min_bs5", "social")
 EXIT_KEYS = ("stop", "tp", "hold")
@@ -71,6 +71,7 @@ def entry_for(params: dict, base: EntryRules) -> EntryRules:
     social = params.get("social", "any")
     return replace(base, max_announce_min=15.0 if social == "fresh" else None,
                    min_community=200 if social == "community" else 0, reject_reused_accounts=social == "clean",
+                   min_authors=1 if social == "mentioned" else 0,
                    min_pair_age_strict_min=params["min_age"], min_pair_age_scan_min=params["min_age"],
                    max_pair_age_min=params["max_age"], min_vol_accel_m5_h1=params["min_accel"],
                    min_buy_sell_ratio_m5=params["min_bs5"])

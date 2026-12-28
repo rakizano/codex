@@ -12,7 +12,7 @@ import pytest
 
 from config import Settings
 from fake_apis import CLEAN, FakeApis
-from social.pulse import SocialPulse, parse_links, parse_members, parse_orders
+from social.pulse import LIVES_MAX, SocialPulse, parse_links, parse_lives, parse_members, parse_orders, parse_posts
 from strategy.backtest import DataStore
 from strategy.entry import EntryRules, evaluate_entry
 from strategy.exit import ExitRules
@@ -85,10 +85,53 @@ def test_pulse_growth_reuse_and_backfill(tmp_path):
     store.close()
 
 
+def test_posts_count_only_the_past_and_unknown_stays_unknown():
+    post = lambda at, who: {"indexedAt": at, "author": {"did": who}, "record": {"text": "ignoré"}}  # noqa: E731
+    data = {"posts": [post("1970-01-01T00:10:00.000Z", "a"), post("1970-01-01T00:11:00Z", "a"), post("1970-01-01T01:00:00Z", "b"),
+                      {"indexedAt": 5}, None]}
+    assert parse_posts(data, 1000.0) == {"soc_posts": 2, "soc_authors": 1}
+    assert parse_posts({"posts": []}, 1000.0) == {"soc_posts": 0, "soc_authors": 0}
+    assert set(parse_posts(None, 1000.0).values()) == {None}
+    assert parse_lives({"error": 1}) is None and parse_lives([{"mint": "A"}, 3]) == ({"A"}, True)
+
+
+def test_live_and_mentions_survive_an_outage():
+    clock, calls, up = [1000.0], [], [True]
+
+    def handler(r):
+        calls.append(r.url.host)
+        if not up[0]:
+            raise httpx.ConnectError("panne")
+        if r.url.host == "api.bsky.app":
+            assert r.url.params["q"] in ("A", "B")
+            return httpx.Response(200, json={"posts": [{"indexedAt": "1970-01-01T00:00:01Z", "author": {"did": "x"}}]})
+        return httpx.Response(200, json=[{"mint": "A"}])
+
+    class Dex:
+        async def orders(self, mint):
+            return None
+
+    async def go():
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        p = SocialPulse(Dex(), client, clock=lambda: clock[0])
+        a, b = await p.measure("A", None), await p.measure("B", None)
+        assert (a["soc_live"], b["soc_live"], a["soc_posts"]) == (1, 0, 1)
+        assert calls.count("frontend-api-v3.pump.fun") == 1        # liste partagée entre jetons
+        p._lives = (clock[0], ({"Z"}, False))
+        assert await p.live("A") is None                           # liste tronquée : inconnu, pas « non »
+        up[0], clock[0] = False, 2000.0
+        c = await p.measure("A", None)
+        assert c["soc_live"] is None and c["soc_posts"] is None
+        p.close()
+        await client.aclose()
+    asyncio.run(go())
+    assert LIVES_MAX == 100
+
+
 def test_social_rules_are_off_by_default_and_fail_closed():
     assert evaluate_entry(GOOD, EntryRules())[0]
     for rule, ok in ((dict(max_announce_min=15.0), {"soc_profile_min": 5}), (dict(min_community=200), {"soc_members": 300}),
-                     (dict(reject_reused_accounts=True), {"soc_reused": 0})):
+                     (dict(reject_reused_accounts=True), {"soc_reused": 0}), (dict(min_authors=1), {"soc_authors": 2})):
         assert not evaluate_entry(GOOD, EntryRules(**rule))[0]
         assert evaluate_entry({**GOOD, **ok}, EntryRules(**rule))[0]
 

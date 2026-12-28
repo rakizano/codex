@@ -274,7 +274,9 @@ raw.githack.com est un service tiers gratuit. Pour s'en passer : *Settings → P
 
 - **Social** (`src/social/pulse.py`) : pour chaque jeton sain, le bot enregistre les annonces payées et leur date
   (profil, publicité, reprise par la communauté, boosts), la taille, la croissance et l'activité du groupe Telegram, et
-  les comptes X/Telegram déjà utilisés par un autre jeton. Les mentions X exigent toujours `X_BEARER_TOKEN` (payant).
+  les comptes X/Telegram déjà utilisés par un autre jeton. À la place de X (payant, `X_BEARER_TOKEN`), il compte aussi les
+  messages Bluesky citant l'adresse du jeton et note s'il est en direct sur Pump.fun. Ces mesures ne décident d'aucun
+  achat ; l'apprentissage peut tester les mentions. Études et échecs : `docs/recherche-long-terme/`.
 - **Réexamen** (`src/strategy/recheck.py`) : un jeton sain écarté pour une raison passagère est revu chaque minute
   pendant 6 h, avec les mêmes règles et un audit de sécurité complet avant toute entrée.
 - **Apprentissage** (`src/strategy/learner.py`, PAPER seulement) : au plus une règle proposée par semaine, jugée sur des

@@ -5,6 +5,8 @@ Sources gratuites et sans clé :
     On sait donc ce qui était annoncé au moment de l'audit, sans tricher avec ce qui est arrivé après ;
   - page publique t.me/<groupe> : nombre de membres et de personnes en ligne, remesuré ensuite pour
     obtenir la croissance (un gros groupe immobile et sans personne en ligne est souvent acheté) ;
+  - Bluesky (recherche publique) : messages citant l'ADRESSE du jeton, jamais son nom, trop ambigu ;
+  - Pump.fun : le jeton est-il diffusé en direct au moment de l'audit ?
   - notre propre base : le même compte X ou Telegram déjà utilisé par un autre jeton.
 Ces mesures sont enregistrées pour chaque jeton sain. Elles n'autorisent jamais un achat à elles seules :
 elles entrent dans ce que l'apprentissage peut tester (strategy/learner.py).
@@ -15,6 +17,7 @@ import json
 import re
 import sqlite3
 import time
+from datetime import datetime
 from urllib.parse import urlsplit
 
 import httpx
@@ -30,7 +33,11 @@ CREATE TABLE IF NOT EXISTS social_points (ts REAL NOT NULL, mint TEXT NOT NULL, 
 CREATE INDEX IF NOT EXISTS social_points_mint ON social_points(mint, ts);
 """
 KEYS = ("soc_links", "soc_x_kind", "soc_reused", "soc_profile_min", "soc_ad", "soc_cto", "soc_boosts",
-        "soc_members", "soc_online")
+        "soc_members", "soc_online", "soc_posts", "soc_authors", "soc_live")
+BLUESKY = "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts"
+LIVES = "https://frontend-api-v3.pump.fun/coins/currently-live"
+LIVES_MAX = 100
+LIVES_TTL_S = 120
 _HANDLE = re.compile(r"[A-Za-z0-9_]{1,32}")
 _EXTRA = re.compile(r'<div class="tgme_page_extra">([^<]{1,80})</div>')
 _RESERVED = {"i", "search", "home", "hashtag", "intent", "share", "explore", "joinchat", "s", "addlist"}
@@ -96,11 +103,38 @@ def parse_orders(data, now: float) -> dict:
             "soc_boosts": sum(int(o.get("amount") or 0) for o, _ in rows("boosts"))}
 
 
+def parse_posts(data, now: float) -> dict:
+    """Messages publiés AVANT `now` et comptes distincts. Compteurs seulement, jamais le texte."""
+    if not isinstance(data, dict) or not isinstance(data.get("posts"), list):
+        return {"soc_posts": None, "soc_authors": None}
+    n, authors = 0, set()
+    for p in data["posts"]:
+        try:
+            ts = datetime.fromisoformat(p["indexedAt"].replace("Z", "+00:00")).timestamp()
+            did = p["author"]["did"]
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+        if ts <= now:
+            n += 1
+            authors.add(str(did))
+    return {"soc_posts": n, "soc_authors": len(authors)}
+
+
+def parse_lives(data) -> tuple[set[str], bool] | None:
+    """(jetons en direct, liste complète ?). Illisible -> None."""
+    if not isinstance(data, list):
+        return None
+    mints = {d["mint"] for d in data if isinstance(d, dict) and isinstance(d.get("mint"), str)}
+    return mints, len(data) < LIVES_MAX
+
+
 class SocialPulse:
     def __init__(self, dex, client: httpx.AsyncClient, db_path: str = ":memory:", clock=time.time,
                  bucket: TokenBucket | None = None):
         self.dex, self.client, self.clock = dex, client, clock
         self.bucket = bucket or TokenBucket(15, 60, burst=3)
+        self.web = TokenBucket(30, 60, burst=5)     # Bluesky et Pump.fun, loin de leurs limites
+        self._lives: tuple[float, tuple[set[str], bool] | None] = (-1e18, None)
         self.db = sqlite3.connect(str(db_path))
         self.db.executescript(SCHEMA)
 
@@ -112,6 +146,26 @@ class SocialPulse:
             return None
         return parse_members(r.text[:200_000]) if r.status_code == 200 else None
 
+    async def _json(self, url: str, params: dict):
+        """Une seule tentative : une source sociale en panne ne doit jamais retarder le bot."""
+        await self.web.acquire()
+        try:
+            r = await self.client.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=8)
+            return r.json() if r.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            return None
+
+    async def live(self, mint: str) -> int | None:
+        """1 en direct, 0 non, None inconnu (panne, ou liste tronquée ne contenant pas le jeton)."""
+        now = self.clock()
+        if now - self._lives[0] >= LIVES_TTL_S:
+            self._lives = (now, parse_lives(await self._json(LIVES, {
+                "offset": 0, "limit": LIVES_MAX, "sort": "currently_live", "order": "DESC", "includeNsfw": "true"})))
+        seen = self._lives[1]
+        if seen is None:
+            return None
+        return 1 if mint in seen[0] else (0 if seen[1] else None)
+
     async def measure(self, mint: str, links: dict | None) -> dict:
         now, links = self.clock(), links or {}
         keys = links.get("keys") or []
@@ -122,7 +176,8 @@ class SocialPulse:
             self.db.execute("INSERT OR IGNORE INTO social_links VALUES (?,?,?)", (key, mint, now))
         self.db.commit()
         out = {"soc_links": len(keys), "soc_x_kind": links.get("x_kind"), "soc_reused": reused,
-               "soc_members": None, "soc_online": None, **parse_orders(await self.dex.orders(mint), now)}
+               "soc_members": None, "soc_online": None, **parse_orders(await self.dex.orders(mint), now),
+               **parse_posts(await self._json(BLUESKY, {"q": mint, "limit": 100}), now), "soc_live": await self.live(mint)}
         if links.get("telegram"):
             seen = await self.telegram(links["telegram"])
             if seen:

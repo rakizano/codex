@@ -120,7 +120,7 @@ const WORDS={PAIR_TOO_YOUNG:"Trop récent",PAIR_TOO_OLD:"Trop ancien",LOW_H1_ACT
 LOW_M5_VOLUME_USD:"Volume faible sur 5 min",WEAK_M5_BUY_PRESSURE:"Trop peu d'acheteurs",SUSPECT_WASH_OR_BOT_RATIO:"Activité artificielle probable",
 DECELERATING_VOLUME:"Volume qui ralentit",DUMPING_H1:"Prix en chute",PARABOLIC_H1:"Hausse déjà trop forte",ABNORMAL_LIQ_MCAP_RATIO:"Liquidité anormale pour sa capitalisation",
 STOP_LOSS:"stop de perte",TRAILING_STOP:"stop suiveur",POST_TP1_FLOOR:"plancher après premier gain",STAGNATION:"prix immobile",TIME_STOP:"durée maximale",
-STALE_ANNOUNCEMENT:"Annonce trop ancienne",SMALL_COMMUNITY:"Communauté trop petite",REUSED_SOCIAL_ACCOUNT:"Compte social déjà utilisé",UNKNOWN_VOLUME_M5_USD:"Volume inconnu",UNKNOWN_MCAP_USD:"Capitalisation inconnue",UNKNOWN_BUYS_M5:"Achats inconnus",UNKNOWN_SELLS_M5:"Ventes inconnues",TAKE_PROFIT:"objectif atteint",NO_EXIT_ROUTE:"revente impossible"};
+STALE_ANNOUNCEMENT:"Annonce trop ancienne",SMALL_COMMUNITY:"Communauté trop petite",REUSED_SOCIAL_ACCOUNT:"Compte social déjà utilisé",NOT_MENTIONED:"Pas cité sur Bluesky",UNKNOWN_VOLUME_M5_USD:"Volume inconnu",UNKNOWN_MCAP_USD:"Capitalisation inconnue",UNKNOWN_BUYS_M5:"Achats inconnus",UNKNOWN_SELLS_M5:"Ventes inconnues",TAKE_PROFIT:"objectif atteint",NO_EXIT_ROUTE:"revente impossible"};
 const word=f=>{const k=String(f).split(/[(<]/)[0];return WORDS[k]||k.replaceAll("_"," ").toLowerCase()};
 let D=null;
 /* Tout est ramené à 100 € confiés au bot : il mise une part fixe de son capital, donc les résultats sont
@@ -137,6 +137,7 @@ const socialText=(s,ts)=>{if(!s)return"";const t=s.telegram,o=[];
   if(s.soc_profile_min!=null)o.push(`annoncé ${ago(s.soc_profile_min)} avant l'analyse`);
   if(s.soc_cto)o.push("repris par sa communauté");if(s.soc_ad)o.push("publicité payée");if(s.soc_boosts)o.push(`${num(s.soc_boosts)} boosts achetés`);
   if(t)o.push(`Telegram ${num(t.members)} membres${t.gained!=null?` (${signed(t.gained)} en ${num(t.hours,1)} h)`:""}${t.online!=null?`, ${num(t.online)} en ligne`:""}`);
+  if(s.soc_live)o.push("live en cours sur Pump.fun");if(s.soc_posts)o.push(`cité ${num(s.soc_posts)} fois sur Bluesky`);
   if(s.soc_x_kind)o.push({account:"compte X dédié",post:"lien vers un simple post X",community:"communauté X"}[s.soc_x_kind]||"");
   if(s.soc_reused)o.push(`<b class="neg">compte déjà utilisé par ${num(s.soc_reused)} autre${s.soc_reused>1?"s":""} jeton${s.soc_reused>1?"s":""}</b>`);
   return o.filter(Boolean).join(" · ")};
@@ -189,7 +190,7 @@ function learned(){
   const L=D.learning,e=L?.explain;if(!e){$("learn").innerHTML="";return}
   const r=e.rejected,f=e.announced_fresh,o=e.announced_stale,rate=x=>num(100*x.doubled/x.n)+" %";
   const S={TESTING:"À l'essai",PROMOTED:"Adoptée",RETIRED:"Abandonnée"},P=[...L.policies].reverse();
-  const desc=p=>`Jetons de ${num(p.min_age)} min à ${ago(p.max_age)}${{fresh:", annoncés depuis moins de 15 min",community:", groupe Telegram d'au moins 200 membres",clean:", comptes sociaux jamais réutilisés"}[p.social]||""}. Vente à −${num(p.stop)} %, +${num(p.tp)}\u00a0% ou après ${num(p.hold)} min.`;
+  const desc=p=>`Jetons de ${num(p.min_age)} min à ${ago(p.max_age)}${{fresh:", annoncés depuis moins de 15 min",community:", groupe Telegram d'au moins 200 membres",clean:", comptes sociaux jamais réutilisés",mentioned:", déjà cités sur Bluesky"}[p.social]||""}. Vente à −${num(p.stop)} %, +${num(p.tp)}\u00a0% ou après ${num(p.hold)} min.`;
   $("learn").innerHTML=`<h2>Pourquoi le bot laisse passer des gagnants</h2>
   ${r.n?`<p class="note">${num(r.doubled)} des ${num(r.n)} jetons sains écartés ont doublé en ${num(e.window_h)} h. Mais les acheter tous aurait donné <b class="${cls(r.avg_if_all_bought_pct)}">${signed(r.avg_if_all_bought_pct,1)} % par achat</b> en moyenne, frais compris : les perdants coûtent plus que les gagnants ne rapportent.</p>
   <p class="soft">Résultat moyen si le bot achetait tous les jetons écartés pour ce motif :</p>
