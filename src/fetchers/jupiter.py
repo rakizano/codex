@@ -15,9 +15,11 @@ class Jupiter:
     def __init__(self, client: httpx.AsyncClient | None = None, rate_per_min: float = 50, **kw):
         self.api = ApiClient(BASE, TokenBucket(rate_per_min, 60, burst=5), client, **kw)
 
-    async def quote(self, input_mint: str, output_mint: str, amount: int, slippage_bps: int = 300) -> dict | None:
-        data = await self.api.get("/quote", inputMint=input_mint, outputMint=output_mint,
-                                  amount=str(int(amount)), slippageBps=str(int(slippage_bps)))
+    async def quote(self, input_mint: str, output_mint: str, amount: int, slippage_bps: int = 300,
+                    urgent: bool = False) -> dict | None:
+        data = await self.api.request("GET", "/quote", urgent=urgent, params={
+            "inputMint": input_mint, "outputMint": output_mint,
+            "amount": str(int(amount)), "slippageBps": str(int(slippage_bps))})
         return data if isinstance(data, dict) and data.get("outAmount") else None
 
     async def roundtrip(self, mint: str, size_sol: float, slippage_bps: int = 300) -> tuple[dict | None, dict | None]:
@@ -30,8 +32,8 @@ class Jupiter:
         return buy, sell
 
     async def sell_value_sol(self, mint: str, token_amount: int, slippage_bps: int = 300) -> float | None:
-        """Valeur de sortie actuelle d'une position simulée (mark-to-market réaliste)."""
-        q = await self.quote(mint, SOL_MINT, token_amount, slippage_bps)
+        """Valeur de sortie actuelle d'une position simulée. Prioritaire sur les devis des analyses."""
+        q = await self.quote(mint, SOL_MINT, token_amount, slippage_bps, urgent=True)
         return int(q["outAmount"]) / LAMPORTS_PER_SOL if q else None
 
     async def swap_instructions(self, quote: dict, user_pubkey: str) -> dict | None:

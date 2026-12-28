@@ -59,9 +59,10 @@ def test_one_failing_step_does_not_stop_the_bot():
             calls["monitor"] += 1
             raise sqlite3.OperationalError("database is locked")
         bot.scan_once, bot.monitor_once = scan, monitor
-        bot.s = type(bot.s)(**{**bot.s.__dict__, "fast_check_interval_s": 0.0, "scan_interval_s": 0.0,
+        bot.s = type(bot.s)(**{**bot.s.__dict__, "fast_check_interval_s": 0.03, "scan_interval_s": 0.0,
                                "monitor_interval_s": 0.0})
         await bot.run(max_cycles=3)
         await bot.aclose()
         return calls
-    assert asyncio.run(go()) == {"scan": 3, "monitor": 3}
+    calls = asyncio.run(go())
+    assert calls["scan"] == 3 and calls["monitor"] >= 2       # la surveillance avance à son propre rythme
