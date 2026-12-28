@@ -125,7 +125,7 @@ def test_live_and_mentions_survive_an_outage():
         p.close()
         await client.aclose()
     asyncio.run(go())
-    assert LIVES_MAX == 100
+    assert parse_lives([{"mint": str(i)} for i in range(LIVES_MAX)])[1] is False
 
 
 def test_social_rules_are_off_by_default_and_fail_closed():

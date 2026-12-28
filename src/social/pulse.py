@@ -36,7 +36,7 @@ KEYS = ("soc_links", "soc_x_kind", "soc_reused", "soc_profile_min", "soc_ad", "s
         "soc_members", "soc_online", "soc_posts", "soc_authors", "soc_live")
 BLUESKY = "https://api.bsky.app/xrpc/app.bsky.feed.searchPosts"
 LIVES = "https://frontend-api-v3.pump.fun/coins/currently-live"
-LIVES_MAX = 100
+LIVES_MAX = 30       # constaté : jamais plus de 30 lives, même en en demandant 100
 LIVES_TTL_S = 120
 _HANDLE = re.compile(r"[A-Za-z0-9_]{1,32}")
 _EXTRA = re.compile(r'<div class="tgme_page_extra">([^<]{1,80})</div>')
@@ -160,7 +160,7 @@ class SocialPulse:
         now = self.clock()
         if now - self._lives[0] >= LIVES_TTL_S:
             self._lives = (now, parse_lives(await self._json(LIVES, {
-                "offset": 0, "limit": LIVES_MAX, "sort": "currently_live", "order": "DESC", "includeNsfw": "true"})))
+                "offset": 0, "limit": 100, "sort": "currently_live", "order": "DESC", "includeNsfw": "true"})))
         seen = self._lives[1]
         if seen is None:
             return None
