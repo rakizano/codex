@@ -13,7 +13,7 @@ import math
 import random
 import time
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from db import connect
 from filters.holders import technical_accounts
@@ -27,6 +27,7 @@ ALARM_LEVELS, MAX_TOKENS, MAX_ACCOUNTS = (0.10, 0.20), 21, 100   # deux seuils, 
 CHECK_AFTER_S, MAX_ERR_PCT, MAX_GAP_S, KEEP_POINTS_S = 600.0, 3.0, 300.0, 7 * 86400.0
 QUOTE_SOL, QUOTE_TRIES, CHECK_TRIES, MAX_MOVE = 0.05, 20, 40, 0.01
 JUDGE_AT, ALPHA = 100, 0.005
+VARIANTS, VARIANT_ALPHA, TIGHT_DROP, VARIANT_HOLD_MIN = ("serree", "mise", "rapide"), 0.003, 0.10, 120.0
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS vigie (
   mint TEXT PRIMARY KEY, t0 REAL NOT NULL, spec TEXT NOT NULL, features TEXT NOT NULL,
@@ -36,6 +37,9 @@ CREATE TABLE IF NOT EXISTS vigie (
 CREATE TABLE IF NOT EXISTS vigie_alarms (
   mint TEXT NOT NULL, level REAL NOT NULL, ts REAL NOT NULL, frac REAL NOT NULL, pnl_alarm REAL,
   PRIMARY KEY (mint, level)
+);
+CREATE TABLE IF NOT EXISTS vigie_exits (
+  mint TEXT PRIMARY KEY, t0 REAL NOT NULL, actuelle REAL NOT NULL, serree REAL NOT NULL, mise REAL NOT NULL, rapide REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS vigie_points (mint TEXT NOT NULL, ts REAL NOT NULL, price REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS vigie_points_mint ON vigie_points(mint, ts);
@@ -76,6 +80,35 @@ def sold_into_pool(before: list, after: list, vault_before: int, vault_after: in
     """Jetons vendus : baisses de solde, dans la limite de ce que la réserve du pool a reçu."""
     drops = sum(max(0, (b or 0) - (a or 0)) for b, a in zip(before, after))
     return min(drops, max(0, vault_after - vault_before))
+
+
+def twin_exits(path: TokenPath, rules, cost) -> tuple[dict[str, float], float] | None:
+    """Résultat de quatre façons de vendre le même achat (hypothèse 11), et date de la dernière vente.
+    None si l'une d'elles n'a pas pu se terminer : la comparaison doit rester appariée."""
+    top, end = path.p0, None
+    for i, (ts, price, _) in enumerate(path.snaps):
+        top = max(top, price)
+        if price <= top * (1 - TIGHT_DROP) or ts - path.t0 >= VARIANT_HOLD_MIN * 60:
+            end = i
+            break
+    if end is None:
+        return None
+    # Aucune règle ne doit vendre avant : la position est valorisée, frais compris, à la dernière lecture gardée.
+    hold = replace(rules, exit_mode="FIXED", stop_loss_pct=-1e9, take_profit_pct=1e9, tp1_pct=None,
+                   stagnation_min=1e9, max_hold_minutes=1e9)
+    res = {"actuelle": simulate(path, rules, cost),
+           "mise": simulate(path, replace(rules, tp1_pct=100.0, tp1_fraction=0.5), cost),
+           "rapide": simulate(path, replace(rules, stagnation_min=10.0), cost)}
+    if any(r.censored for r in res.values()):
+        return None
+    tight = simulate(replace(path, snaps=path.snaps[:end + 1]), hold, cost)
+    return {**{k: r.pnl_pct for k, r in res.items()}, "serree": tight.pnl_pct}, \
+        max(tight.t_exit, *(r.t_exit for r in res.values()))
+
+
+def largest_gap(times: list[float], until: float) -> float:
+    kept = [t for t in times if t <= until]
+    return max((b - a for a, b in zip(kept, kept[1:])), default=0.0)
 
 
 class Vigie:
@@ -244,8 +277,12 @@ class Vigie:
             snaps = [(t, p, None) for t, p in pts[1:]]
             path = TokenPath(mint, pts[0][0], pts[0][1], 0.0, json.loads(feats), snaps)
             res = simulate(path, self.rules, cost)
-            times = [t for t, _ in pts if t <= res.t_exit]
-            if res.censored or max((b - a for a, b in zip(times, times[1:])), default=0) > MAX_GAP_S:
+            times = [t for t, _ in pts]
+            twins = twin_exits(path, self.rules, cost)
+            if twins and largest_gap(times, twins[1]) <= MAX_GAP_S:
+                self.db.execute("INSERT OR IGNORE INTO vigie_exits (mint, t0, actuelle, serree, mise, rapide) "
+                                "VALUES (:mint, :t0, :actuelle, :serree, :mise, :rapide)", {"mint": mint, "t0": path.t0, **twins[0]})
+            if res.censored or largest_gap(times, res.t_exit) > MAX_GAP_S:
                 note = "lecture interrompue"
             else:
                 now_pnl, exit_ts = res.pnl_pct, res.t_exit
@@ -275,19 +312,25 @@ class Vigie:
                 "level_pct": round(level * 100), "alarms": one(f"SELECT COUNT(*) FROM vigie_alarms WHERE level={level}"),
                 "judged": len(rows), "avg_now_pct": avg(0), "avg_alarm_pct": avg(1),
                 "verdict": verdict([a - n for n, a in first]) if len(first) == JUDGE_AT else None})
+        rows = self.db.execute(f"SELECT actuelle, {', '.join(VARIANTS)} FROM vigie_exits ORDER BY t0").fetchall()
+        first = rows[:JUDGE_AT]
+        out["exits"] = {"judged": len(rows), "methods": [{
+            "name": name, "avg_pct": round(sum(r[i] for r in first) / len(first), 2) if first else None,
+            "verdict": verdict([r[i] - r[0] for r in first], alpha=VARIANT_ALPHA) if i and len(first) == JUDGE_AT else None,
+        } for i, name in enumerate(("actuelle", *VARIANTS))]}
         return out
 
     def close(self) -> None:
         self.db.close()
 
 
-def verdict(diffs: list[float], draws: int = 20_000) -> dict:
-    """Examen unique : écart moyen > 0 avec P < 0,5 % (deux seuils essayés), et encore > 0 sans les 5 meilleurs écarts."""
+def verdict(diffs: list[float], draws: int = 20_000, alpha: float = ALPHA) -> dict:
+    """Examen unique : écart moyen > 0 avec P < alpha (0,5 % pour les deux alarmes, 0,3 % pour les trois ventes), et encore > 0 sans les 5 meilleurs écarts."""
     rnd, n = random.Random(10), len(diffs)
     p = sum(sum(rnd.choices(diffs, k=n)) <= 0 for _ in range(draws)) / draws
     rest = sorted(diffs)[:-5]
     return {"p": p, "avg_diff": round(sum(diffs) / n, 2), "without_best5": round(sum(rest) / len(rest), 2),
-            "proven": p < ALPHA and sum(rest) > 0}
+            "proven": p < alpha and sum(rest) > 0}
 
 
 async def watch_whales(bot) -> None:

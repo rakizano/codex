@@ -169,3 +169,67 @@ def test_alarm_never_sells_in_the_bot():
         await bot.aclose()
         return watched, events, n
     assert asyncio.run(go()) == (1, [], 1)
+
+
+# --- quatre façons de vendre (hypothèse 11) ---------------------------------------------
+def _path(prices, step=30):
+    from strategy.backtest import TokenPath
+    return TokenPath("m", 0.0, 1.0, 0.0, {"impact_pct": 0.0}, [((i + 1) * step, p, None) for i, p in enumerate(prices)])
+
+
+FREE = CostScenario("sans frais", slip_floor_pct=0.0, tip_sol=0.0)
+
+
+def _twins(prices, step=30):
+    from vigie import twin_exits
+    return twin_exits(_path(prices, step), ExitRules(), FREE)
+
+
+def test_tight_exit_sells_ten_percent_under_the_top():
+    pnl, _ = _twins([1.1, 1.2, 1.3, 1.16, 0.5] + [0.5] * 300)
+    assert abs(pnl["serree"] - ((0.99 * 1.16 * 0.99) - 1) * 100) < 0.01      # vendu à 1,16, 1 % de frais de chaque côté
+    assert pnl["actuelle"] < pnl["serree"]
+
+
+def test_tight_exit_waits_when_price_only_rises():
+    pnl, last = _twins([1 + i * 0.002 for i in range(300)])
+    assert last == 120 * 60 and abs(pnl["serree"] - (0.99 * 0.99 * (1 + 239 * 0.002) - 1) * 100) < 0.01
+
+
+def test_stake_back_sells_half_only_after_doubling():
+    pnl, _ = _twins([1.5, 1.0] + [1.0] * 300)                     # +50 % puis retour : seule l'actuelle a encaissé
+    assert pnl["actuelle"] > pnl["mise"]
+    pnl, _ = _twins([1.5, 2.2, 1.3] + [1.3] * 300)                # x2 puis chute : la mise est sauvée
+    assert pnl["mise"] > pnl["actuelle"]
+
+
+def test_quick_exit_leaves_a_flat_token_after_ten_minutes():
+    pnl, _ = _twins([1.0] * 25 + [0.9] * 300)                     # plat 12 min, puis baisse
+    assert pnl["rapide"] > pnl["actuelle"]
+
+
+def test_unfinished_path_is_not_compared():
+    assert _twins([1.0] * 10) is None
+
+
+def test_finished_tokens_feed_the_four_exits_and_gaps_do_not():
+    v, chain, now, go = _vigie()
+    go(FOLLOW_S + 10)
+    x = v.report()["exits"]
+    assert x["judged"] == 1 and [m["name"] for m in x["methods"]] == ["actuelle", "serree", "mise", "rapide"]
+    assert all(m["avg_pct"] is not None and m["verdict"] is None for m in x["methods"])
+    v, chain, now, go = _vigie()
+    go(700)
+    now[0] += 400                                                 # trou de plus de 5 min
+    go(FOLLOW_S)
+    assert v.report()["exits"]["judged"] == 0
+
+
+def test_verdict_uses_only_the_first_hundred():
+    v, *_ = _vigie()
+    for i in range(JUDGE_AT + 50):
+        good = i < JUDGE_AT
+        v.db.execute("INSERT INTO vigie_exits VALUES (?,?,?,?,?,?)", (f"m{i}", i, -5.0, -1.0 if good else -90.0, -5.0, -9.0))
+    m = {x["name"]: x for x in v.report()["exits"]["methods"]}
+    assert m["serree"]["verdict"]["proven"] and m["serree"]["avg_pct"] == -1.0
+    assert not m["mise"]["verdict"]["proven"] and not m["rapide"]["verdict"]["proven"] and m["actuelle"]["verdict"] is None

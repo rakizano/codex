@@ -150,3 +150,11 @@ Réussite, sur les 100 premiers cas jugés, un seul examen : écart moyen > 0 av
 Précision H10, avant toute donnée : verser 20 % des avoirs des gros porteurs dans le pool fait déjà baisser le prix de 15 à 30 % par simple mécanique, donc l'alarme
 peut sonner avec le stop. Deux seuils sont suivis, 10 % et 20 %, jugés séparément sur leurs 100 premiers cas : la réussite exige alors P < 0,5 % pour chacun.
 Avant ce résultat l'alarme ne déclenche aucune vente. Après, elle ne serait activée qu'avec l'accord de l'utilisateur, en simulation.
+
+HYPOTHESE 11 (fixée le 28/12/2026 avant tout résultat) : QUATRE FAÇONS DE VENDRE, sur les mêmes jetons à venir et les mêmes prix que H10 (blockchain, 5 s).
+Jetons : tous les jetons sains suivis par la vigie, achetés ou non, dont le suivi se termine après la mise en ligne. Achat au 1er prix lu, mêmes frais pour les quatre.
+Actuelle = règles du bot. Serrée = tout vendre à la 1re lecture 10 % sous le plus haut depuis l'achat (prix brut), 120 min au plus, aucune autre règle.
+Mise récupérée = règles du bot, mais la vente partielle a lieu à +100 % net et porte sur la moitié. Rapide = règles du bot, stagnation jugée à 10 min au lieu de 20.
+Jeton retenu seulement si le prix est vérifié (H10) et si les quatre ventes tombent sans trou de lecture de plus de 5 min : la comparaison reste appariée.
+Réussite d'une variante, sur les 100 premiers jetons, un seul examen : écart moyen avec l'actuelle > 0 avec P(<=0) < 0,3 % (trois essais), et encore > 0 sans les 5 meilleurs écarts.
+« Mieux que l'actuelle » ne veut pas dire rentable : la moyenne par achat de chaque méthode est toujours affichée. Aucune règle de vente ne change sans l'accord de l'utilisateur.
