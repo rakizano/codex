@@ -19,7 +19,7 @@ async def main():
         d = await pg(ch, toks)
         for t, ps in (d or {}).items():
             b = max(ps, key=lambda p: (p.get("liquidity") or {}).get("usd") or 0, default=None)
-            if b and b.get("txns", {}).get("h1", {}).get("sells", 0) >= 5: info[t[:8]] = (ch, b["baseToken"]["symbol"][:12], b["dexId"], b.get("labels"), round((b.get("liquidity") or {}).get("usd") or 0), b["txns"]["h1"], round((time.time() - min(p["pairCreatedAt"] for p in ps if p.get("pairCreatedAt")) / 1000) / 60))
+            if b and b.get("txns", {}).get("h1", {}).get("sells", 0) >= 5: info[t[:8]] = (ch, b["baseToken"]["symbol"][:12], b["dexId"], b.get("labels"), round((b.get("liquidity") or {}).get("usd") or 0), b["txns"]["h1"], round((time.time() - min([p["pairCreatedAt"] for p in ps if p.get("pairCreatedAt")] or [0]) / 1000) / 60))
         return d
     info = {}; a._pairs = pspy
     await a.discover(); print("découverte", a.db.execute("SELECT chain, COUNT(*) FROM autres GROUP BY 1").fetchall())
