@@ -4,9 +4,9 @@ permissions: {contents: read}
 jobs:
   essai:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: pip install -q -r requirements.txt
-      - run: TZ=UTC python3 docs/recherche-long-terme/sonde_evm.py
+      - run: TZ=UTC python3 docs/recherche-long-terme/sonde_evm2.py
