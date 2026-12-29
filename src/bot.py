@@ -59,6 +59,7 @@ from strategy.volatility import atr_pct, m5_proxy
 from config import HARD_MAX_POSITION_SOL
 from watch import FreezeDetector, watch_positions
 from vigie import PUBLIC_RPC, Vigie, watch_whales
+from autres import AutresChaines, watch_autres
 
 log = logging.getLogger("bot")
 SMART_RANK_EVERY_S = 600.0                 # classement des wallets : tout l'historique est relu
@@ -133,6 +134,9 @@ class Bot:
         rpc = self.rpc if self.rpc.configured else SolanaRpc(PUBLIC_RPC, client=self.client, retries=1)
         self.vigie = Vigie(settings.db_path, rpc, self.jup, settings.exit_rules, measured_cost) \
             if settings.vigie_enabled and settings.execution_mode == PAPER else None
+        self.autres = AutresChaines(settings.db_path, self.dex, self.gecko.api, self.client, settings.thresholds.max_top10_pct,
+                                    settings.thresholds.min_lp_locked_pct) \
+            if settings.autres_enabled and settings.execution_mode == PAPER else None
         self._monitor_lock = asyncio.Lock()
         self._slow: dict[str, asyncio.Task] = {}
         self._vols: dict[str, object] = {}      # dernière volatilité connue par pool
@@ -826,6 +830,8 @@ class Bot:
         tasks.append(asyncio.create_task(freeze.pulse()))
         if self.vigie is not None:
             tasks.append(asyncio.create_task(watch_whales(self)))
+        if self.autres is not None:
+            tasks.append(asyncio.create_task(watch_autres(self)))
         try:
             while max_cycles is None or cycles < max_cycles:
                 now = time.monotonic()
@@ -987,6 +993,8 @@ class Bot:
         self.incidents.close()
         if self.vigie is not None:
             self.vigie.close()
+        if self.autres is not None:
+            self.autres.close()
 
 
 def build_bot(require_llm: bool = False) -> Bot:

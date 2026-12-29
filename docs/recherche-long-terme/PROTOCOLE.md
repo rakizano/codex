@@ -188,3 +188,13 @@ Jetons jamais vus (resultats/jamais_vus.txt, classements GeckoTerminal du jour, 
 montrent des signes d'activité fabriquée : mêmes noms sous plusieurs adresses, milliards affichés pour quelques M$ de liquidité, jusqu'à 68 215 achats pour 17 ventes, 99,6 % chez un détenteur.
 Indices forts, pas une preuve pour chacun. Le seul autre cas crédible vérifié, MEOWZILLA, avait bien été vu et écarté.
 CONCLUSION : aucune règle testée ne permet de prendre ces hausses sans perdre davantage sur les autres. Aucun filtre n'est modifié.
+
+HYPOTHESE 14 (fixée le 29/12/2026 avant toute donnée de prix) : BASE ET BNB, mesure seule, aucun achat même fictif.
+Jetons : nouvelles paires GeckoTerminal (relevées toutes les 5 min) et annonces DexScreener. Examen à 30 min d'âge, puis 60, 120 et 240 min si la liquidité manque ou si une donnée est inconnue.
+Retenu si : 1re paire du jeton âgée de 30 min à 7 jours, liquidité >= 15 000 $, contrat publié, revente simulée possible (Honeypot.is), taxes <= 5 %, ni création de jetons, ni pause,
+ni liste noire, ni taxe modifiable, ni propriétaire caché (GoPlus), 10 premiers détenteurs (hors pool, brûlés, verrouillés) sous le même plafond que sur Solana.
+Donnée absente = pas retenu. Exception assumée : le verrouillage de la liquidité n'est pas lisible pour les pools v3/v4 ; ces jetons sont suivis, et comptés à part.
+Mesure : prix de la même paire chaque minute pendant 24 h. Achat simulé au prix de l'examen, vente à +100 %, -25 % ou 2 h, 2,25 % de frais par côté plus la taxe du jeton. Liquidité < 1 000 $ = chute.
+Trou de lecture > 10 min avant la vente, ou suivi arrêté avant 23 h = jeton non jugé, compté à part. Comparaison : jetons sains de Solana de >= 30 min, sur la même période et avec le même calcul.
+Verdict par blockchain sur ses 100 premiers jetons jugés, une seule fois : moyenne > 0 avec P(<=0) < 0,25 % (deux blockchains), et encore > 0 sans les 5 meilleurs.
+Limites : la source n'est pas la même que sur Solana, frais de réseau non comptés, prix affiché et non exécuté. Une réussite serait à confirmer avant toute activation, avec l'accord de l'utilisateur.
