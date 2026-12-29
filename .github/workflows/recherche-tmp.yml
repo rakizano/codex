@@ -9,4 +9,4 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - run: pip install -q -r requirements.txt
-      - run: TZ=UTC python3 docs/recherche-long-terme/sonde_evm2.py
+      - run: TZ=UTC python3 docs/recherche-long-terme/sonde_evm.py
