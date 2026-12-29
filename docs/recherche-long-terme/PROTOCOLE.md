@@ -198,3 +198,5 @@ Mesure : prix de la même paire chaque minute pendant 24 h. Achat simulé au pri
 Trou de lecture > 10 min avant la vente, ou suivi arrêté avant 23 h = jeton non jugé, compté à part. Comparaison : jetons sains de Solana de >= 30 min, sur la même période et avec le même calcul.
 Verdict par blockchain sur ses 100 premiers jetons jugés, une seule fois : moyenne > 0 avec P(<=0) < 0,25 % (deux blockchains), et encore > 0 sans les 5 meilleurs.
 Limites : la source n'est pas la même que sur Solana, frais de réseau non comptés, prix affiché et non exécuté. Une réussite serait à confirmer avant toute activation, avec l'accord de l'utilisateur.
+Précisions H14, après essais des contrôles et avant tout résultat de prix : les tendances GeckoTerminal des deux blockchains sont ajoutées aux sources ; il faut aussi >= 30 échanges sur 1 h, dont >= 5 ventes
+(16 candidats de Base sur 16 étaient des copies en série nommées « 2027 », presque sans ventes). Les pools v4 que Honeypot.is ne sait pas lire restent non retenus : Base sera donc sous-représentée.
