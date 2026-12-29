@@ -83,6 +83,7 @@ nav svg{width:23px;height:23px}footer{padding-bottom:110px}.acts,.acts .links{fl
 <section id="missed" hidden>
   <div id="whales"></div>
   <div id="exits"></div>
+  <div id="chains"></div>
   <div id="learn"></div>
   <div id="pm"></div>
   <h2>Analyser un jeton que vous avez manqué</h2>
@@ -182,7 +183,7 @@ function render(){
   const t=D.thresholds;
   list("nogo",["Autorité mint ou freeze active","Revente impossible, ou taxe cachée",`Liquidité sous ${num(t.min_liquidity_usd)} $`,`Liquidité verrouillée à moins de ${num(t.min_lp_locked_pct)} %`,
     `Dix premiers détenteurs au-dessus de ${num(t.max_top10_pct)} %`,`Réseau d'insiders : ${num(t.insider_max_holding_pct)} % de l'offre ou ${num(t.insider_max_wallets)} wallets`,"Risque « danger » sur RugCheck","Donnée indispensable manquante"].map(x=>`<span>${x}</span>`),"");
-  learned();errors();whales();exits();
+  learned();errors();whales();exits();chains();
   const m=D.postmortem;
   if(!m){$("pm").innerHTML="<h2>Suivi désactivé</h2>";return}
   $("pm").innerHTML=`<h2>${m.measured?`${m.missed} hausse${m.missed>1?"s":""} manquée${m.missed>1?"s":""} sur ${m.measured} jetons écartés`:"Pas encore de jeton suivi pendant 24 h"}</h2>
@@ -214,6 +215,15 @@ function exits(){
   $("exits").innerHTML=`<h2>Quatre façons de vendre</h2><p class="soft">Sur chaque jeton sain, acheté ou non, le bot calcule ce qu'aurait donné chaque méthode à partir du même prix d'achat. C'est une mesure : ses ventes ne changent pas.</p>
   <p class="note">${num(n)} jeton${n>1?"s":""} sur ${num(at)} avant le verdict.<span class="gauge" role="img" aria-label="${num(n)} jetons sur ${num(at)}" style="display:block;margin-top:10px"><i style="width:${100*n/at}%"></i></span></p>
   <ul>${x.methods.map(m=>`<li><span><b>${M[m.name][0]}</b><br><small class="soft">${M[m.name][1]}${end(m)}</small></span><span class="now"><b class="pill ${m.avg_pct==null?"":cls(m.avg_pct)}">${m.avg_pct==null?"–":signed(m.avg_pct,1)+" %"}</b><small>par achat</small></span></li>`).join("")}</ul>`;
+}
+/* ---- Base et BNB ---- */
+function chains(){
+  const c=D.autres;if(!c){$("chains").innerHTML="";return}
+  const at=c.judge_at,p=v=>num(v)+" %",stat=x=>x.judged?`${p(x.doubled_pct)} ont doublé · ${p(x.halved_pct)} ont perdu plus de la moitié en 24 h`:"Premiers résultats après 24 h de suivi";
+  const end=x=>!x.verdict?"":x.verdict.proven?" Résultat positif, à confirmer avant tout usage.":" Pas rentable dans cet essai.";
+  const row=(n,x,sub)=>{const k=Math.min(x.judged,at);return`<li><span><b>${n}</b><br><small class="soft">${stat(x)}.${end(x)}</small></span><span class="now"><b class="pill ${x.avg_pct==null?"":cls(x.avg_pct)}">${x.avg_pct==null?"–":signed(x.avg_pct,1)+" %"}</b><small>par achat</small></span><span class="gauge" role="img" aria-label="${num(k)} jetons jugés sur ${num(at)}"><i style="width:${100*k/at}%"></i></span><span class="meta">${num(k)} jugé${k>1?"s":""} sur ${num(at)}${sub}</span></li>`};
+  $("chains").innerHTML=`<h2>Base et BNB</h2><p class="soft">Le bot mesure si les memecoins de deux autres blockchains se comportent mieux que ceux de Solana. Il n'y achète rien, même en fictif. Le calcul est le même partout : vente à +100 %, −25 % ou après 2 h, frais compris.</p>
+  <ul>${c.chains.map(x=>row(x.name,x,` · ${num(x.following)} suivi${x.following>1?"s":""} en ce moment · ${num(x.refused)} écarté${x.refused>1?"s":""}`)).join("")}${row("Solana, pour comparer",c.solana,"")}</ul>`;
 }
 /* ---- Ce que le bot apprend ---- */
 function learned(){

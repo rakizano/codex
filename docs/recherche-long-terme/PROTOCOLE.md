@@ -158,3 +158,45 @@ Mise récupérée = règles du bot, mais la vente partielle a lieu à +100 % net
 Jeton retenu seulement si le prix est vérifié (H10) et si les quatre ventes tombent sans trou de lecture de plus de 5 min : la comparaison reste appariée.
 Réussite d'une variante, sur les 100 premiers jetons, un seul examen : écart moyen avec l'actuelle > 0 avec P(<=0) < 0,3 % (trois essais), et encore > 0 sans les 5 meilleurs écarts.
 « Mieux que l'actuelle » ne veut pas dire rentable : la moyenne par achat de chaque méthode est toujours affichée. Aucune règle de vente ne change sans l'accord de l'utilisateur.
+
+HYPOTHESE 12 (fixée le 28/12/2026 avant calcul) : DEUXIEME CHANCE, acheter un jeton sain écarté quand il repart plus tard.
+Constat préalable (descriptif) : 170 des 562 jetons sains suivis 24 h ont doublé, 90 des 170 pics arrivent plus de 2 h après l'audit, 122 des 170 finissent sous la moitié du prix initial.
+Signal : au moins W min après l'audit (60/120/240), le prix dépasse son plus haut depuis l'audit, plus haut vieux d'au moins C min (30/60), liquidité >= 15 000 $.
+Achat au relevé suivant (1 min), une fois par jeton. Vente au relevé qui suit le déclenchement. Relevés sous 1 000 $ de liquidité = perte totale. Trou > 5 min autour de l'achat = pas d'achat.
+Sorties : A = stop -25 %, objectif +100 %, 2 h ; B = stop -25 %, suiveur 35 % sous le plus haut, sans objectif, 12 h ; C = stop -25 %, moitié à +100 %, reste suiveur 35 %, 12 h.
+18 réglages. Découpe dans le temps : 60 % CHOIX (>= 30 achats, meilleure moyenne), 40 % EXAMEN une fois, purge 24 h. Coût 2,25 % par côté, stress 4,41 %.
+Réussite à l'examen : moyenne > 0 avec P(<=0) < 0,5 % (rééchantillonnage par jour), positive au stress et sans ses 5 meilleurs achats, >= 30 achats.
+Limite : ces jetons ont déjà servi à d'autres essais ; une réussite devrait encore être confirmée sur des jetons à venir.
+Rapport annexe, sans choix : part de gagnants nécessaire pour être rentable si on achète tout à l'audit.
+
+RESULTAT 12 : EXAMEN ECHOUE (resultats/h12.txt). Réglage retenu 60/60/A, déjà négatif au choix (-10,7 %) : -13,9 %/achat à l'examen (n=70), -9,9 % même sans frais.
+Annexe : tout acheter à l'audit (sortie A) demande 37 % de jetons qui doublent, il y en a 30 %.
+
+HYPOTHESE 13 (fixée avant calcul, un seul réglage, aucun choix) : SCORE DE HAUSSE. Classer les jetons sains à l'audit avec toutes les mesures déjà connues à cet instant
+(marché, âge, volatilité, impact, social ; absent = médiane du passé + indicateur), remplacées par leur rang dans le passé.
+Modèle : régression ridge (alpha 30) du résultat net de la sortie A (stop -25 %, +100 %, 2 h, 2,25 % par côté). Réentraîné chaque jour sur les seuls jetons audités plus de 24 h avant.
+Départ quand 200 jetons sont disponibles. Achat si la note dépasse le 80e centile des notes du passé, calculées hors échantillon (5 blocs de temps).
+Réussite : >= 40 achats, moyenne > 0 avec P(<=0) < 0,5 % par jour, positive à 4,41 % par côté et sans ses 5 meilleurs achats, et mieux que tout acheter sur la même période.
+Contrôle : même calcul avec résultats mélangés entre jetons (20 tirages). Limite : j'ai déjà vu, sur ces jetons, quelles mesures distinguent les hausses ; aucune n'est donc choisie à la main.
+
+RESULTAT 13 : EXAMEN ECHOUE (resultats/h13.txt). Score : -6,3 %/achat (n=66, P(<=0) 87 %), -10,4 % au stress ; tout acheter : -7,6 % (n=331).
+Les jetons choisis doublent à 27 %, contre 30 % sans tri : les mesures connues à l'audit ne reconnaissent pas les hausses à venir.
+
+ETUDE DES HAUSSES MANQUEES (28/12/2026, descriptif). 170 jetons sains sur 562 ont doublé en 24 h. Achetés à l'audit (stop -25 %, +100 %, 2 h) : 118 gagnants, 52 perdants
+(49 passent sous -25 % avant de doubler). 122 sur 170 finissent sous la moitié du prix initial. Pour 170 hausses, 392 jetons ne doublent pas (-31 % en moyenne).
+Jetons jamais vus (resultats/jamais_vus.txt, classements GeckoTerminal du jour, donc biais du survivant) : 29 dépassent 1 M$ avec moins de 14 jours, 28 jamais vus, dont la plupart
+montrent des signes d'activité fabriquée : mêmes noms sous plusieurs adresses, milliards affichés pour quelques M$ de liquidité, jusqu'à 68 215 achats pour 17 ventes, 99,6 % chez un détenteur.
+Indices forts, pas une preuve pour chacun. Le seul autre cas crédible vérifié, MEOWZILLA, avait bien été vu et écarté.
+CONCLUSION : aucune règle testée ne permet de prendre ces hausses sans perdre davantage sur les autres. Aucun filtre n'est modifié.
+
+HYPOTHESE 14 (fixée le 29/12/2026 avant toute donnée de prix) : BASE ET BNB, mesure seule, aucun achat même fictif.
+Jetons : nouvelles paires GeckoTerminal (relevées toutes les 5 min) et annonces DexScreener. Examen à 30 min d'âge, puis 60, 120 et 240 min si la liquidité manque ou si une donnée est inconnue.
+Retenu si : 1re paire du jeton âgée de 30 min à 7 jours, liquidité >= 15 000 $, contrat publié, revente simulée possible (Honeypot.is), taxes <= 5 %, ni création de jetons, ni pause,
+ni liste noire, ni taxe modifiable, ni propriétaire caché (GoPlus), 10 premiers détenteurs (hors pool, brûlés, verrouillés) sous le même plafond que sur Solana.
+Donnée absente = pas retenu. Exception assumée : le verrouillage de la liquidité n'est pas lisible pour les pools v3/v4 ; ces jetons sont suivis, et comptés à part.
+Mesure : prix de la même paire chaque minute pendant 24 h. Achat simulé au prix de l'examen, vente à +100 %, -25 % ou 2 h, 2,25 % de frais par côté plus la taxe du jeton. Liquidité < 1 000 $ = chute.
+Trou de lecture > 10 min avant la vente, ou suivi arrêté avant 23 h = jeton non jugé, compté à part. Comparaison : jetons sains de Solana de >= 30 min, sur la même période et avec le même calcul.
+Verdict par blockchain sur ses 100 premiers jetons jugés, une seule fois : moyenne > 0 avec P(<=0) < 0,25 % (deux blockchains), et encore > 0 sans les 5 meilleurs.
+Limites : la source n'est pas la même que sur Solana, frais de réseau non comptés, prix affiché et non exécuté. Une réussite serait à confirmer avant toute activation, avec l'accord de l'utilisateur.
+Précisions H14, après essais des contrôles et avant tout résultat de prix : les tendances GeckoTerminal des deux blockchains sont ajoutées aux sources ; il faut aussi >= 30 échanges sur 1 h, dont >= 5 ventes
+(16 candidats de Base sur 16 étaient des copies en série nommées « 2027 », presque sans ventes). Les pools v4 que Honeypot.is ne sait pas lire restent non retenus : Base sera donc sous-représentée.

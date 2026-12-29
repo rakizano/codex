@@ -1,0 +1,5 @@
+mesures 23 | jetons jugés 331 achetés 66 | doublent : 27% contre 30%
+SCORE 2,25 % n=66 moyenne -6.3 % médiane -17.9 gagnants 29% IC95 -17.4..+4.5 P(<=0) 87.0% sans 5 meilleurs -16.3
+SCORE stress n=66 moyenne -10.4 % médiane -21.5 gagnants 24% IC95 -21.0..-0.1 P(<=0) 97.6% sans 5 meilleurs -20.0
+TOUT ACHETER 2,25 % n=331 moyenne -7.6 % médiane -24.7 gagnants 29% IC95 -13.0..-2.1 P(<=0) 99.6% sans 5 meilleurs -10.8
+contrôle mélangé : moyenne -9.3 max 4.0

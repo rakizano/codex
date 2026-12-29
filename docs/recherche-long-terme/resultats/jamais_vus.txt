@@ -1,0 +1,35 @@
+fenêtre bases 2 | audits : (23838, 14217) dernier il y a min 20
+jetons lus 372
+  8QWWcQ FCR / SOL              cap 4622.6 M liq  2376 k âge  1.7 j | JAMAIS VU 
+  yXTfwH FCR / SOL              cap 4298.0 M liq  4222 k âge  5.1 j | JAMAIS VU 
+  SdHHye USFF / SOL             cap 2493.1 M liq  3221 k âge  5.1 j | JAMAIS VU 
+  L9B9aP UGR / SOL              cap 2328.7 M liq   819 k âge  2.5 j | JAMAIS VU 
+  31q1uU UGR / SOL              cap 1553.6 M liq  1716 k âge  0.9 j | JAMAIS VU 
+  E2YHhU TRC20 / USDC           cap 1498.4 M liq 1502350 k âge  0.2 j | JAMAIS VU 
+  6MRHv5 BAMBI / SOL            cap 1137.6 M liq    33 k âge  0.4 j | JAMAIS VU 
+  G8majN pick / SOL             cap 1092.8 M liq    39 k âge  0.8 j | JAMAIS VU 
+  Hx98Ko UGR / SOL              cap  908.6 M liq  1947 k âge  1.7 j | JAMAIS VU 
+  Hn459m GTFS / SOL             cap  473.1 M liq   649 k âge  3.5 j | JAMAIS VU 
+  Ej2tbb NBC / SOL              cap  404.2 M liq  1297 k âge  4.2 j | JAMAIS VU 
+  8T4Ja9 USFF / SOL             cap  354.6 M liq  1216 k âge  1.1 j | JAMAIS VU 
+  42Y2EQ UGR / SOL              cap  302.5 M liq  1124 k âge  2.6 j | JAMAIS VU 
+  nJUUZ9 DOF / SOL              cap  240.9 M liq  1001 k âge  1.2 j | JAMAIS VU 
+  S62iHH NBC / SOL              cap  215.9 M liq   949 k âge  2.7 j | JAMAIS VU 
+  ap4GPM DOF / SOL              cap  213.0 M liq   942 k âge  0.5 j | JAMAIS VU 
+  LvHwKM USQR / SOL             cap  177.4 M liq   860 k âge  2.4 j | JAMAIS VU 
+  Bb8NKw USOV / SOL             cap  162.6 M liq   822 k âge  1.2 j | JAMAIS VU 
+  ZUJHKL SOAR / SOL             cap  153.7 M liq   801 k âge  1.5 j | JAMAIS VU 
+  EHDoPi ՍЅᎠТ / ՍЅᎠТ            cap   99.0 M liq  9698 k âge  4.8 j | JAMAIS VU 
+  4MvoyH FCR / SOL              cap   69.0 M liq   537 k âge  5.1 j | JAMAIS VU 
+  jYtCEN FCR / SOL              cap   34.6 M liq   379 k âge  2.2 j | JAMAIS VU 
+  WE6f5v UGR / SOL              cap   22.7 M liq   308 k âge  2.6 j | JAMAIS VU 
+  yyRhr5 GOF / SOL              cap   19.4 M liq   284 k âge  1.4 j | JAMAIS VU 
+  C1dAY5 CUBA / SOL             cap   12.2 M liq   142 k âge  1.0 j | JAMAIS VU 
+  47MpD2 USFF / SOL             cap   10.6 M liq   353 k âge  6.2 j | JAMAIS VU 
+  GovstS FCR / SOL              cap    6.5 M liq   119 k âge  0.2 j | JAMAIS VU 
+  Fop6HR FCR / SOL              cap    5.9 M liq   111 k âge  0.7 j | JAMAIS VU 
+  7c7ztK MEOWZILLA / SOL        cap    2.7 M liq   115 k âge  1.0 j | SAIN, écarté par la sélection | 1er regard à 3.0 h ['ABNORMAL_LIQ_MCAP_RATIO', 'DECELERATING_VOLUME', 'RUGCHECK_DANGER', 'TOP10_CONCENTRATION']
+BILAN capitalisation >= 1000000 $, moins de 14 j : 29 {'JAMAIS VU': 28, 'SAIN, écarté par la sélection': 1}
+motifs [('ABNORMAL_LIQ_MCAP_RATIO', 1), ('DECELERATING_VOLUME', 1), ('RUGCHECK_DANGER', 1), ('TOP10_CONCENTRATION', 1)]
+BILAN capitalisation >= 300000 $, moins de 14 j : 41 {'JAMAIS VU': 31, 'SAIN, écarté par la sélection': 4, 'REFUS SECURITE': 6}
+motifs [('COHORT_INELIGIBLE', 7), ('INSIDER_NETWORK_LARGE', 6), ('LP_NOT_LOCKED', 6), ('INSIDER_NETWORK_HOLDING', 5), ('TOP10_CONCENTRATION', 4), ('ABNORMAL_LIQ_MCAP_RATIO', 3), ('RUGCHECK_DANGER', 3), ('UNKNOWN_LIQUIDITY', 3), ('5.2%)', 3), ('55wallets)', 3), ('56wallets)', 3), ('58wallets)', 3), ('62wallets)', 3), ('DECELERATING_VOLUME', 2)]
