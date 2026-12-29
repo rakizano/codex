@@ -8,4 +8,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: python3 docs/recherche-long-terme/sonde_evm.py
+      - run: TZ=UTC python3 docs/recherche-long-terme/sonde_evm.py
