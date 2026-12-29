@@ -22,6 +22,7 @@ CHAINS = {"base": ("Base", 8453), "bsc": ("BNB", 56)}      # même nom chez DexS
 TICK_S, DISCOVER_EVERY_S, FOLLOW_S, KEEP_S = 60.0, 300.0, 24 * 3600.0, 30 * 86400.0
 STAGES_MIN = (30.0, 60.0, 120.0, 240.0)
 MAX_AGE_MIN, MIN_LIQUIDITY_USD, MAX_TAX = 7 * 1440.0, 15_000.0, 0.05
+MIN_TXNS_H1, MIN_SELLS_H1 = 30, 5                        # écarte les jetons créés en série, sans vrais échanges
 CHECKS_PER_TICK, BATCH, MAX_GAP_S, ALPHA_CHAIN = 5, 30, 600.0, 0.0025
 SLIP_PCT = 1.25                                            # + 1 % de frais de pool = 2,25 % par côté
 RULES = ExitRules(exit_mode="FIXED", stop_loss_pct=-25.0, take_profit_pct=100.0, tp1_pct=None,
@@ -129,7 +130,7 @@ class AutresChaines:
         self.db.isolation_level = None                     # écriture immédiate : jamais de verrou gardé pendant un appel réseau
         self.dex, self.gecko, self.clock = dex, gecko, clock
         self.max_top10_pct, self.min_lp_pct = max_top10_pct, min_lp_pct
-        self.goplus = ApiClient("https://api.gopluslabs.io/api/v1", TokenBucket(20, 60, burst=4), client, retries=2)
+        self.goplus = ApiClient("https://api.gopluslabs.io/api/v1", TokenBucket(10, 60, burst=2), client, retries=2)
         self.honeypot = ApiClient("https://api.honeypot.is/v2", TokenBucket(20, 60, burst=4), client, retries=2)
         self._next_discovery, self.failures = 0.0, 0
 
@@ -144,8 +145,11 @@ class AutresChaines:
     async def discover(self) -> int:
         added = 0
         for chain in CHAINS:
-            data = await self.gecko.get(f"/networks/{chain}/new_pools", page=1)
-            for p in (data or {}).get("data") or [] if isinstance(data, dict) else []:
+            rows = []
+            for kind in ("new_pools", "trending_pools"):
+                data = await self.gecko.get(f"/networks/{chain}/{kind}", page=1)
+                rows += (data.get("data") or []) if isinstance(data, dict) else []
+            for p in rows:
                 try:
                     token = p["relationships"]["base_token"]["data"]["id"].split("_", 1)[1]
                     created = datetime.fromisoformat(p["attributes"]["pool_created_at"].replace("Z", "+00:00")).timestamp()
@@ -197,12 +201,17 @@ class AutresChaines:
                 if not created or not price or liq is None or liq < MIN_LIQUIDITY_USD:
                     self._later(chain, token, tries, "liquidité insuffisante")
                     continue
+                h1 = (best.get("txns") or {}).get("h1") or {}
+                buys, sells = _num(h1.get("buys")) or 0, _num(h1.get("sells")) or 0
                 age = (now - min(created)) / 60
                 if age > MAX_AGE_MIN:
                     self._set(chain, token, status="REFUS", note="jeton ancien")
                     continue
                 if age < STAGES_MIN[0]:
                     self._set(chain, token, next_at=min(created) + STAGES_MIN[0] * 60)
+                    continue
+                if buys + sells < MIN_TXNS_H1 or sells < MIN_SELLS_H1:
+                    self._later(chain, token, tries, "pas de vrais échanges")
                     continue
                 if checks >= CHECKS_PER_TICK:
                     continue                               # repris au passage suivant, sans perdre d'essai
