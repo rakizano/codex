@@ -246,3 +246,6 @@ Deux modèles simples, réentraînés chaque jour sur les seuls jetons audités 
 Chaque jeton pèse autant, quel que soit son nombre de relevés. Seuil : 80e centile des meilleures notes par jeton du passé, calculées hors échantillon (5 blocs de temps) pour RIDGE, au fil de l'eau pour ENLIGNE.
 Réussite par modèle : >= 40 achats, moyenne > 0 avec P(<=0) < 0,25 % par jour, positive à 4,41 % de glissement par côté, sans les 5 meilleurs achats, et mieux que tout acheter à l'audit et que des instants tirés au hasard.
 Limite commune à H16 et H17 : ces jetons ont déjà servi. Une réussite ne vaudrait que comme candidate à un test sur jetons à venir. Un échec ferme cette formulation, pas l'idée d'apprendre.
+Changement de H17 AVANT tout calcul sur les vrais relevés : essayée avec un signal caché exprès (relevés d'activité inventés, prix réels de l'export), la version RIDGE ne le retrouvait pas, même énorme. Cause : seuls 3 %
+des instants mènent à un gros gain, donc prévoir le gain moyen noie le signal. Les deux modèles estiment désormais la probabilité d'un net >= +40 % : LOGIT (régression logistique, C = 0,1) remplace RIDGE, ENLIGNE reste avec River.
+Sensibilité mesurée : signal retrouvé à partir de 2 écarts-types ; à 1 écart-type il passe inaperçu. Un échec n'exclura donc pas un effet faible. Seuil, critères et découpe inchangés.
