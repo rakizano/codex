@@ -61,6 +61,8 @@ from watch import FreezeDetector, watch_positions
 from vigie import PUBLIC_RPC, Vigie, watch_whales
 from autres import AutresChaines, watch_autres
 from meteo import Meteo, watch_meteo
+from liste_noire import ListeNoire, motifs_graves, watch_liste_noire
+from devis import Devis, watch_devis
 from rejets import Rejets, watch_rejets
 
 log = logging.getLogger("bot")
@@ -134,6 +136,9 @@ class Bot:
         log.addHandler(self._incident_handler)
         # Alarme « gros porteurs » : mesure seule, en PAPER. L'accès public n'est utilisé que par elle.
         rpc = self.rpc if self.rpc.configured else SolanaRpc(PUBLIC_RPC, client=self.client, retries=1)
+        self.rpc_public = rpc
+        # Risque grave = refus définitif, dans tous les modes. Aucun réglage ne permet de l'éteindre.
+        self.liste_noire = ListeNoire(settings.db_path)
         self.vigie = Vigie(settings.db_path, rpc, self.jup, settings.exit_rules, measured_cost) \
             if settings.vigie_enabled and settings.execution_mode == PAPER else None
         self.autres = AutresChaines(settings.db_path, self.dex, self.gecko.api, self.client, settings.thresholds.max_top10_pct,
@@ -147,6 +152,10 @@ class Bot:
             if settings.meteo_enabled and settings.execution_mode == PAPER else None
         # Suivi de tous les jetons écartés : mesure seule.
         self.rejets = Rejets(settings.db_path, self.dex) if settings.rejets_enabled and settings.execution_mode == PAPER else None
+        # Journal des devis Jupiter : mesure seule.
+        self.devis = Devis(settings.db_path) if settings.devis_enabled and settings.execution_mode == PAPER else None
+        if self.devis is not None:
+            self.jup.journal = self.devis.note
         self._monitor_lock = asyncio.Lock()
         self._slow: dict[str, asyncio.Task] = {}
         self._vols: dict[str, object] = {}      # dernière volatilité connue par pool
@@ -289,7 +298,8 @@ class Bot:
                     candidates.append(mint)
         mints: list[str] = []
         for mint in candidates:
-            if mint not in mints and self.cache.get(f"seen:{mint}") is None:
+            if mint not in mints and self.cache.get(f"seen:{mint}") is None \
+                    and mint not in self.liste_noire:
                 mints.append(mint)
         # Analyse croisée : les jetons déjà achetés par des wallets smart passent en premier.
         return sorted(mints, key=lambda m: -len(self._smart_buys.get(m, {}).get("wallets", ())))
@@ -512,8 +522,16 @@ class Bot:
         """`smart` : achats smart détectés (moteur 2, `engine` = smart ou copytop).
         Sans lui, c'est le scan classique (moteur 1)."""
         self.cache.set(f"seen:{mint}", 1, SEEN_TTL_S)
+        if mint in self.liste_noire:
+            return self._refus_definitif(mint, engine if smart else origin)
         audit = await self.detector.audit(mint)
         flags = list(audit.flags)
+        graves = motifs_graves(flags, audit.metrics.liquidity_usd)
+        if graves and self.liste_noire.add(mint, graves, "audit", {
+                "drapeaux": flags, "liquidite_usd": audit.metrics.liquidity_usd,
+                "rugcheck": audit.observations.get("rugcheck_risks"),
+                "autorites_lues_on_chain": audit.observations.get("onchain_authorities_checked", False)}):
+            log.info("%s : liste noire définitive (%s)", mint, ",".join(graves))
         final = "REJECT"
         source = engine if smart else origin
 
@@ -614,6 +632,8 @@ class Bot:
                     max_open = self.s.risk_max_active_positions_stress
                     flags.append(f"MACRO_STRESS({st.reason})")
             ok, why = self.trader.can_open(mint, source, max_open)
+            if mint in self.liste_noire:      # inscrit par une autre analyse pendant celle-ci
+                ok, why = False, "LISTE_NOIRE"
             sizing = await self.size_for_entry(source) if ok else None
             if ok and sizing.size_sol <= 0:
                 ok, why = False, sizing.reason
@@ -642,6 +662,13 @@ class Bot:
         return {"mint": mint, "deterministic": audit.verdict, "final": final, "source": source,
                 "flags": flags, "audit_flags": audit_flags, "position_id": opened, "size": size_info,
                 "volatility": {"pct": round(vol.pct, 2), "source": vol.source} if vol else None}
+
+    def _refus_definitif(self, mint: str, source: str) -> dict:
+        """Jeton de la liste noire : aucune nouvelle analyse, quel que soit le moteur qui le propose."""
+        flags = ["LISTE_NOIRE", *self.liste_noire.motifs(mint)]
+        self.trader.record_audit(mint, "REJECT", flags, None)
+        return {"mint": mint, "deterministic": "REJECT", "final": "REJECT", "source": source, "flags": flags,
+                "audit_flags": flags, "position_id": None, "size": None, "volatility": None}
 
     async def volatility(self, pool: str | None, price_change_m5=None):
         """ATR véritable (bougies GeckoTerminal 5 min, période 14) ; proxy m5 seulement si autorisé ;
@@ -786,6 +813,8 @@ class Bot:
                 slip = quote_slippage_pct(mark, value)
                 event["pnl_sol"] = self.trader.close(pos, value, decision.reason, slip)
                 event["exit_slippage_pct"] = slip
+                if self.devis is not None:
+                    self.devis.suivre(self.jup, pos.id, pos.mint, pos.token_amount, value, self.s.max_slippage_bps)
                 pnl_now, stop = self.trader.pnl_pct(pos, value), pos.stop_pct
                 if decision.reason == "STOP_LOSS" and pnl_now is not None and stop is not None \
                         and stop - pnl_now >= LATE_STOP_POINTS:
@@ -841,6 +870,10 @@ class Bot:
         next_recheck = next_learn = 0.0
         cycles, learn_task = 0, None
         tasks = [asyncio.create_task(watch_positions(self))]     # indépendantes des analyses
+        repris = self.liste_noire.importer_audits()
+        if repris:
+            log.info("liste noire : %d jetons repris des anciens refus", repris)
+        tasks.append(asyncio.create_task(watch_liste_noire(self)))
         freeze = FreezeDetector(self.incidents)
         tasks.append(asyncio.create_task(freeze.pulse()))
         if self.vigie is not None:
@@ -851,6 +884,8 @@ class Bot:
             tasks.append(asyncio.create_task(watch_meteo(self)))
         if self.rejets is not None:
             tasks.append(asyncio.create_task(watch_rejets(self)))
+        if self.devis is not None:
+            tasks.append(asyncio.create_task(watch_devis(self)))
         try:
             while max_cycles is None or cycles < max_cycles:
                 now = time.monotonic()
@@ -1005,11 +1040,14 @@ class Bot:
             self.recheck.close()
         if self.pulse is not None:
             self.pulse.close()
+        if self.devis is not None:
+            await self.devis.aclose()
         await self.client.aclose()
         self.cache.close()
         self.trader.close_db()
         self.data.close()
         self.incidents.close()
+        self.liste_noire.close()
         if self.vigie is not None:
             self.vigie.close()
         if self.autres is not None:

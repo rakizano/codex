@@ -24,6 +24,7 @@ Plus on essaie d'idées, plus l'une d'elles paraîtra bonne par hasard : chaque 
 | 18 | Rattraper les jetons rejetés sans données | Échec, −12,1 % | Ces jetons doublent deux fois moins | Prototype retiré, suivi simple des rejets |
 | 20 | Le phénomène culturel avant le jeton (Bluesky, 604 jetons) | Échec, −5,8 % (−26,4 % sans les 5 meilleurs) | Rare, noyé dans 700 sujets par jour, et ne dit pas quel jeton du thème gagnera | Même calcul sur 30 nouveaux cas |
 | 21 | Prix de vente atteignable, retard de vente, jetons écartés par copy.top | Diagnostic : aucune de ces causes n'explique les pertes | Le bot vend déjà au devis Jupiter ; un retard de 60 s ne change pas la moyenne ; les écartés de copy.top perdent 11,7 % | Pas de collecte par transaction, pas de filtre levé |
+| 21 bis | Écart de 66 % et délais jeton par jeton | Expliqué : effondrement en moins d'une minute, prix affiché en retard | Délai médian sans effet, mais pire cas -74 points dès 15 s ; 24 jetons, pas de conclusion | Journal des devis (`src/devis.py`), mesure seule, règles gelées |
 
 ## Outils d'apprentissage étudiés
 

@@ -1,0 +1,16 @@
+fenêtre : diagnostic 21, suite
+(a) écart enregistré par vente, du pire au meilleur ; prix relevés de -3 à +3 min (en % du prix d'achat) et liquidité
+    vente 39 STOP_LOSS écart 66.4% net -56.3% durée 5 min | [(-2.1, 107, 63441), (-1.1, 121, 67428), (-0.1, 119, 66774), (1.0, 24, 29400), (2.0, 12, 21043)]
+    vente 28 POST_TP1_FLOOR écart 27.0% net +13.2% durée 31 min | [(-2.1, 153, 21394), (-1.1, 135, 20010), (-0.1, 122, 18955), (0.9, 103, 17376), (1.9, 114, 18361), (3.0, 114, 18368)]
+    vente 24 TRAILING_STOP écart 25.4% net +96.2% durée 81 min | [(-2.2, 284, 31082), (-1.2, 305, 32338), (-0.1, 298, 31965), (0.9, 280, 31025), (2.0, 304, 32368)]
+    vente 17 TRAILING_STOP écart 17.8% net +53.6% durée 18 min | [(-2.4, 240, 33788), (-1.4, 195, 30324), (-0.3, 188, 29765), (0.7, 177, 28990), (1.7, 206, 31217), (2.7, 177, 28834)]
+    vente 21 STOP_LOSS écart 14.7% net -27.2% durée 12 min | [(-2.8, 90, 18946), (-1.8, 91, 19010), (-0.8, 83, 18108), (0.3, 83, 18201), (1.3, 82, 18048), (2.3, 85, 18417)]
+    vente 19 STOP_LOSS écart 11.8% net -29.8% durée 17 min | [(-2.6, 89, 16698), (-1.5, 80, 15815), (-0.5, 80, 15821), (0.5, 74, 15157), (1.5, 78, 15647), (2.6, 59, 13489)]
+    vente 37 STOP_LOSS écart 11.3% net -22.8% durée 11 min | [(-2.9, 91, 23092), (-2.1, 95, 23549), (-1.0, 91, 23047), (0.0, 89, 22786), (1.0, 83, 21953), (2.1, 82, 21850)]
+    vente 33 STOP_LOSS écart 9.4% net -20.0% durée 1 min | [(-1.0, 100, 30343), (-0.5, 96, 29753), (1.0, 90, 28741), (1.6, 89, 28590)]
+    zéro exactement (écart favorable, ramené à 0) : 1 sur 26
+(b) jetons suivis toutes les 5 s : 24 | non terminés, exclus : 0
+    immédiat contre 5 s : n 24 | moyenne -1.7 | médiane -0.0 | pire -23 | meilleur +9 | perdent plus de 5 points 4 | gagnent plus de 5 points 2
+    immédiat contre 15 s : n 24 | moyenne -1.2 | médiane +0.0 | pire -74 | meilleur +44 | perdent plus de 5 points 5 | gagnent plus de 5 points 5
+    immédiat contre 30 s : n 24 | moyenne -1.4 | médiane -0.2 | pire -74 | meilleur +37 | perdent plus de 5 points 6 | gagnent plus de 5 points 4
+    immédiat contre 60 s : n 24 | moyenne +0.0 | médiane -0.1 | pire -74 | meilleur +76 | perdent plus de 5 points 6 | gagnent plus de 5 points 5

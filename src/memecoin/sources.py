@@ -166,6 +166,8 @@ def normalize(raw: dict) -> tuple[Metrics, dict, dict]:
 
         if rc.get("rugged") is True:
             m.extra_flags.append("RUGCHECK_RUGGED")
+        from liste_noire import extension_flags
+        m.extra_flags += extension_flags(rc)
         fee = rc.get("transferFee")
         if isinstance(fee, dict) and (_f(fee.get("pct")) or 0) > 0:
             m.extra_flags.append(f"TRANSFER_FEE({_f(fee.get('pct'))}%)")

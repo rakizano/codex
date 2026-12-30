@@ -1,0 +1,13 @@
+fenêtre : liste noire
+repris des audits : 18 en 0.0 s {'MINT_AUTHORITY_ACTIVE': 17, 'FREEZE_AUTHORITY_ACTIVE': 8}
+jetons analysés : 15045
+bloqués puis jugés sains plus tard : [(0, 0)]
+bloqués puis achetés : []
+fois où un bloqué a été réanalysé : 137
+preuves lues : 5
+preuves lues : 5
+preuves lues : 5
+    5tConchM {"slot": 487857835, "programme": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "mintAuthority": "C4jVR8mWY2Fqvz59V9Qik4kDw8ziZwibW6ruqiN7T9d6", "freezeAuthority": null, "extensions": [], "lu": 1798647450.3482716}
+    7ZxujMku {"slot": 487857858, "programme": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "mintAuthority": "26X4y1Pe2qjQZiqCa6RvdrmPEqsCPBLjNn8c8oKRKPU9", "freezeAuthority": null, "extensions": [], "lu": 1798647455.521283}
+    7vfCXTUX {"slot": 487857858, "programme": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "mintAuthority": "BCD75RNBHrJJpW4dXVagL5mPjzRLnVZq4YirJdjEYMV7", "freezeAuthority": null, "extensions": [], "lu": 1798647455.4967542}
+    8f62NyJG {"slot": 487857881, "programme": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "mintAuthority": "8TRG47KgD9KgZaHyKH5CKZRCAhfUAzbqivXV8SZWWhYk", "freezeAuthority": null, "extensions": [], "lu": 1798647460.6808267}

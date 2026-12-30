@@ -290,3 +290,17 @@ mais il confirme qu'un prix affiché est trop optimiste. Le résultat du bot uti
 La vitesse de relevé n'est donc pas la cause des pertes. (c) copy.top n'est pas la seule entrée : 570 des 604 jetons sains viennent du scan général. Sur 900 jetons vus seulement par copy.top, 114 ont encore un vrai pool, 100 achetables, 67 lisibles :
 -11,7 % par achat, 18 % doublent. Ce filtre écarte des jetons moins bons que les jetons sains.
 Décision de l'utilisateur (30/12/2026) : suivi des rejets mis en service, météo éteinte (H15 ne démarre pas). Précisions H20 : 580 noms utilisables, mais une vente n'a pas pu être rejouée faute de relevés, d'où 21 + 558 = 579.
+
+DIAGNOSTIC 21, SUITE (écrit avant calcul, descriptif) : ventes aux plus gros écarts devis / prix affiché, avec prix et liquidité autour de la vente ; effet de chaque délai (5, 15, 30, 60 s) jeton par jeton : moyenne, médiane, pire, non terminés.
+Ces délais viennent des prix du pool, pas de devis Jupiter : les vrais devis retardés seront enregistrés par `src/devis.py`.
+RESULTAT (resultats/diag21b.txt). Écart de 66 % = vente 39 : le prix affiché était encore à 119 % du prix d'achat 6 s avant la vente, puis 24 % une minute après, la liquidité passant de 66 774 à 29 400 $. Ces deux baisses vont ensemble quand des ventes
+massives frappent le pool : le prix affiché était en retard, le devis avait déjà vu la chute. Les autres gros écarts arrivent aussi pendant des baisses. L'écart moyen mêle donc retard d'affichage, frais d'achat (inclus dans le calcul) et impact ;
+il ne mesure pas l'impact seul. Délais : médiane proche de 0 pour 5, 15, 30 et 60 s, mais pire cas -23 points à 5 s et -74 dès 15 s. 24 jetons : pas de conclusion sur la vitesse de vente, le risque extrême existe.
+
+PERIODE DE VALIDATION CONTROLEE (à partir du 30/12/2026, demandée par l'utilisateur) : règles d'entrée, de sortie, de sélection et de sécurité gelées. Seuls des ajouts de mesure sont permis. H11 à 100 jetons, H17 à 300, H20 à 30 nouveaux cas,
+rejets et devis en observation. Météo éteinte. Deux notions à ne pas confondre : REPRODUCTIBILITÉ (mêmes données, même résultat : vérifiée) et FIDÉLITÉ à une vraie exécution (non démontrée en argent fictif : un devis n'est pas une transaction incluse).
+Limite sur copy.top : l'échantillon est tiré au hasard, mais 67 jetons seulement sont lisibles, tous parmi ceux ayant encore un pool. Il n'exclut pas de bons jetons dans les 6 881 ; le filtre ne change pas.
+
+EXCEPTION AU GEL (30/12/2026, décision de l'utilisateur) : liste noire définitive (`src/liste_noire.py`) et contrôle des extensions Token-2022. Règle plus stricte uniquement. Effet sur l'historique : 18 jetons sur 15 045, aucun jugé sain ensuite, aucun acheté :
+les résultats en cours (H11, H17, H20) restent comparables. Les extensions n'étaient pas enregistrées avant : leur effet passé est inconnu. Sur 25 jetons sains tirés au sort, aucune extension grave ; 18 avaient une alerte RugCheck « danger » : « Low Liquidity ».
+Le journal des devis est inclus mais éteint (`DEVIS_ENABLED=false`) en attendant l'accord de l'utilisateur.
