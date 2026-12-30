@@ -2,6 +2,8 @@
 swap ne sont demandées que par `live.executor` en mode LIVE confirmé. Rien n'est signé ici."""
 from __future__ import annotations
 
+import time
+
 import httpx
 
 from .base import ApiClient, TokenBucket
@@ -14,13 +16,18 @@ LAMPORTS_PER_SOL = 1_000_000_000
 class Jupiter:
     def __init__(self, client: httpx.AsyncClient | None = None, rate_per_min: float = 50, **kw):
         self.api = ApiClient(BASE, TokenBucket(rate_per_min, 60, burst=5), client, **kw)
+        self.journal = None             # mesure seule : reçoit chaque devis, ne le modifie jamais
 
     async def quote(self, input_mint: str, output_mint: str, amount: int, slippage_bps: int = 300,
-                    urgent: bool = False) -> dict | None:
+                    urgent: bool = False, motif: str | None = "analyse") -> dict | None:
+        debut = time.monotonic()
         data = await self.api.request("GET", "/quote", urgent=urgent, params={
             "inputMint": input_mint, "outputMint": output_mint,
             "amount": str(int(amount)), "slippageBps": str(int(slippage_bps))})
-        return data if isinstance(data, dict) and data.get("outAmount") else None
+        q = data if isinstance(data, dict) and data.get("outAmount") else None
+        if self.journal is not None and motif:
+            self.journal(input_mint, output_mint, amount, q, time.monotonic() - debut, motif)
+        return q
 
     async def roundtrip(self, mint: str, size_sol: float, slippage_bps: int = 300) -> tuple[dict | None, dict | None]:
         """SOL -> jeton -> SOL : détecte honeypots / taxes cachées sans rien signer."""
@@ -33,7 +40,7 @@ class Jupiter:
 
     async def sell_value_sol(self, mint: str, token_amount: int, slippage_bps: int = 300) -> float | None:
         """Valeur de sortie actuelle d'une position simulée. Prioritaire sur les devis des analyses."""
-        q = await self.quote(mint, SOL_MINT, token_amount, slippage_bps, urgent=True)
+        q = await self.quote(mint, SOL_MINT, token_amount, slippage_bps, urgent=True, motif="position")
         return int(q["outAmount"]) / LAMPORTS_PER_SOL if q else None
 
     async def swap_instructions(self, quote: dict, user_pubkey: str) -> dict | None:

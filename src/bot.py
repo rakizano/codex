@@ -61,6 +61,7 @@ from watch import FreezeDetector, watch_positions
 from vigie import PUBLIC_RPC, Vigie, watch_whales
 from autres import AutresChaines, watch_autres
 from meteo import Meteo, watch_meteo
+from devis import Devis, watch_devis
 from rejets import Rejets, watch_rejets
 
 log = logging.getLogger("bot")
@@ -147,6 +148,10 @@ class Bot:
             if settings.meteo_enabled and settings.execution_mode == PAPER else None
         # Suivi de tous les jetons écartés : mesure seule.
         self.rejets = Rejets(settings.db_path, self.dex) if settings.rejets_enabled and settings.execution_mode == PAPER else None
+        # Journal des devis Jupiter : mesure seule.
+        self.devis = Devis(settings.db_path) if settings.devis_enabled and settings.execution_mode == PAPER else None
+        if self.devis is not None:
+            self.jup.journal = self.devis.note
         self._monitor_lock = asyncio.Lock()
         self._slow: dict[str, asyncio.Task] = {}
         self._vols: dict[str, object] = {}      # dernière volatilité connue par pool
@@ -786,6 +791,8 @@ class Bot:
                 slip = quote_slippage_pct(mark, value)
                 event["pnl_sol"] = self.trader.close(pos, value, decision.reason, slip)
                 event["exit_slippage_pct"] = slip
+                if self.devis is not None:
+                    self.devis.suivre(self.jup, pos.id, pos.mint, pos.token_amount, value, self.s.max_slippage_bps)
                 pnl_now, stop = self.trader.pnl_pct(pos, value), pos.stop_pct
                 if decision.reason == "STOP_LOSS" and pnl_now is not None and stop is not None \
                         and stop - pnl_now >= LATE_STOP_POINTS:
@@ -851,6 +858,8 @@ class Bot:
             tasks.append(asyncio.create_task(watch_meteo(self)))
         if self.rejets is not None:
             tasks.append(asyncio.create_task(watch_rejets(self)))
+        if self.devis is not None:
+            tasks.append(asyncio.create_task(watch_devis(self)))
         try:
             while max_cycles is None or cycles < max_cycles:
                 now = time.monotonic()
@@ -1005,6 +1014,8 @@ class Bot:
             self.recheck.close()
         if self.pulse is not None:
             self.pulse.close()
+        if self.devis is not None:
+            await self.devis.aclose()
         await self.client.aclose()
         self.cache.close()
         self.trader.close_db()

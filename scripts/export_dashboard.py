@@ -81,6 +81,7 @@ async def export(settings: Settings, now: float | None = None) -> dict:
                 "autres": bot.autres.report() if bot.autres else None,
                 "meteo": bot.meteo.report() if bot.meteo else None,
                 "rejets": bot.rejets.report() if bot.rejets else None,
+                "devis": bot.devis.report() if bot.devis else None,
                 "incidents": bot.incidents.report(),
                 "postmortem": bot.postmortem.report(20) if bot.postmortem else None,
                 "thresholds": {"min_liquidity_usd": t.min_liquidity_usd, "min_lp_locked_pct": t.min_lp_locked_pct,

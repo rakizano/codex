@@ -293,3 +293,10 @@ Décision de l'utilisateur (30/12/2026) : suivi des rejets mis en service, mét�
 
 DIAGNOSTIC 21, SUITE (écrit avant calcul, descriptif) : ventes aux plus gros écarts devis / prix affiché, avec prix et liquidité autour de la vente ; effet de chaque délai (5, 15, 30, 60 s) jeton par jeton : moyenne, médiane, pire, non terminés.
 Ces délais viennent des prix du pool, pas de devis Jupiter : les vrais devis retardés seront enregistrés par `src/devis.py`.
+RESULTAT (resultats/diag21b.txt). Écart de 66 % = vente 39 : le prix affiché était encore à 119 % du prix d'achat 6 s avant la vente, puis 24 % une minute après, la liquidité passant de 66 774 à 29 400 $. Ces deux baisses vont ensemble quand des ventes
+massives frappent le pool : le prix affiché était en retard, le devis avait déjà vu la chute. Les autres gros écarts arrivent aussi pendant des baisses. L'écart moyen mêle donc retard d'affichage, frais d'achat (inclus dans le calcul) et impact ;
+il ne mesure pas l'impact seul. Délais : médiane proche de 0 pour 5, 15, 30 et 60 s, mais pire cas -23 points à 5 s et -74 dès 15 s. 24 jetons : pas de conclusion sur la vitesse de vente, le risque extrême existe.
+
+PERIODE DE VALIDATION CONTROLEE (à partir du 30/12/2026, demandée par l'utilisateur) : règles d'entrée, de sortie, de sélection et de sécurité gelées. Seuls des ajouts de mesure sont permis. H11 à 100 jetons, H17 à 300, H20 à 30 nouveaux cas,
+rejets et devis en observation. Météo éteinte. Deux notions à ne pas confondre : REPRODUCTIBILITÉ (mêmes données, même résultat : vérifiée) et FIDÉLITÉ à une vraie exécution (non démontrée en argent fictif : un devis n'est pas une transaction incluse).
+Limite sur copy.top : l'échantillon est tiré au hasard, mais 67 jetons seulement sont lisibles, tous parmi ceux ayant encore un pool. Il n'exclut pas de bons jetons dans les 6 881 ; le filtre ne change pas.
