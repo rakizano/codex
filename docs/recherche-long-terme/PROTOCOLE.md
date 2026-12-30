@@ -304,3 +304,7 @@ Limite sur copy.top : l'échantillon est tiré au hasard, mais 67 jetons seuleme
 EXCEPTION AU GEL (30/12/2026, décision de l'utilisateur) : liste noire définitive (`src/liste_noire.py`) et contrôle des extensions Token-2022. Règle plus stricte uniquement. Effet sur l'historique : 18 jetons sur 15 045, aucun jugé sain ensuite, aucun acheté :
 les résultats en cours (H11, H17, H20) restent comparables. Les extensions n'étaient pas enregistrées avant : leur effet passé est inconnu. Sur 25 jetons sains tirés au sort, aucune extension grave ; 18 avaient une alerte RugCheck « danger » : « Low Liquidity ».
 Le journal des devis est inclus mais éteint (`DEVIS_ENABLED=false`) en attendant l'accord de l'utilisateur.
+
+JOURNAL DES DEVIS ALLUMÉ (30/12/2026, accord de l'utilisateur). Mesure seule, règles inchangées. Lecture prévue UNE FOIS à 30 ventes complètes. Cause de chaque vente perdante, dans cet ordre, fixée d'avance : (1) devis indisponible au moment de la vente ;
+(2) marché trop rapide : prix affiché en baisse de 20 % ou plus dans la minute qui suit, ou devis à 5 s inférieur de 5 % ou plus au devis de vente ; (3) impact annoncé de 5 % ou plus ; (4) liquidité affichée sous 15 000 $ ; (5) aucune : perte due au choix du jeton.
+« signal_ms » part du moment où le prix affiché approche d'un seuil, ou du début du contrôle, et finit à la réponse de Jupiter. En argent fictif, la vente se fait sur ce même devis. Ajout au plus : 10 ventes suivies par heure, 4 devis chacune, un seul essai.

@@ -19,14 +19,15 @@ class Jupiter:
         self.journal = None             # mesure seule : reçoit chaque devis, ne le modifie jamais
 
     async def quote(self, input_mint: str, output_mint: str, amount: int, slippage_bps: int = 300,
-                    urgent: bool = False, motif: str | None = "analyse") -> dict | None:
-        debut = time.monotonic()
-        data = await self.api.request("GET", "/quote", urgent=urgent, params={
+                    urgent: bool = False, motif: str | None = "analyse",
+                    trace: dict | None = None, essais: int | None = None) -> dict | None:
+        demande, trace = time.time(), {} if trace is None else trace
+        data = await self.api.request("GET", "/quote", urgent=urgent, trace=trace, essais=essais, params={
             "inputMint": input_mint, "outputMint": output_mint,
             "amount": str(int(amount)), "slippageBps": str(int(slippage_bps))})
         q = data if isinstance(data, dict) and data.get("outAmount") else None
         if self.journal is not None and motif:
-            self.journal(input_mint, output_mint, amount, q, time.monotonic() - debut, motif)
+            self.journal(input_mint, output_mint, amount, slippage_bps, q, trace, demande, motif)
         return q
 
     async def roundtrip(self, mint: str, size_sol: float, slippage_bps: int = 300) -> tuple[dict | None, dict | None]:

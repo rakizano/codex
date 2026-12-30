@@ -43,6 +43,18 @@ class TokenBucket:
             self._urgent -= urgent
 
 
+def _erreur(r) -> str | None:
+    """Motif court d'une réponse en erreur : statut HTTP et code donné par le service."""
+    if r.status_code < 400:
+        return None
+    try:
+        d = r.json()
+        code = d.get("errorCode") or d.get("error") or "" if isinstance(d, dict) else ""
+    except ValueError:
+        code = ""
+    return f"HTTP_{r.status_code} {''.join(c for c in str(code) if c.isalnum() or c in ' _-')[:80]}".strip()
+
+
 class ApiClient:
     def __init__(self, base_url: str, bucket: TokenBucket, client: httpx.AsyncClient | None = None,
                  retries: int = 4, backoff_s: float = 1.0, timeout_s: float = 15.0,
@@ -55,19 +67,28 @@ class ApiClient:
         self.client = client or httpx.AsyncClient(timeout=timeout_s)
         self.headers = {"User-Agent": USER_AGENT, "Accept": "application/json", **(headers or {})}
 
-    async def request(self, method: str, path: str, *, params=None, json=None, urgent: bool = False):
-        """Renvoie le JSON décodé, ou None après épuisement des tentatives / 4xx."""
+    async def request(self, method: str, path: str, *, params=None, json=None, urgent: bool = False,
+                      trace: dict | None = None, essais: int | None = None):
+        """Renvoie le JSON décodé, ou None après épuisement des tentatives / 4xx.
+        `trace`, si fourni, reçoit ce qui s'est passé (essais, erreur, attente) : pour la mesure seulement."""
+        trace = {} if trace is None else trace
+        trace.update(essais=0, erreur=None, attente_s=0.0)
         url = path if path.startswith("http") else f"{self.base_url}/{path.lstrip('/')}"
         delay = self.backoff_s
-        for attempt in range(self.retries):
+        for attempt in range(essais or self.retries):
+            debut = time.time()
             await self.bucket.acquire(urgent=urgent)
+            trace["attente_s"] += time.time() - debut
+            trace["essais"] += 1
             try:
                 r = await self.client.request(method, url, params=params, json=json, headers=self.headers)
             except httpx.HTTPError as e:
+                trace.update(erreur=type(e).__name__, reponse=time.time())
                 log.warning("%s %s: %s (tentative %d)", method, url, type(e).__name__, attempt + 1)
                 await self._sleep(delay)
                 delay *= 2
                 continue
+            trace.update(erreur=_erreur(r), reponse=time.time())
             if r.status_code == 429 or r.status_code >= 500:
                 retry_after = r.headers.get("Retry-After")
                 wait = float(retry_after) if retry_after and retry_after.isdigit() else delay
@@ -81,6 +102,7 @@ class ApiClient:
             try:
                 return r.json()
             except ValueError:
+                trace["erreur"] = "JSON_ILLISIBLE"
                 return None
         return None
 
