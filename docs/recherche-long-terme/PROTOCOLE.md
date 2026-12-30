@@ -278,3 +278,9 @@ RESULTAT 20 : ECHEC (resultats/h20.txt). (a) 21 noms émergents sur 580 à la vr
 Le phénomène précède donc parfois le jeton, mais c'est rare sur Bluesky, noyé dans le bruit, et il ne dit pas quel jeton gagnera.
 Sources joignables sans clé depuis GitHub : Bluesky en direct et relecture de 36 h (450 fois le temps réel environ), GDELT (fichiers de 15 min), tendances Mastodon, Google Trends (flux), Wikipedia. YouTube demande une clé, non essayé.
 SUITE : même calcul, mêmes règles, une seule fois, quand 30 NOUVEAUX jetons sains émergents seront disponibles (environ 2 mois au rythme de 21 en 38 jours). La recherche par date suffit : aucun collecteur permanent nécessaire.
+
+DIAGNOSTIC 21 (30/12/2026, descriptif, aucun choix, écrit avant calcul) : LE PRIX EST-IL ATTEIGNABLE, ET COPY.TOP CACHE-T-IL DE BONS JETONS ?
+Constat dans le code : le bot fictif ferme déjà ses ventes sur un devis Jupiter pour la quantité exacte détenue, pas sur un prix affiché. Reste inconnu : l'effet d'un délai entre la décision et la vente.
+(a) Écart enregistré entre devis de vente et prix DexScreener sur les ventes réelles du bot fictif. (b) Mêmes règles, vente au prix de l'instant ou retardée : 0/5/15/30/60 s sur les jetons suivis toutes les 5 s, un relevé (1 min) sur tous les sains.
+(c) Jetons vus UNIQUEMENT par un signal copy.top insuffisant : 900 tirés au sort (graine 21), part ayant un vrai pool ; pour ceux-ci, achat au plus tard du rejet et de pool + 30 min (24 h d'écart au plus), bougies d'une minute, règles et coûts
+habituels, SANS contrôle de sécurité. À comparer aux jetons sains (-8,1 %) et aux oubliés (-12,1 %).
