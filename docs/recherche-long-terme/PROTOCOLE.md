@@ -226,3 +226,23 @@ Regard sur le passé 15 (resultats/meteo_passe.txt), fait APRES les règles et s
 Les jours rouges avaient autant de hausses x2 (59 sur 193) que l'ensemble. A -0,021 SOL (32 ventes), B -0,045 SOL (22) : refuser les jours rouges aurait fait un peu pire.
 Ces ventes rejouées comptent des coûts plus durs que le portefeuille affiché du bot (+0,138 SOL sur 35 ventes, même période) : ne comparer A qu'à B.
 Puissance : avec 12 jours par couleur, le hasard seul donne des écarts de plusieurs dizaines de points. Une absence de réussite ne prouvera donc pas l'absence d'effet, et seul un très gros effet peut réussir.
+
+ENTONNOIR (30/12/2026, descriptif, aucun choix) : de chaque jeton analysé à l'achat. Motifs classés SECURITE, CRITERES, DONNEES ; devenir des jetons sains écartés à 5, 15, 30, 60, 120 min, 6 h, 24 h ;
+moment où un jeton écarté remplit plus tard les critères normaux, et résultat net à partir de là. Les jetons refusés pour la sécurité n'ont jamais été suivis : leur devenir est inconnu.
+
+HYPOTHESE 16 (fixée le 30/12/2026 avant calcul) : METEO DYNAMIQUE. La météo quotidienne échoue peut-être parce qu'elle est trop lente. L'originale (H15) reste inchangée et sert de référence.
+A l'heure t de détection de chaque jeton sain, on observe les AUTRES jetons sains détectés dans les 24 h, ayant un prix à moins de 5 min avant t et avant t-W. Au moins 8 jetons, sinon inconnu.
+Horizons W : 15, 30, 60, 120, 240 min. Huit mesures : LARGEUR (part en hausse), NETTE (part en hausse après frais), MEDIANE, DISPERSION (écart interquartile), CONCENTRATION (part des gains due aux 5 plus gros),
+TRANSITION (largeur maintenant moins largeur une fenêtre plus tôt), JEUNES (largeur des jetons détectés depuis moins de 6 h, au moins 5), ACHETEURS (médiane de la part d'achats sur 5 min, relevés des W dernières minutes).
+Cible unique : résultat net des règles de vente actuelles pour un achat à la détection, mêmes coûts que H15. Lien mesuré par la corrélation de rangs, dans les deux sens (poursuite ou retournement).
+CHOIX = premiers 60 % des jetons ; EXAMEN = 40 % suivants. 40 essais : le hasard est estimé en décalant les résultats dans le temps et en gardant à chaque fois le plus fort des 40.
+Réussite si : lien le plus fort du CHOIX avec P < 5 % corrigé des 40 essais ; même sens à l'EXAMEN avec P < 1 % ; à l'EXAMEN, le tiers favorable (seuil du CHOIX) gagne en moyenne, avec et sans ses 5 meilleurs jetons.
+Annexe : classer au lieu de bloquer n'a d'effet que si plus de signaux que de places arrivent ensemble ; on compte combien de fois c'est arrivé.
+
+HYPOTHESE 17 (fixée le 30/12/2026 avant calcul) : APPRENDRE LE BON MOMENT. H13 notait un jeton une seule fois, à l'audit ; H12 n'attendait qu'un nouveau sommet. Ici, chaque relevé de 5 min d'un jeton sain écarté est noté.
+Mesures connues à cet instant : les 11 critères du bot, leur évolution depuis le relevé précédent, rendement sur 15/30/60 min et depuis l'audit, recul depuis le plus haut, temps depuis l'audit, météo 60 min (LARGEUR, MEDIANE, TRANSITION).
+Achat au 1er prix suivant (3 min au plus), liquidité >= 15 000 $, une fois par jeton, vente par les règles actuelles. Limite : l'audit complet n'a pas été refait à chaque relevé ; en réel, il le serait.
+Deux modèles simples, réentraînés chaque jour sur les seuls jetons audités plus de 30 h avant : RIDGE (rangs, alpha 100) et ENLIGNE (régression apprise au fil de l'eau avec River). Départ à 200 jetons connus.
+Chaque jeton pèse autant, quel que soit son nombre de relevés. Seuil : 80e centile des meilleures notes par jeton du passé, calculées hors échantillon (5 blocs de temps) pour RIDGE, au fil de l'eau pour ENLIGNE.
+Réussite par modèle : >= 40 achats, moyenne > 0 avec P(<=0) < 0,25 % par jour, positive à 4,41 % de glissement par côté, sans les 5 meilleurs achats, et mieux que tout acheter à l'audit et que des instants tirés au hasard.
+Limite commune à H16 et H17 : ces jetons ont déjà servi. Une réussite ne vaudrait que comme candidate à un test sur jetons à venir. Un échec ferme cette formulation, pas l'idée d'apprendre.
