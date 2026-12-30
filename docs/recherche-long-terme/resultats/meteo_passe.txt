@@ -1,0 +1,63 @@
+fenêtre : passé, descriptif
+23/11 veille :  9/ 9 jetons, gagnants   11 %, médiane  -13 % ORANGE   None     jour : n 25 moyenne  -21 %
+24/11 veille : 27/32 jetons, gagnants   22 %, médiane  -16 % VERT     None     jour : n 19 moyenne  -37 %
+25/11 veille : 20/20 jetons, gagnants   25 %, médiane  -52 % ORANGE   None     jour : n 12 moyenne  -61 %
+26/11 veille : 13/13 jetons, gagnants   15 %, médiane  -73 % ROUGE    None     jour : n 17 moyenne  -30 %
+27/11 veille : 16/16 jetons, gagnants   19 %, médiane  -32 % ORANGE   None     jour : n 22 moyenne  -45 %
+28/11 veille : 22/22 jetons, gagnants   23 %, médiane  -36 % ORANGE   None     jour : n 15 moyenne  -40 %
+29/11 veille : 16/16 jetons, gagnants   19 %, médiane  -36 % ROUGE    None     jour : n 11 moyenne  -54 %
+30/11 veille : 11/13 jetons, gagnants   18 %, médiane  -81 % ROUGE    None     jour : n 21 moyenne    7 %
+01/12 veille : 19/19 jetons, gagnants   37 %, médiane   -5 % VERT     None     jour : n 19 moyenne  -20 %
+02/12 veille : 20/20 jetons, gagnants   40 %, médiane  -12 % VERT     None     jour : n 26 moyenne   12 %
+03/12 veille : 24/24 jetons, gagnants   46 %, médiane  -10 % VERT     None     jour : n 29 moyenne  -24 %
+04/12 veille : 28/28 jetons, gagnants   21 %, médiane  -73 % ROUGE    None     jour : n 27 moyenne  -46 %
+05/12 veille : 31/31 jetons, gagnants   16 %, médiane  -80 % ROUGE    None     jour : n 12 moyenne  -13 %
+06/12 veille : 11/11 jetons, gagnants   36 %, médiane  -15 % VERT     None     jour : n 25 moyenne  -53 %
+07/12 veille : 22/22 jetons, gagnants   14 %, médiane  -93 % ROUGE    ROUGE    jour : n 19 moyenne  -39 %
+08/12 veille : 20/20 jetons, gagnants   30 %, médiane  -38 % ORANGE   ORANGE   jour : n 13 moyenne   24 %
+09/12 veille : 11/11 jetons, gagnants   55 %, médiane    5 % VERT     VERT     jour : n 13 moyenne  -19 %
+10/12 veille : 16/17 jetons, gagnants   19 %, médiane  -30 % ORANGE   ORANGE   jour : n  9 moyenne  -25 %
+11/12 veille :  7/ 7 jetons, gagnants   29 %, médiane  -13 % INCONNU  INCONNU  jour : n 18 moyenne  -10 %
+12/12 veille : 22/22 jetons, gagnants   32 %, médiane  -22 % VERT     VERT     jour : n 16 moyenne  -68 %
+13/12 veille : 13/13 jetons, gagnants    0 %, médiane  -99 % ROUGE    ROUGE    jour : n  6 moyenne  -20 %
+14/12 veille :  9/ 9 jetons, gagnants   44 %, médiane  -34 % VERT     VERT     jour : n 19 moyenne   10 %
+15/12 veille : 16/16 jetons, gagnants   38 %, médiane  -28 % VERT     VERT     jour : n 11 moyenne  -30 %
+16/12 veille : 11/11 jetons, gagnants   36 %, médiane  -61 % ORANGE   ORANGE   jour : n 17 moyenne  -16 %
+17/12 veille : 19/19 jetons, gagnants   42 %, médiane  -23 % VERT     VERT     jour : n  6 moyenne  -64 %
+18/12 veille :  7/ 7 jetons, gagnants   14 %, médiane  -81 % INCONNU  INCONNU  jour : n  5 moyenne  -30 %
+19/12 veille :  4/ 4 jetons, gagnants   25 %, médiane  -58 % INCONNU  INCONNU  jour : n  9 moyenne  -52 %
+20/12 veille :  7/ 7 jetons, gagnants   29 %, médiane  -10 % INCONNU  INCONNU  jour : n  7 moyenne  -43 %
+21/12 veille :  9/ 9 jetons, gagnants    0 %, médiane  -55 % ROUGE    ROUGE    jour : n 21 moyenne  -36 %
+22/12 veille : 18/18 jetons, gagnants   28 %, médiane  -16 % VERT     VERT     jour : n 25 moyenne   -9 %
+23/12 veille : 24/24 jetons, gagnants   12 %, médiane  -51 % ROUGE    ROUGE    jour : n 24 moyenne  -70 %
+24/12 veille : 26/26 jetons, gagnants   15 %, médiane  -98 % ROUGE    ROUGE    jour : n 10 moyenne    1 %
+25/12 veille : 12/12 jetons, gagnants   25 %, médiane  -52 % ORANGE   ORANGE   jour : n  4 moyenne  119 %
+26/12 veille :  5/ 5 jetons, gagnants   20 %, médiane  -79 % INCONNU  INCONNU  jour : n 12 moyenne  -41 %
+27/12 veille :  9/ 9 jetons, gagnants   22 %, médiane  -23 % ORANGE   ORANGE   jour : n 11 moyenne  -11 %
+28/12 veille : 11/11 jetons, gagnants   27 %, médiane  -64 % ROUGE    ROUGE    jour : n 12 moyenne   -0 %
+29/12 veille : 14/14 jetons, gagnants   21 %, médiane  -59 % ROUGE    ROUGE    jour : n 13 moyenne  -38 %
+30/12 veille : 13/13 jetons, gagnants   31 %, médiane  -69 % ORANGE   ORANGE   jour : n  3 moyenne  251 %
+signaux 37 non jugeables 0
+ventes réelles du bot fictif sur la période (35, 0.13776218169099985, 7.872124668057134)
+== figé : {'ORANGE': 10, 'VERT': 11, 'ROUGE': 12, 'INCONNU': 5}
+   marché : verts -27.3 %, rouges -28.1 %, écart +0.8 points, P = 0.474, sans les 5 meilleurs +5.4
+   VERT : 74 jetons x2 sur 209
+   ORANGE : 35 jetons x2 sur 138
+   ROUGE : 59 jetons x2 sur 193
+   INCONNU : 12 jetons x2 sur 51
+   A {'ventes': 32, 'total_sol': -0.02139, 'sans_5_meilleures_sol': -0.247183, 'moyenne_pct': -1.34, 'mediane_pct': -10.76, 'gagnantes_pct': 21.9, 'drawdown_sol': -0.094174, 'par_etat': {'VERT': {'ventes': 5, 'total_sol': -0.077735}, 'ORANGE': {'ventes': 16, 'total_sol': 0.04505}, 'ROUGE': {'ventes': 10, 'total_sol': 0.0241}, 'INCONNU': {'ventes': 1, 'total_sol': -0.012805}}}
+   B {'ventes': 22, 'total_sol': -0.04549, 'sans_5_meilleures_sol': -0.155202, 'moyenne_pct': -4.14, 'mediane_pct': -10.76, 'gagnantes_pct': 22.7, 'drawdown_sol': -0.065262, 'par_etat': {'VERT': {'ventes': 5, 'total_sol': -0.077735}, 'ORANGE': {'ventes': 16, 'total_sol': 0.04505}, 'ROUGE': {'ventes': 0, 'total_sol': 0}, 'INCONNU': {'ventes': 1, 'total_sol': -0.012805}}}
+== au fil de l'eau : {'ROUGE': 7, 'ORANGE': 6, 'VERT': 6, 'INCONNU': 5}
+   marché : verts -30.0 %, rouges -28.7 %, écart -1.2 points, P = 0.532, sans les 5 meilleurs +1.6
+   VERT : 30 jetons x2 sur 91
+   ORANGE : 18 jetons x2 sur 57
+   ROUGE : 29 jetons x2 sur 105
+   INCONNU : 12 jetons x2 sur 51
+   A {'ventes': 18, 'total_sol': 0.058593, 'sans_5_meilleures_sol': -0.144311, 'moyenne_pct': 6.51, 'mediane_pct': -10.04, 'gagnantes_pct': 33.3, 'drawdown_sol': -0.087445, 'par_etat': {'VERT': {'ventes': 2, 'total_sol': -0.02676}, 'ORANGE': {'ventes': 7, 'total_sol': 0.059337}, 'ROUGE': {'ventes': 8, 'total_sol': 0.03882}, 'INCONNU': {'ventes': 1, 'total_sol': -0.012805}}}
+   B {'ventes': 10, 'total_sol': 0.019772, 'sans_5_meilleures_sol': -0.058042, 'moyenne_pct': 3.95, 'mediane_pct': -9.18, 'gagnantes_pct': 40.0, 'drawdown_sol': -0.04483, 'par_etat': {'VERT': {'ventes': 2, 'total_sol': -0.02676}, 'ORANGE': {'ventes': 7, 'total_sol': 0.059337}, 'ROUGE': {'ventes': 0, 'total_sol': 0}, 'INCONNU': {'ventes': 1, 'total_sol': -0.012805}}}
+écart-type des moyennes par jour 55.5 autocorrélation d'un jour à l'autre -0.07
+   12 jours par couleur : le hasard seul dépasse 54 points 1 fois sur 100
+   14 jours par couleur : le hasard seul dépasse 50 points 1 fois sur 100
+   30 jours par couleur : le hasard seul dépasse 33 points 1 fois sur 100
+   60 jours par couleur : le hasard seul dépasse 23 points 1 fois sur 100
+   120 jours par couleur : le hasard seul dépasse 16 points 1 fois sur 100

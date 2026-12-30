@@ -1,0 +1,12 @@
+fenêtre : H20, jetons sains 604
+noms lus 599 | utilisables 580
+illisibles 0 0
+(a) émergents à la vraie date 21 sur 580, 7 jours plus tôt 20 | seulement vrai 13, seulement témoin 12 | noms sans aucun auteur sur 6 h 442
+(b) émergents  n 21 | net -5.8% | médiane -6.3% | doublent 38% | sans 5 meilleurs -26.4% | P(<=0) 0.697
+(b) autres     n 558 | net -8.4% | médiane -16.5% | doublent 30% | sans 5 meilleurs -10.8% | P(<=0) 1.000
+    écart P(<=0) 0.4519 | exemples (nom, auteurs 6 h, net) : [('blob', 48, -12), ('wojak', 5, -6), ('jensen is back', 65, 135), ('jensen is back', 61, 54), ('steady', 66, 38), ('hacked', 67, -1), ('nelson', 36, -20), ('greg', 54, -99), ('bully', 86, -11), ('fortnite infinite', 5, 16), ('winston', 63, 3), ('warren buffet', 86, 60), ('rip warren buffett', 91, -55), ('blackout', 55, 5), ('anything', 91, -29), ('timmy', 29, -26), ('zanara', 5, -98), ('happy new year 2027', 7, -2), ('the american dream', 44, -26), ('june', 66, -47), ('pontifex maximus', 30, 3)]
+fenêtre : H20c, heures relues 35 | messages 870954
+sujets émergents 676 en 23 h | exemples au hasard ['brain chemistry', 'flagg', 'weakness', 'app utm', 'information statement', 'techs', 'centres', '2026 11', 'netlify app', 'musicchallenge day', 'adamkinz', 'articles found', 'bastards', 'hurricanes', 'promo 20261229', 'thearchers', 'pdf 2612', 'curry', 'coons', 'hump day', 'violates', 'isolated', 'inkiq', 'org abs', 'amazon purchases', 'volunteers', 's residence', 're looking', 'mullet', 'alamo bowl', 'cuba act', 'employees', '2026 20', 'cooper', 'amendment', 'alexandr', 'com neurotype', 'extortion', 'goalie', 'heavy snow']
+jetons vus par le bot sur la période 496 | noms lus 493 | nom entier émergent APRES 2 AVANT 0 | un mot du nom APRES 9 AVANT 0
+  après, exemples (sujet, jeton, minutes, sain) : [('donating', 'live donating until 2027', 873, False), ('pope leo', 'pope leo xiv horse', 824, False), ('pope leo', 'pope leo xiv horse', 850, False), ('pope leo', '1st cat blessed by pope leo xiv', 839, False), ('pope leo', 'pope leo xiv horse', 634, False), ('retards', 'retards', 88, False), ('pope leo', 'pope leo xiv horse', 630, False), ('pope leo', 'pope leo xiv coin', 833, False), ('retards', 'retards', 99, False)]
+  avant : []

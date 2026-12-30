@@ -200,3 +200,93 @@ Verdict par blockchain sur ses 100 premiers jetons jugés, une seule fois : moye
 Limites : la source n'est pas la même que sur Solana, frais de réseau non comptés, prix affiché et non exécuté. Une réussite serait à confirmer avant toute activation, avec l'accord de l'utilisateur.
 Précisions H14, après essais des contrôles et avant tout résultat de prix : les tendances GeckoTerminal des deux blockchains sont ajoutées aux sources ; il faut aussi >= 30 échanges sur 1 h, dont >= 5 ventes
 (16 candidats de Base sur 16 étaient des copies en série nommées « 2027 », presque sans ventes). Les pools v4 que Honeypot.is ne sait pas lire restent non retenus : Base sera donc sous-représentée.
+
+HYPOTHESE 15 (règles fixées le 30/12/2026, avant tout calcul de seuil) : METEO DU MARCHE, mesure seule, aucune décision du bot n'en dépend.
+Idée : les achats faits les lendemains de mauvais marché perdent plus ; ne pas ouvrir ces jours-là éviterait des pertes. Ce filtre ne rattrape aucune hausse manquée.
+Indice du jour J, arrêté à 0 h UTC : jetons sains (1re observation) détectés pendant les 24 h finissant à 21 h 50 la veille. Prix = 1er relevé entre 2 h et 2 h 10 après la détection, donc toujours connu avant 0 h.
+Net = achat puis vente avec, par côté, 1 % de frais plus le plus grand de 2,25 % et de 2 x l'impact estimé (1 % si inconnu), pour 0,05 SOL, pourboire compris. C'est plus sévère que le minimum de 2,25 %.
+Liquidité < 1 000 $, ou au moins 3 relevés vides et aucun prix : perte totale. Aucun relevé : jeton inexploitable. Mesures : part de nets positifs, net médian, nombre exploitable, complétude (exploitables / détectés).
+Note du jour = moyenne de deux rangs (part positive, médiane) parmi les jours de référence. Rouge : note <= 1er tiers des notes de référence ; vert : note >= 2e tiers ; sinon orange.
+Moins de 8 jetons exploitables ou complétude < 80 % : INCONNU, jamais vert. La version B n'interdit que le rouge : un jour inconnu y est traité comme dans A et n'entre dans aucun groupe.
+Référence : jours d'indice du 23/11 au 30/12/2026. Valeurs figées dans src/meteo_seuils.json, protégées par un test. Le test commence au 1er minuit UTC suivant la mise en service ; rien d'antérieur n'est jugé.
+Signal admissible : décision d'achat du bot (audits.verdict = WATCHLIST_PAPER), avant les limites du portefeuille.
+A = tous les signaux ; B = les mêmes sans ceux des jours rouges. Portefeuilles indépendants, 0,05 SOL, 5 positions au plus, mêmes limites que le bot (jeton déjà ouvert, attente de 24 h après une perte, frein journalier,
+pause d'un moteur), vente par les règles actuelles rejouées sur les relevés d'une minute, mêmes coûts que l'indice. Une position ouverte n'est jamais fermée à cause de la météo.
+Non reproduits : sorties copy.top, réduction à 2 positions quand SOL chute, arrêt de mise si l'avantage mesuré est négatif. Trou > 10 min avant la vente = signal non jugé, retiré de A et de B.
+Test du marché : tous les jetons sains du jour J, net à 2 h, moyenne par jour, jours verts contre rouges.
+Examen unique quand sont réunis : >= 42 jours, >= 12 jours verts et >= 12 rouges, >= 100 signaux admissibles jugés. Sinon on prolonge. Avant, les chiffres affichés sont provisoires et ne changent rien.
+Avantage reconnu si TOUT est vrai : (1) verts - rouges >= 5 points et P < 1 % en mélangeant les couleurs entre jours ; (2) verts > rouges sans les 5 meilleurs jetons de chaque groupe ;
+(3) B > A en SOL, avec toutes les ventes et sans les 5 meilleures de chacun ; (4) part des hausses x2 en 24 h refusées <= part des signaux refusés ; (5) B - A reste > 0 sans ses 3 meilleures journées ;
+(6) >= 80 % de jours connus et >= 90 % de signaux jugés. Une seule condition manquante = version abandonnée, sans retouche ni variante sur les mêmes jours.
+« Moins de pertes » n'est pas « rentable » : B doit aussi gagner, avec et sans ses 5 meilleures ventes, pour proposer une activation, toujours avec l'accord de l'utilisateur.
+Seuils arbitraires : 8 jetons, 80 %, tiers, 5 points, 1 %, 12 jours, 3 journées. Aveu : j'ai vu les moyennes par jour jusqu'au 28/12 avant d'écrire ces règles, mais pas le lien entre un jour et le suivant.
+Audit préalable (base du 30/12, 11 h UTC) : 604 jetons sains, 595 prix à 2 h, retard maximal 104 s, 3 arrêts de collecte de plus de 10 min ; 42 signaux admissibles en 38 jours, dont 17 les deux premiers.
+Regard sur le passé 15 (resultats/meteo_passe.txt), fait APRES les règles et sans rien en changer. Ce n'est pas le test. Seuils de toute la période, donc avantageux : 11 jours verts à -27,3 % par jeton,
+12 rouges à -28,1 %, écart 0,8 point, P = 47 %. Seuils des seuls jours précédents : écart -1,2 point, P = 53 %. Aucun lien visible entre un jour et le suivant.
+Les jours rouges avaient autant de hausses x2 (59 sur 193) que l'ensemble. A -0,021 SOL (32 ventes), B -0,045 SOL (22) : refuser les jours rouges aurait fait un peu pire.
+Ces ventes rejouées comptent des coûts plus durs que le portefeuille affiché du bot (+0,138 SOL sur 35 ventes, même période) : ne comparer A qu'à B.
+Puissance : avec 12 jours par couleur, le hasard seul donne des écarts de plusieurs dizaines de points. Une absence de réussite ne prouvera donc pas l'absence d'effet, et seul un très gros effet peut réussir.
+
+ENTONNOIR (30/12/2026, descriptif, aucun choix) : de chaque jeton analysé à l'achat. Motifs classés SECURITE, CRITERES, DONNEES ; devenir des jetons sains écartés à 5, 15, 30, 60, 120 min, 6 h, 24 h ;
+moment où un jeton écarté remplit plus tard les critères normaux, et résultat net à partir de là. Les jetons refusés pour la sécurité n'ont jamais été suivis : leur devenir est inconnu.
+
+HYPOTHESE 16 (fixée le 30/12/2026 avant calcul) : METEO DYNAMIQUE. La météo quotidienne échoue peut-être parce qu'elle est trop lente. L'originale (H15) reste inchangée et sert de référence.
+A l'heure t de détection de chaque jeton sain, on observe les AUTRES jetons sains détectés dans les 24 h, ayant un prix à moins de 5 min avant t et avant t-W. Au moins 8 jetons, sinon inconnu.
+Horizons W : 15, 30, 60, 120, 240 min. Huit mesures : LARGEUR (part en hausse), NETTE (part en hausse après frais), MEDIANE, DISPERSION (écart interquartile), CONCENTRATION (part des gains due aux 5 plus gros),
+TRANSITION (largeur maintenant moins largeur une fenêtre plus tôt), JEUNES (largeur des jetons détectés depuis moins de 6 h, au moins 5), ACHETEURS (médiane de la part d'achats sur 5 min, relevés des W dernières minutes).
+Cible unique : résultat net des règles de vente actuelles pour un achat à la détection, mêmes coûts que H15. Lien mesuré par la corrélation de rangs, dans les deux sens (poursuite ou retournement).
+CHOIX = premiers 60 % des jetons ; EXAMEN = 40 % suivants. 40 essais : le hasard est estimé en décalant les résultats dans le temps et en gardant à chaque fois le plus fort des 40.
+Réussite si : lien le plus fort du CHOIX avec P < 5 % corrigé des 40 essais ; même sens à l'EXAMEN avec P < 1 % ; à l'EXAMEN, le tiers favorable (seuil du CHOIX) gagne en moyenne, avec et sans ses 5 meilleurs jetons.
+Annexe : classer au lieu de bloquer n'a d'effet que si plus de signaux que de places arrivent ensemble ; on compte combien de fois c'est arrivé.
+
+HYPOTHESE 17 (fixée le 30/12/2026 avant calcul) : APPRENDRE LE BON MOMENT. H13 notait un jeton une seule fois, à l'audit ; H12 n'attendait qu'un nouveau sommet. Ici, chaque relevé de 5 min d'un jeton sain écarté est noté.
+Mesures connues à cet instant : les 11 critères du bot, leur évolution depuis le relevé précédent, rendement sur 15/30/60 min et depuis l'audit, recul depuis le plus haut, temps depuis l'audit, météo 60 min (LARGEUR, MEDIANE, TRANSITION).
+Achat au 1er prix suivant (3 min au plus), liquidité >= 15 000 $, une fois par jeton, vente par les règles actuelles. Limite : l'audit complet n'a pas été refait à chaque relevé ; en réel, il le serait.
+Deux modèles simples, réentraînés chaque jour sur les seuls jetons audités plus de 30 h avant : RIDGE (rangs, alpha 100) et ENLIGNE (régression apprise au fil de l'eau avec River). Départ à 200 jetons connus.
+Chaque jeton pèse autant, quel que soit son nombre de relevés. Seuil : 80e centile des meilleures notes par jeton du passé, calculées hors échantillon (5 blocs de temps) pour RIDGE, au fil de l'eau pour ENLIGNE.
+Réussite par modèle : >= 40 achats, moyenne > 0 avec P(<=0) < 0,25 % par jour, positive à 4,41 % de glissement par côté, sans les 5 meilleurs achats, et mieux que tout acheter à l'audit et que des instants tirés au hasard.
+Limite commune à H16 et H17 : ces jetons ont déjà servi. Une réussite ne vaudrait que comme candidate à un test sur jetons à venir. Un échec ferme cette formulation, pas l'idée d'apprendre.
+Changement de H17 AVANT tout calcul sur les vrais relevés : essayée avec un signal caché exprès (relevés d'activité inventés, prix réels de l'export), la version RIDGE ne le retrouvait pas, même énorme. Cause : seuls 3 %
+des instants mènent à un gros gain, donc prévoir le gain moyen noie le signal. Les deux modèles estiment désormais la probabilité d'un net >= +40 % : LOGIT (régression logistique, C = 0,1) remplace RIDGE, ENLIGNE reste avec River.
+Sensibilité mesurée : signal retrouvé à partir de 2 écarts-types ; à 1 écart-type il passe inaperçu. Un échec n'exclura donc pas un effet faible. Seuil, critères et découpe inchangés.
+
+RESULTAT 16 : ECHEC (resultats/h16.txt). Lien le plus fort des essais : 0,09, alors que le hasard seul atteint 0,21 (P corrigé 95 %). A l'examen le lien s'inverse (-0,20) ; le tiers « favorable » perd 19 %.
+Seuls 18 essais sur 33 gardent le même sens entre les deux périodes : c'est pile ou face. ACHETEURS n'a pas pu être jugé (relevés d'activité depuis le 27/12 seulement).
+RESULTAT 17 : NON JUGE (resultats/h17.txt). 27 jetons utilisables, il en faut 200. Il faut d'abord collecter.
+DIAGNOSTIC 18 (30/12/2026, descriptif, décidé après l'échec de H16) : (a) les résultats de jetons détectés au même moment se ressemblent-ils ? Sinon aucune météo, même parfaite, ne peut aider ;
+(b) écart entre ventes réelles du bot fictif et ventes rejouées ; (c) jetons rejetés faute de liquidité connue (encore sur la courbe de lancement) : combien ont obtenu un vrai pool après, revus ou non par le bot,
+et que rapportait un achat 30 min après la création du pool, tirage au sort de 90 pools (graine 18), bougies d'une minute GeckoTerminal, règles de vente et coûts habituels, SANS contrôle de sécurité (impossible après coup).
+RESULTAT DU DIAGNOSTIC 18 (resultats/diag18.txt, diag18b.txt). (a) Deux jetons détectés à moins de 15 min d'écart n'ont pas de résultats qui se ressemblent (lien -0,09) ; seul 15-60 min dépasse le hasard (+0,12, P 3 %, donc
+rien de net après correction pour 4 tests). Il n'y a presque pas de facteur commun à prévoir : c'est la cause de l'échec de la météo, quel que soit l'horizon. (b) Sur 40 ventes, le rejeu donne -4,2 % contre +4,7 % pour le bot,
+écart médian 1,5 point : la moyenne vient surtout de la vente 20 (+229 % contre -55 %), fermée une minute avant une chute de 98 %. (c) 2 416 jetons rejetés faute de données : 255 ont eu un vrai pool ensuite, 129 jamais revus.
+Achetés 30 min après le pool, sans contrôle de sécurité : -12,1 % en moyenne (63 lisibles sur 90), 16 % doublent. L'idée de les rattraper (prototype écrit, puis retiré) aurait donc aggravé les pertes.
+(d) Coûts : -8,1 % par jeton sain avec les coûts habituels, -5,2 % à 2,25 % par côté tout compris, -0,3 % sans aucun frais. Avant frais, acheter un jeton sain ne rapporte ni ne coûte ; il faut trouver plus de 5 points d'avantage.
+SUITE : H17 sera calculée telle quelle, une seule fois, quand 300 jetons auront des relevés d'activité (200 pour apprendre, 100 pour juger). ACHETEURS (H16) sera jugé en même temps. Rien d'autre n'est réessayé sur les jetons déjà vus.
+
+HYPOTHESE 20 (fixée le 30/12/2026 avant toute lecture de messages) : LE PHENOMENE AVANT LE JETON. Un nom qui circule déjà sur Bluesky avant que le bot voie le jeton annonce-t-il un meilleur résultat ?
+Différence avec H7 : H7 cherchait l'adresse du jeton (27 mentions sur 570) ; ici on cherche le NOM comme sujet culturel, sans supposer que l'auteur parle du jeton.
+Nom exact du jeton (RugCheck, donc aussi pour les jetons morts), au moins 4 lettres ou chiffres, cherché comme expression. Messages parlant de crypto (solana, pump, memecoin, token, $NOM, adresse…) exclus : c'est de la promotion.
+Auteurs distincts par heure pendant les 6 h avant la détection, contre les 48 h précédentes. EMERGENT = au moins 5 auteurs et un rythme au moins 3 fois plus fort (référence d'au moins 1 auteur en 48 h).
+(a) Visibilité : part d'EMERGENTS à la vraie date contre la même mesure 7 jours plus tôt pour les mêmes noms. (b) Résultat : net des règles de vente actuelles, coûts habituels, EMERGENTS contre les autres.
+Réussite de (b) : >= 30 emergents, écart avec P < 1 % (tirage de jours entiers), moyenne > 0, encore > 0 sans les 5 meilleurs. Sinon, le signal social ne sert pas à acheter.
+(c) Radar, descriptif : relecture des 36 dernières heures de Bluesky (anglais, hors réponses). Sujet émergent = mot ou couple de mots avec >= 15 auteurs dans l'heure et >= 5 fois la moyenne des 12 h d'avant.
+On compte les sujets par jour, puis ceux qui portent le nom d'un jeton vu par le bot APRES, et par comparaison AVANT, le sujet. Si « après » ne dépasse pas « avant », les sujets n'annoncent pas les jetons.
+Aucun texte ni auteur n'est conservé : seuls des compteurs et des noms de sujets sont affichés.
+RESULTAT 20 : ECHEC (resultats/h20.txt). (a) 21 noms émergents sur 580 à la vraie date, 20 sept jours plus tôt : pas plus que le hasard. 442 noms sur 580 n'ont aucun auteur dans les 6 h.
+(b) 21 émergents (30 demandés) : -5,8 %/achat, -26,4 % sans les 5 meilleurs ; les autres -8,4 % ; écart P 45 %. Même événement, sorts opposés : « warren buffet » +60 %, « rip warren buffett » -55 %.
+(c) 676 sujets émergents en 23 h pour 870 954 messages (35 h lues). 9 jetons sur 496 portent un sujet apparu avant eux (0 après eux), mais cela vient de 2 sujets, et aucun de ces jetons n'est sain.
+Le phénomène précède donc parfois le jeton, mais c'est rare sur Bluesky, noyé dans le bruit, et il ne dit pas quel jeton gagnera.
+Sources joignables sans clé depuis GitHub : Bluesky en direct et relecture de 36 h (450 fois le temps réel environ), GDELT (fichiers de 15 min), tendances Mastodon, Google Trends (flux), Wikipedia. YouTube demande une clé, non essayé.
+SUITE : même calcul, mêmes règles, une seule fois, quand 30 NOUVEAUX jetons sains émergents seront disponibles (environ 2 mois au rythme de 21 en 38 jours). La recherche par date suffit : aucun collecteur permanent nécessaire.
+
+DIAGNOSTIC 21 (30/12/2026, descriptif, aucun choix, écrit avant calcul) : LE PRIX EST-IL ATTEIGNABLE, ET COPY.TOP CACHE-T-IL DE BONS JETONS ?
+Constat dans le code : le bot fictif ferme déjà ses ventes sur un devis Jupiter pour la quantité exacte détenue, pas sur un prix affiché. Reste inconnu : l'effet d'un délai entre la décision et la vente.
+(a) Écart enregistré entre devis de vente et prix DexScreener sur les ventes réelles du bot fictif. (b) Mêmes règles, vente au prix de l'instant ou retardée : 0/5/15/30/60 s sur les jetons suivis toutes les 5 s, un relevé (1 min) sur tous les sains.
+(c) Jetons vus UNIQUEMENT par un signal copy.top insuffisant : 900 tirés au sort (graine 21), part ayant un vrai pool ; pour ceux-ci, achat au plus tard du rejet et de pool + 30 min (24 h d'écart au plus), bougies d'une minute, règles et coûts
+habituels, SANS contrôle de sécurité. À comparer aux jetons sains (-8,1 %) et aux oubliés (-12,1 %).
+RESULTAT DU DIAGNOSTIC 21 (resultats/diag21.txt). (a) 26 ventes avec écart enregistré : devis Jupiter sous le prix affiché de 8,4 % en médiane, 66 % au pire. L'affichage DexScreener retarde pendant une chute : ce n'est pas un pur coût,
+mais il confirme qu'un prix affiché est trop optimiste. Le résultat du bot utilise déjà le devis. Vente 20 : devis égal au prix affiché, donc atteignable à cet instant, mais une minute plus tard il ne restait que 2 % du prix d'entrée.
+(b) Vendre avec un retard ne change pas la moyenne : 24 jetons suivis toutes les 5 s, -8,0 % sans retard, -8,0 % à 60 s, entre les deux jusqu'à -9,6 % ; 603 jetons à la minute, -7,9 % puis -7,5 % un relevé plus tard. Par jeton, l'écart va de -73 à +103 points.
+La vitesse de relevé n'est donc pas la cause des pertes. (c) copy.top n'est pas la seule entrée : 570 des 604 jetons sains viennent du scan général. Sur 900 jetons vus seulement par copy.top, 114 ont encore un vrai pool, 100 achetables, 67 lisibles :
+-11,7 % par achat, 18 % doublent. Ce filtre écarte des jetons moins bons que les jetons sains.
+Décision de l'utilisateur (30/12/2026) : suivi des rejets mis en service, météo éteinte (H15 ne démarre pas). Précisions H20 : 580 noms utilisables, mais une vente n'a pas pu être rejouée faute de relevés, d'où 21 + 558 = 579.

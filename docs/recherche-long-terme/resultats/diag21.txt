@@ -1,0 +1,8 @@
+fenêtre : diagnostic 21
+(a) devis de vente sous le prix affiché, en % : n 26 | quartiles [3.3, 8.4, 11.4] | pire 66.4 | ventes 20 et 31 : [(20, 0.0), (31, 3.2)]
+(b) relevés de 5 s | jetons 24 | 0 s : -8.0% (sans 5 meilleurs -28.3%) ; 5 s : -9.6% (sans 5 meilleurs -29.2%) ; 15 s : -9.1% (sans 5 meilleurs -29.7%) ; 30 s : -9.4% (sans 5 meilleurs -29.6%) ; 60 s : -8.0% (sans 5 meilleurs -30.4%)
+     effet du plus long retard, par jeton : médiane -0.1 | pires [-74, -39, -29, -16, -10] | meilleurs [9, 14, 40, 41, 76]
+(b) relevés d'une minute | jetons 603 | 0 s : -7.9% (sans 5 meilleurs -10.1%) ; 1 s : -7.5% (sans 5 meilleurs -9.8%)
+     effet du plus long retard, par jeton : médiane 0.0 | pires [-73, -73, -72, -59, -52] | meilleurs [63, 74, 80, 82, 103]
+(c) vus seulement par copy.top 6881 | tirés 900 | encore un vrai pool 114 | achetables dans les 24 h 100
+    lisibles 67, illisibles 33 | net -11.7% | médiane -25.3% | gagnants 19% | doublent en 15 h 18% | sans 5 meilleurs -18.1% | P(<=0) 0.999

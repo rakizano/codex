@@ -1,0 +1,15 @@
+fenêtre : H16, jetons jugés 603 | CHOIX jusqu'au 11/12 | net moyen CHOIX -7.1 EXAMEN -9.6
+mesure, fenêtre : lien au CHOIX (n) | à l'EXAMEN (n)
+  LARGEUR       15min -0.02 (345) | -0.03 (208) ; 30min -0.00 (343) | -0.17 (206) ; 60min +0.02 (343) | -0.08 (203) ; 120min -0.03 (337) | -0.19 (198) ; 240min -0.06 (321) | -0.15 (184)
+  NETTE         15min +0.04 (345) | -0.09 (208) ; 30min +0.00 (343) | -0.10 (206) ; 60min +0.01 (343) | -0.06 (203) ; 120min +0.03 (337) | -0.09 (198) ; 240min -0.01 (321) | -0.16 (184)
+  MEDIANE       15min -0.01 (345) | -0.02 (208) ; 30min +0.04 (343) | -0.09 (206) ; 60min +0.05 (343) | -0.07 (203) ; 120min -0.02 (337) | -0.07 (198) ; 240min +0.04 (321) | -0.08 (184)
+  DISPERSION    15min -0.04 (345) | -0.07 (208) ; 30min -0.08 (343) | -0.11 (206) ; 60min -0.01 (343) | -0.03 (203) ; 120min -0.02 (337) | +0.08 (198) ; 240min -0.09 (321) | +0.07 (184)
+  CONCENTRATION 15min +0.01 (343) | +0.04 (200) ; 30min +0.03 (339) | +0.19 (202) ; 60min +0.03 (342) | +0.19 (200) ; 120min +0.04 (336) | +0.09 (195) ; 240min +0.03 (318) | +0.11 (181)
+  TRANSITION    15min +0.01 (343) | +0.04 (206) ; 30min +0.01 (343) | -0.14 (202) ; 60min +0.05 (337) | -0.01 (197) ; 120min -0.02 (321) | -0.12 (184) ; 240min +0.08 (284) | -0.06 (143)
+  JEUNES        15min +0.05 (183) | -0.00 (78) ; 30min +0.07 (172) | -0.14 (73) ; 60min -0.03 (150) | -0.12 (63) ; 120min +0.09 (100) | +nan (0) ; 240min trop peu
+  ACHETEURS     15min trop peu ; 30min trop peu ; 60min trop peu ; 120min trop peu ; 240min trop peu
+retenu ('JEUNES', 120) lien 0.091 | P corrigé des essais 0.945 | hasard seul, 95e centile 0.209
+EXAMEN lien dans le même sens -0.197 P 0.85
+   tiers favorable n 17 net moyen -19.0 sans 5 meilleurs -42.7
+   tiers défavorable n 16 net moyen -3.3 sans 5 meilleurs -23.9
+stabilité : même sens au CHOIX et à l'EXAMEN pour 18 essais sur 33

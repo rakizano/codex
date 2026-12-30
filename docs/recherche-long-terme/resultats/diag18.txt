@@ -1,0 +1,14 @@
+fenêtre : diagnostic 18, jetons 603
+  ressemblance des résultats, écart < 15 min  : -0.093 (160 paires), P 0.890
+  ressemblance des résultats, écart 15-60 min : +0.116 (383 paires), P 0.030
+  ressemblance des résultats, écart 1-4 h     : +0.002 (1502 paires), P 0.465
+  ressemblance des résultats, écart 4-24 h    : -0.018 (8571 paires), P 0.950
+ventes comparées 40 | bot 4.7 % | rejoué -4.2 % | écart moyen 8.9 médian 1.5 | corrélation 0.65
+  plus gros écarts : [(229, -55, 'TAKE_PROFIT', 'POST_TP1_FLOOR', 'scan'), (41, -7, 'TRAILING_STOP', 'STAGNATION', 'scan'), (32, -6, 'TIME_STOP', 'STAGNATION', 'scan'), (45, 21, 'TRAILING_STOP', 'POST_TP1_FLOOR', 'recheck'), (-56, -78, 'STOP_LOSS', 'STOP_LOSS', 'recheck'), (2, 23, 'TIME_STOP', 'TIME_STOP', 'scan'), (-32, -12, 'STOP_LOSS', 'STAGNATION', 'scan')]
+  motifs réels {'TIME_STOP': 6, 'TAKE_PROFIT': 2, 'POST_TP1_FLOOR': 1, 'STAGNATION': 9, 'STOP_LOSS': 17, 'TRAILING_STOP': 5}
+rejetés seulement faute de données 2416 | lus sur DexScreener 2416 | encore une paire quelconque 567 | ont un vrai pool 289 | pool créé APRES le 1er rejet 255
+  délai rejet -> pool, minutes, quartiles [6, 23, 215] | dans les 10 min 89 | 10 min-6 h 110 | après 6 h 56
+  revus par le bot après création du pool 126 | jugés sains un jour 9 | jamais revus 129 | jamais revus et >= 15 000 $ aujourd'hui 3
+  avaient déjà un pool au moment du rejet (donnée vraiment manquante) 34 | dont jugés sains un jour 2
+  achat 30 min après le pool, jamais revus : n 63 (illisibles 27) | net -12.1% | médiane -16.1% | gagnants 17% | x2 en 15 h 16% | brut à 2 h médian -14% | sans 5 meilleurs -17.4% | P(<=0) 0.998
+  pools essayés 90 sur 127
