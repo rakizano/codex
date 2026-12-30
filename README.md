@@ -93,7 +93,7 @@ valeurs dans votre environnement local, jamais dans le dépôt.
 | `SOURCE_CB_MAX_LOSSES` | `25` | Un moteur dont les 25 dernières ventes perdent au total est mis en pause 7 jours |
 | `AUTRES_ENABLED` | `true` | Mesure des memecoins de Base et BNB (`src/autres.py`) : suivi des prix sur 24 h, aucun achat |
 | `METEO_ENABLED` | `false` | Météo du marché (`src/meteo.py`) : jour vert, orange, rouge ou inconnu, et comparaison avec/sans achats les jours rouges. Mesure seule, aucun achat bloqué |
-| `DEVIS_ENABLED` | `false` | Journal des devis Jupiter (`src/devis.py`) : montant, impact, route, slot et durée, puis même devis 5, 15, 30 et 60 s après chaque vente. Mesure seule |
+| `DEVIS_ENABLED` | `true` | Journal des devis Jupiter (`src/devis.py`) : heures, montants, prix affiché, slippage, impact, route, erreurs et délai depuis le signal, puis même devis 5, 15, 30 et 60 s après chaque vente. Mesure seule |
 | `REJETS_ENABLED` | `true` | Suivi de tous les jetons écartés (`src/rejets.py`) : motifs, mesures et prix à 5 min, 15 min, 30 min, 1 h, 2 h, 6 h et 24 h. Mesure seule, aucun achat |
 | `VIGIE_ENABLED` | `true` | Alarme gros porteurs (`src/vigie.py`) : lecture de la blockchain toutes les 5 s, mesure seule, ne vend jamais |
 | `MAX_OPEN_POSITIONS` | `5` | Positions simultanées |

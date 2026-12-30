@@ -526,6 +526,8 @@ class Bot:
             return self._refus_definitif(mint, engine if smart else origin)
         audit = await self.detector.audit(mint)
         flags = list(audit.flags)
+        if self.devis is not None:
+            self.devis.voir_prix({mint: (audit.observations.get("price_usd"), audit.metrics.liquidity_usd)})
         graves = motifs_graves(flags, audit.metrics.liquidity_usd)
         if graves and self.liste_noire.add(mint, graves, "audit", {
                 "drapeaux": flags, "liquidite_usd": audit.metrics.liquidity_usd,
@@ -748,6 +750,10 @@ class Bot:
             return []
         prices = await self.dex.prices([p.mint for p in positions])
         urgent = {p.mint for p in positions if self.trader.near_exit(p, (prices.get(p.mint) or (None,))[0])}
+        if self.devis is not None:
+            self.devis.voir_prix(prices)
+            for m in urgent:
+                self.devis.signal(m)          # le prix affiché approche d'un seuil : le délai se compte d'ici
         return await self.monitor_once(urgent) if urgent else []
 
     async def monitor_once(self, only_mints: set[str] | None = None) -> list[dict]:
@@ -781,10 +787,14 @@ class Bot:
             prices = await self.dex.prices([p.mint for p in positions])
         except Exception:
             prices = {}
+        if self.devis is not None:
+            self.devis.voir_prix(prices)
         events = []
         for pos in positions:
             if only_mints is not None and pos.mint not in only_mints:
                 continue
+            if self.devis is not None:
+                self.devis.signal(pos.mint)
             value = await self.jup.sell_value_sol(pos.mint, pos.token_amount, self.s.max_slippage_bps)
             vol = None if self.live else await self._known_volatility(pos.pool_address)
             distribution, disengaged = ct.get(pos.id, (False, False))
@@ -814,7 +824,7 @@ class Bot:
                 event["pnl_sol"] = self.trader.close(pos, value, decision.reason, slip)
                 event["exit_slippage_pct"] = slip
                 if self.devis is not None:
-                    self.devis.suivre(self.jup, pos.id, pos.mint, pos.token_amount, value, self.s.max_slippage_bps)
+                    self.devis.suivre(self.jup, self.dex, pos.id, pos.mint, pos.token_amount, self.s.max_slippage_bps, decision.reason)
                 pnl_now, stop = self.trader.pnl_pct(pos, value), pos.stop_pct
                 if decision.reason == "STOP_LOSS" and pnl_now is not None and stop is not None \
                         and stop - pnl_now >= LATE_STOP_POINTS:
