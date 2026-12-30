@@ -221,3 +221,8 @@ Avantage reconnu si TOUT est vrai : (1) verts - rouges >= 5 points et P < 1 % en
 « Moins de pertes » n'est pas « rentable » : B doit aussi gagner, avec et sans ses 5 meilleures ventes, pour proposer une activation, toujours avec l'accord de l'utilisateur.
 Seuils arbitraires : 8 jetons, 80 %, tiers, 5 points, 1 %, 12 jours, 3 journées. Aveu : j'ai vu les moyennes par jour jusqu'au 28/12 avant d'écrire ces règles, mais pas le lien entre un jour et le suivant.
 Audit préalable (base du 30/12, 11 h UTC) : 604 jetons sains, 595 prix à 2 h, retard maximal 104 s, 3 arrêts de collecte de plus de 10 min ; 42 signaux admissibles en 38 jours, dont 17 les deux premiers.
+Regard sur le passé 15 (resultats/meteo_passe.txt), fait APRES les règles et sans rien en changer. Ce n'est pas le test. Seuils de toute la période, donc avantageux : 11 jours verts à -27,3 % par jeton,
+12 rouges à -28,1 %, écart 0,8 point, P = 47 %. Seuils des seuls jours précédents : écart -1,2 point, P = 53 %. Aucun lien visible entre un jour et le suivant.
+Les jours rouges avaient autant de hausses x2 (59 sur 193) que l'ensemble. A -0,021 SOL (32 ventes), B -0,045 SOL (22) : refuser les jours rouges aurait fait un peu pire.
+Ces ventes rejouées comptent des coûts plus durs que le portefeuille affiché du bot (+0,138 SOL sur 35 ventes, même période) : ne comparer A qu'à B.
+Puissance : avec 12 jours par couleur, le hasard seul donne des écarts de plusieurs dizaines de points. Une absence de réussite ne prouvera donc pas l'absence d'effet, et seul un très gros effet peut réussir.

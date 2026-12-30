@@ -239,7 +239,7 @@ class Meteo:
             self._state(day, ref, now)
             if now >= day + 2 * DAY_S + LATE_S:
                 self._day_result(day)
-        self._record(start)
+        self._record(start, now)
         self._judge(now)
         if self._meta("verdict") is None:
             v = self.verdict()
@@ -255,10 +255,10 @@ class Meteo:
                         (day, state, m["part"], m["mediane"], m["exploitables"], m["detectes"], note, why, now))
         log.info("météo du marché : %s (%s), mesure seule", state, why)
 
-    def _record(self, start: int) -> None:
+    def _record(self, start: int, now: float) -> None:
         since = self.db.execute("SELECT MAX(ts) FROM meteo_signaux").fetchone()[0] or start
-        for ts, mint in self.db.execute("SELECT ts, mint FROM audits WHERE verdict='WATCHLIST_PAPER' AND ts>=? ORDER BY ts",
-                                        (since,)).fetchall():
+        for ts, mint in self.db.execute("SELECT ts, mint FROM audits WHERE verdict='WATCHLIST_PAPER' AND ts>=? AND ts<=? ORDER BY ts",
+                                        (since, now)).fetchall():
             day = int(ts // DAY_S) * DAY_S
             state = self.db.execute("SELECT etat FROM meteo_jours WHERE jour=?", (day,)).fetchone()
             obs = self._observation(mint, ts)

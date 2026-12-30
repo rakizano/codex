@@ -83,7 +83,7 @@ nav svg{width:23px;height:23px}footer{padding-bottom:110px}.acts,.acts .links{fl
 <section id="missed" hidden>
   <div id="whales"></div>
   <div id="exits"></div>
-  <div id="chains"></div>
+  <div id="weather"></div><div id="chains"></div>
   <div id="learn"></div>
   <div id="pm"></div>
   <h2>Analyser un jeton que vous avez manqué</h2>
@@ -183,7 +183,7 @@ function render(){
   const t=D.thresholds;
   list("nogo",["Autorité mint ou freeze active","Revente impossible, ou taxe cachée",`Liquidité sous ${num(t.min_liquidity_usd)} $`,`Liquidité verrouillée à moins de ${num(t.min_lp_locked_pct)} %`,
     `Dix premiers détenteurs au-dessus de ${num(t.max_top10_pct)} %`,`Réseau d'insiders : ${num(t.insider_max_holding_pct)} % de l'offre ou ${num(t.insider_max_wallets)} wallets`,"Risque « danger » sur RugCheck","Donnée indispensable manquante"].map(x=>`<span>${x}</span>`),"");
-  learned();errors();whales();exits();chains();
+  learned();errors();whales();exits();weather();chains();
   const m=D.postmortem;
   if(!m){$("pm").innerHTML="<h2>Suivi désactivé</h2>";return}
   $("pm").innerHTML=`<h2>${m.measured?`${m.missed} hausse${m.missed>1?"s":""} manquée${m.missed>1?"s":""} sur ${m.measured} jetons écartés`:"Pas encore de jeton suivi pendant 24 h"}</h2>
@@ -215,6 +215,20 @@ function exits(){
   $("exits").innerHTML=`<h2>Quatre façons de vendre</h2><p class="soft">Sur chaque jeton sain, acheté ou non, le bot calcule ce qu'aurait donné chaque méthode à partir du même prix d'achat. C'est une mesure : ses ventes ne changent pas.</p>
   <p class="note">${num(n)} jeton${n>1?"s":""} sur ${num(at)} avant le verdict.<span class="gauge" role="img" aria-label="${num(n)} jetons sur ${num(at)}" style="display:block;margin-top:10px"><i style="width:${100*n/at}%"></i></span></p>
   <ul>${x.methods.map(m=>`<li><span><b>${M[m.name][0]}</b><br><small class="soft">${M[m.name][1]}${end(m)}</small></span><span class="now"><b class="pill ${m.avg_pct==null?"":cls(m.avg_pct)}">${m.avg_pct==null?"–":signed(m.avg_pct,1)+" %"}</b><small>par achat</small></span></li>`).join("")}</ul>`;
+}
+/* ---- Météo du marché ---- */
+function weather(){
+  const w=D.meteo;if(!w){$("weather").innerHTML="";return}
+  const S={VERT:["Verte","pos"],ORANGE:["Orange",""],ROUGE:["Rouge","neg"],INCONNU:["Inconnue",""]},t=w.jours[0],q=w.quotas,m=w.marche;
+  const day=x=>new Date(x*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"}),sol=x=>signed(x,3)+" SOL";
+  const bar=(name,n,at)=>`<li><b>${name}</b><span class="now"><b class="pill">${num(Math.min(n,at))} / ${num(at)}</b></span><span class="gauge" role="img" aria-label="${name} : ${num(n)} sur ${num(at)}"><i style="width:${Math.min(100,100*n/at)}%"></i></span></li>`;
+  const side=(n,sub,r)=>`<li><span><b>${n}</b><br><small class="soft">${sub}</small></span><span class="now"><b class="pill ${r.ventes?cls(r.total_sol):""}">${r.ventes?sol(r.total_sol):"–"}</b><small>${num(r.ventes)} vente${r.ventes>1?"s":""}</small></span></li>`;
+  const v=w.verdict,end=!v?"Essai en cours : ces chiffres sont provisoires.":v.rentable?"Essai réussi. Le bot ne l'utilise pas sans votre accord.":v.avantage?"L'indice limite les pertes, mais le bot perdrait encore de l'argent.":"Essai échoué : l'indice n'aide pas à choisir ses jours.";
+  $("weather").innerHTML=`<h2>Météo du marché</h2><p class="soft">Chaque nuit, le bot regarde si les jetons sains de la veille ont monté, puis donne une couleur à la journée. Il note ce qu'auraient donné ses achats sans les jours rouges. C'est une mesure : aucun achat n'est bloqué.</p>
+  ${t?`<p class="note"><b class="pill ${S[t.etat][1]}">${S[t.etat][0]}</b> le ${day(t.jour)}. ${esc(t.raison.charAt(0).toUpperCase()+t.raison.slice(1))}.</p>`:""}
+  <ul>${side("Tous les achats","La méthode actuelle, rejouée avec des frais plus sévères.",w.a)}${side("Sans les jours rouges",`${num(w.refuses)} achat${w.refuses>1?"s":""} évité${w.refuses>1?"s":""}, dont ${num(w.hausses_refusees)} qui a${w.hausses_refusees>1?"uraient":"urait"} doublé.`,w.b)}</ul>
+  <p class="soft">${end} Le verdict attend tout ceci${w.debut?`, à partir du ${day(w.debut)}`:""} :</p>
+  <ul>${bar("Jours suivis",Object.values(m.jours).reduce((a,b)=>a+b,0),q.jours)}${bar("Jours verts",m.jours.VERT,q.par_couleur)}${bar("Jours rouges",m.jours.ROUGE,q.par_couleur)}${bar("Signaux d'achat jugés",w.suivis_24h,q.signaux)}</ul>`;
 }
 /* ---- Base et BNB ---- */
 function chains(){

@@ -98,7 +98,7 @@ def test_calibration_ignores_poor_days_and_makes_thirds():
 def test_thresholds_are_frozen():
     """Les seuils ne changent plus après le début du test : modifier ce fichier doit faire échouer la suite."""
     raw = json.loads(SEUILS.read_text(encoding="utf-8"))
-    assert hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest() == "EMPREINTE"
+    assert hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest() == "97b2ffe8907f7b14dfef9b7c67a00a4176d6947e37f6db175fc32a0b357877af"
     assert raw["rouge_max"] < raw["vert_min"] and len(raw["parts"]) == len(raw["medianes"]) >= 25
 
 
@@ -203,6 +203,22 @@ def test_state_and_thresholds_are_never_rewritten(base):
     other.tick()
     assert other.report()["jours"][0]["etat"] == ROUGE and other._meta("seuils") == REF
     other.close()
+
+
+def test_signal_right_after_midnight_waits_for_the_new_colour(base):
+    path, db = base
+    now = [J0 - 1.0]
+    m = Meteo(path, RULES, LIMITS, clock=lambda: now[0], ref=REF)
+    m._set("debut", J0 - DAY_S)
+    token(db, "MINUIT", J0, lambda i: 1.0)
+    db.execute("INSERT INTO audits VALUES (?,?,?,?,?)", (J0 + 0.5, "MINUIT", "WATCHLIST_PAPER", "", None))
+    db.commit()
+    m.tick()
+    assert m.report()["signaux"] == 0
+    now[0] = J0 + 30
+    m.tick()
+    assert m.report()["signaux"] == 1
+    m.close()
 
 
 def _trial(base, days=MIN_DAYS, good=20.0, bad=-20.0, unknown=0, signals=100):
