@@ -262,3 +262,13 @@ rien de net après correction pour 4 tests). Il n'y a presque pas de facteur com
 Achetés 30 min après le pool, sans contrôle de sécurité : -12,1 % en moyenne (63 lisibles sur 90), 16 % doublent. L'idée de les rattraper (prototype écrit, puis retiré) aurait donc aggravé les pertes.
 (d) Coûts : -8,1 % par jeton sain avec les coûts habituels, -5,2 % à 2,25 % par côté tout compris, -0,3 % sans aucun frais. Avant frais, acheter un jeton sain ne rapporte ni ne coûte ; il faut trouver plus de 5 points d'avantage.
 SUITE : H17 sera calculée telle quelle, une seule fois, quand 300 jetons auront des relevés d'activité (200 pour apprendre, 100 pour juger). ACHETEURS (H16) sera jugé en même temps. Rien d'autre n'est réessayé sur les jetons déjà vus.
+
+HYPOTHESE 20 (fixée le 30/12/2026 avant toute lecture de messages) : LE PHENOMENE AVANT LE JETON. Un nom qui circule déjà sur Bluesky avant que le bot voie le jeton annonce-t-il un meilleur résultat ?
+Différence avec H7 : H7 cherchait l'adresse du jeton (27 mentions sur 570) ; ici on cherche le NOM comme sujet culturel, sans supposer que l'auteur parle du jeton.
+Nom exact du jeton (RugCheck, donc aussi pour les jetons morts), au moins 4 lettres ou chiffres, cherché comme expression. Messages parlant de crypto (solana, pump, memecoin, token, $NOM, adresse…) exclus : c'est de la promotion.
+Auteurs distincts par heure pendant les 6 h avant la détection, contre les 48 h précédentes. EMERGENT = au moins 5 auteurs et un rythme au moins 3 fois plus fort (référence d'au moins 1 auteur en 48 h).
+(a) Visibilité : part d'EMERGENTS à la vraie date contre la même mesure 7 jours plus tôt pour les mêmes noms. (b) Résultat : net des règles de vente actuelles, coûts habituels, EMERGENTS contre les autres.
+Réussite de (b) : >= 30 emergents, écart avec P < 1 % (tirage de jours entiers), moyenne > 0, encore > 0 sans les 5 meilleurs. Sinon, le signal social ne sert pas à acheter.
+(c) Radar, descriptif : relecture des 36 dernières heures de Bluesky (anglais, hors réponses). Sujet émergent = mot ou couple de mots avec >= 15 auteurs dans l'heure et >= 5 fois la moyenne des 12 h d'avant.
+On compte les sujets par jour, puis ceux qui portent le nom d'un jeton vu par le bot APRES, et par comparaison AVANT, le sujet. Si « après » ne dépasse pas « avant », les sujets n'annoncent pas les jetons.
+Aucun texte ni auteur n'est conservé : seuls des compteurs et des noms de sujets sont affichés.
