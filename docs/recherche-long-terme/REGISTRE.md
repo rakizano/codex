@@ -23,6 +23,7 @@ Plus on essaie d'idées, plus l'une d'elles paraîtra bonne par hasard : chaque 
 | 17 | Apprendre le bon moment (activité toutes les 5 min) | **Pas jugeable** : 27 jetons sur 200 | Collecte trop récente (27/12) | Calcul unique à 300 jetons |
 | 18 | Rattraper les jetons rejetés sans données | Échec, −12,1 % | Ces jetons doublent deux fois moins | Prototype retiré, suivi simple des rejets |
 | 20 | Le phénomène culturel avant le jeton (Bluesky, 604 jetons) | Échec, −5,8 % (−26,4 % sans les 5 meilleurs) | Rare, noyé dans 700 sujets par jour, et ne dit pas quel jeton du thème gagnera | Même calcul sur 30 nouveaux cas |
+| 21 | Prix de vente atteignable, retard de vente, jetons écartés par copy.top | Diagnostic : aucune de ces causes n'explique les pertes | Le bot vend déjà au devis Jupiter ; un retard de 60 s ne change pas la moyenne ; les écartés de copy.top perdent 11,7 % | Pas de collecte par transaction, pas de filtre levé |
 
 ## Outils d'apprentissage étudiés
 

@@ -284,3 +284,8 @@ Constat dans le code : le bot fictif ferme déjà ses ventes sur un devis Jupite
 (a) Écart enregistré entre devis de vente et prix DexScreener sur les ventes réelles du bot fictif. (b) Mêmes règles, vente au prix de l'instant ou retardée : 0/5/15/30/60 s sur les jetons suivis toutes les 5 s, un relevé (1 min) sur tous les sains.
 (c) Jetons vus UNIQUEMENT par un signal copy.top insuffisant : 900 tirés au sort (graine 21), part ayant un vrai pool ; pour ceux-ci, achat au plus tard du rejet et de pool + 30 min (24 h d'écart au plus), bougies d'une minute, règles et coûts
 habituels, SANS contrôle de sécurité. À comparer aux jetons sains (-8,1 %) et aux oubliés (-12,1 %).
+RESULTAT DU DIAGNOSTIC 21 (resultats/diag21.txt). (a) 26 ventes avec écart enregistré : devis Jupiter sous le prix affiché de 8,4 % en médiane, 66 % au pire. L'affichage DexScreener retarde pendant une chute : ce n'est pas un pur coût,
+mais il confirme qu'un prix affiché est trop optimiste. Le résultat du bot utilise déjà le devis. Vente 20 : devis égal au prix affiché, donc atteignable à cet instant, mais une minute plus tard il ne restait que 2 % du prix d'entrée.
+(b) Vendre avec un retard ne change pas la moyenne : 24 jetons suivis toutes les 5 s, -8,0 % sans retard, -8,0 % à 60 s, entre les deux jusqu'à -9,6 % ; 603 jetons à la minute, -7,9 % puis -7,5 % un relevé plus tard. Par jeton, l'écart va de -73 à +103 points.
+La vitesse de relevé n'est donc pas la cause des pertes. (c) copy.top n'est pas la seule entrée : 570 des 604 jetons sains viennent du scan général. Sur 900 jetons vus seulement par copy.top, 114 ont encore un vrai pool, 100 achetables, 67 lisibles :
+-11,7 % par achat, 18 % doublent. Ce filtre écarte des jetons moins bons que les jetons sains.
