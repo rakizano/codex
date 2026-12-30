@@ -85,7 +85,7 @@ def test_journal_does_not_change_the_quote_returned():
 
 def test_bot_records_its_quotes_and_closes_cleanly():
     async def go():
-        bot = _bot(FakeApis())
+        bot = _bot(FakeApis(), devis_enabled=True)
         await bot.process(CLEAN)
         n = bot.devis.flush()
         lignes = bot.devis.db.execute("SELECT DISTINCT sens FROM devis").fetchall()
@@ -97,7 +97,7 @@ def test_bot_records_its_quotes_and_closes_cleanly():
 
 def test_a_real_sale_starts_the_delayed_quotes_and_result_is_identical(monkeypatch):
     async def go(actif):
-        bot = _bot(FakeApis())
+        bot = _bot(FakeApis(), devis_enabled=True)
         bot.devis, garde = (bot.devis if actif else None), bot.devis
         pos = bot.trader.open(CLEAN, 0.05, {"outAmount": "1000"})
         async def rien(*a, **k):

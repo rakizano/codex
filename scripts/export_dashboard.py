@@ -80,6 +80,7 @@ async def export(settings: Settings, now: float | None = None) -> dict:
                 "vigie": bot.vigie.report() if bot.vigie else None,
                 "autres": bot.autres.report() if bot.autres else None,
                 "meteo": bot.meteo.report() if bot.meteo else None,
+                "liste_noire": bot.liste_noire.report(),
                 "rejets": bot.rejets.report() if bot.rejets else None,
                 "devis": bot.devis.report() if bot.devis else None,
                 "incidents": bot.incidents.report(),
