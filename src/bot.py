@@ -60,6 +60,7 @@ from config import HARD_MAX_POSITION_SOL
 from watch import FreezeDetector, watch_positions
 from vigie import PUBLIC_RPC, Vigie, watch_whales
 from autres import AutresChaines, watch_autres
+from meteo import Meteo, watch_meteo
 
 log = logging.getLogger("bot")
 SMART_RANK_EVERY_S = 600.0                 # classement des wallets : tout l'historique est relu
@@ -137,6 +138,12 @@ class Bot:
         self.autres = AutresChaines(settings.db_path, self.dex, self.gecko.api, self.client, settings.thresholds.max_top10_pct,
                                     settings.thresholds.min_lp_locked_pct) \
             if settings.autres_enabled and settings.execution_mode == PAPER else None
+        # Météo du marché : lit ce que le bot enregistre, ne décide de rien.
+        self.meteo = Meteo(settings.db_path, settings.exit_rules, {
+            "daily_max_loss_sol": settings.daily_max_loss_sol, "max_open_positions": settings.max_open_positions,
+            "reentry_cooldown_h": settings.reentry_cooldown_h, "bankroll_sol": settings.paper_bankroll_sol,
+            "source_cb_max_losses": settings.source_cb_max_losses}) \
+            if settings.meteo_enabled and settings.execution_mode == PAPER else None
         self._monitor_lock = asyncio.Lock()
         self._slow: dict[str, asyncio.Task] = {}
         self._vols: dict[str, object] = {}      # dernière volatilité connue par pool
@@ -832,6 +839,8 @@ class Bot:
             tasks.append(asyncio.create_task(watch_whales(self)))
         if self.autres is not None:
             tasks.append(asyncio.create_task(watch_autres(self)))
+        if self.meteo is not None:
+            tasks.append(asyncio.create_task(watch_meteo(self)))
         try:
             while max_cycles is None or cycles < max_cycles:
                 now = time.monotonic()
@@ -995,6 +1004,8 @@ class Bot:
             self.vigie.close()
         if self.autres is not None:
             self.autres.close()
+        if self.meteo is not None:
+            self.meteo.close()
 
 
 def build_bot(require_llm: bool = False) -> Bot:
