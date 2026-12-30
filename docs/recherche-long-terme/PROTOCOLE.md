@@ -272,3 +272,9 @@ Réussite de (b) : >= 30 emergents, écart avec P < 1 % (tirage de jours entiers
 (c) Radar, descriptif : relecture des 36 dernières heures de Bluesky (anglais, hors réponses). Sujet émergent = mot ou couple de mots avec >= 15 auteurs dans l'heure et >= 5 fois la moyenne des 12 h d'avant.
 On compte les sujets par jour, puis ceux qui portent le nom d'un jeton vu par le bot APRES, et par comparaison AVANT, le sujet. Si « après » ne dépasse pas « avant », les sujets n'annoncent pas les jetons.
 Aucun texte ni auteur n'est conservé : seuls des compteurs et des noms de sujets sont affichés.
+RESULTAT 20 : ECHEC (resultats/h20.txt). (a) 21 noms émergents sur 580 à la vraie date, 20 sept jours plus tôt : pas plus que le hasard. 442 noms sur 580 n'ont aucun auteur dans les 6 h.
+(b) 21 émergents (30 demandés) : -5,8 %/achat, -26,4 % sans les 5 meilleurs ; les autres -8,4 % ; écart P 45 %. Même événement, sorts opposés : « warren buffet » +60 %, « rip warren buffett » -55 %.
+(c) 676 sujets émergents en 23 h pour 870 954 messages (35 h lues). 9 jetons sur 496 portent un sujet apparu avant eux (0 après eux), mais cela vient de 2 sujets, et aucun de ces jetons n'est sain.
+Le phénomène précède donc parfois le jeton, mais c'est rare sur Bluesky, noyé dans le bruit, et il ne dit pas quel jeton gagnera.
+Sources joignables sans clé depuis GitHub : Bluesky en direct et relecture de 36 h (450 fois le temps réel environ), GDELT (fichiers de 15 min), tendances Mastodon, Google Trends (flux), Wikipedia. YouTube demande une clé, non essayé.
+SUITE : même calcul, mêmes règles, une seule fois, quand 30 NOUVEAUX jetons sains émergents seront disponibles (environ 2 mois au rythme de 21 en 38 jours). La recherche par date suffit : aucun collecteur permanent nécessaire.

@@ -22,9 +22,11 @@ Plus on essaie d'idées, plus l'une d'elles paraîtra bonne par hasard : chaque 
 | 16 | Météo dynamique : 5 horizons, 8 mesures | Échec, P corrigé 95 % | Presque aucun mouvement commun entre jetons | Abandon de la météo comme signal |
 | 17 | Apprendre le bon moment (activité toutes les 5 min) | **Pas jugeable** : 27 jetons sur 200 | Collecte trop récente (27/12) | Calcul unique à 300 jetons |
 | 18 | Rattraper les jetons rejetés sans données | Échec, −12,1 % | Ces jetons doublent deux fois moins | Prototype retiré, suivi simple des rejets |
+| 20 | Le phénomène culturel avant le jeton (Bluesky, 604 jetons) | Échec, −5,8 % (−26,4 % sans les 5 meilleurs) | Rare, noyé dans 700 sujets par jour, et ne dit pas quel jeton du thème gagnera | Même calcul sur 30 nouveaux cas |
 
 ## Outils d'apprentissage étudiés
 
 - **River** : retenu pour H17, car il apprend jeton après jeton. Testé hors du bot ; pas de dépendance ajoutée au bot tant qu'il ne prouve rien.
 - **Optuna** : écarté pour l'instant. Il essaie des centaines de réglages ; avec si peu de jetons, il trouverait surtout des coups de chance.
 - **MLflow** : écarté. Il demande un serveur ; ce registre et l'historique Git gardent déjà versions, réglages et résultats, et permettent de revenir en arrière.
+- **Serveur MCP local** : écarté. La base est sur GitHub et se lit déjà à la demande ; il n'apporterait aucune donnée de plus.

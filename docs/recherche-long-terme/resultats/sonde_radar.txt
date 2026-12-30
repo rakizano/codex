@@ -1,0 +1,20 @@
+fenêtre : sonde des sources sociales
+  jetstream2.us-east.bsky.network retour demandé 0 h | obtenu 0.00 h | 41 messages/s | 893 octets | 1.0 s relues par seconde | en 44%
+  jetstream2.us-east.bsky.network retour demandé 6 h | obtenu 6.00 h | 15404 messages/s | 831 octets | 452.9 s relues par seconde | en 42%
+  jetstream2.us-east.bsky.network retour demandé 24 h | obtenu 24.00 h | 20636 messages/s | 839 octets | 424.6 s relues par seconde | en 52%
+  jetstream2.us-east.bsky.network retour demandé 48 h | obtenu 36.46 h | 14549 messages/s | 830 octets | 323.9 s relues par seconde | en 67%
+  jetstream2.us-east.bsky.network retour demandé 72 h | obtenu 36.47 h | 19836 messages/s | 822 octets | 444.4 s relues par seconde | en 67%
+  jetstream2.us-east.bsky.network retour demandé 168 h | obtenu 36.48 h | 18817 messages/s | 821 octets | 422.5 s relues par seconde | en 67%
+  jetstream1.us-west.bsky.network retour demandé 0 h | obtenu 0.00 h | 46 messages/s | 1081 octets | 1.0 s relues par seconde | en 41%
+  jetstream1.us-west.bsky.network retour demandé 6 h | obtenu 6.00 h | 18877 messages/s | 825 octets | 545.5 s relues par seconde | en 41%
+  jetstream1.us-west.bsky.network retour demandé 24 h | obtenu 24.00 h | 19534 messages/s | 838 octets | 402.5 s relues par seconde | en 52%
+  jetstream1.us-west.bsky.network retour demandé 48 h | obtenu 36.47 h | 20364 messages/s | 821 octets | 458.0 s relues par seconde | en 66%
+  jetstream1.us-west.bsky.network retour demandé 72 h | obtenu 36.48 h | 25069 messages/s | 821 octets | 576.6 s relues par seconde | en 66%
+  jetstream1.us-west.bsky.network retour demandé 168 h | obtenu 36.49 h | 25425 messages/s | 821 octets | 586.7 s relues par seconde | en 66%
+  GDELT fichiers 15 min : 321 octets en 0.2 s | 106296 eae8e38c1dda218bdedb34c24e0262c9 http://data.gdeltproject.org/gdeltv2/20261230123000.export.CSV.zip ; 119767 9c2e962d8d7b1087b27070455220a227 http://data.g
+   GDELT recherche échec HTTPError 429 HTTP Error 429: Too Many Requests
+  Mastodon mastodon.social : 8682 octets en 0.3 s | ['MoviesAboutTroubleshooting', 'MeerMittwoch', 'TuneTuesday', 'tercinema', 'openallhours', 'hochwasser', 'SeaWednesday', 'TVMysteries', 'ThickTrunkTuesday', 'santos', 'UnsatisfiablePeopleASong', 'FotoVorschlag', 'TextureTuesday', 'WIPWednesday', 'pattismith', 'capodanno', 'memecredi', 's400', 'misskeywrapped2026', 'mittwoch']
+  Mastodon mstdn.social : 8619 octets en 0.9 s | ['MoviesAboutTroubleshooting', 'meermittwoch', 'UnsatisfiablePeopleASong', 'tunetuesday', 'openallhours', 'tercinema', 'thicktrunktuesday', 'seawednesday', 'tvmysteries', 'TextureTuesday', 'FotoVorschlag', 'pattismith', 'memecredi', 'mittwoch', 'alexandrwang', 'wipwednesday', 'tuesday', 'adoption', 'Andalucia', 'jahreswechsel']
+  Google Trends flux : 21710 octets en 0.3 s | 10
+  Wikipedia pages vues : 56122 octets en 0.1 s | 1000
+   Pump.fun derniers jetons échec HTTPError 404 HTTP Error 404: Not Found
