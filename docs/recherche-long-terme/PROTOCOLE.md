@@ -300,3 +300,7 @@ il ne mesure pas l'impact seul. Délais : médiane proche de 0 pour 5, 15, 30 et
 PERIODE DE VALIDATION CONTROLEE (à partir du 30/12/2026, demandée par l'utilisateur) : règles d'entrée, de sortie, de sélection et de sécurité gelées. Seuls des ajouts de mesure sont permis. H11 à 100 jetons, H17 à 300, H20 à 30 nouveaux cas,
 rejets et devis en observation. Météo éteinte. Deux notions à ne pas confondre : REPRODUCTIBILITÉ (mêmes données, même résultat : vérifiée) et FIDÉLITÉ à une vraie exécution (non démontrée en argent fictif : un devis n'est pas une transaction incluse).
 Limite sur copy.top : l'échantillon est tiré au hasard, mais 67 jetons seulement sont lisibles, tous parmi ceux ayant encore un pool. Il n'exclut pas de bons jetons dans les 6 881 ; le filtre ne change pas.
+
+EXCEPTION AU GEL (30/12/2026, décision de l'utilisateur) : liste noire définitive (`src/liste_noire.py`) et contrôle des extensions Token-2022. Règle plus stricte uniquement. Effet sur l'historique : 18 jetons sur 15 045, aucun jugé sain ensuite, aucun acheté :
+les résultats en cours (H11, H17, H20) restent comparables. Les extensions n'étaient pas enregistrées avant : leur effet passé est inconnu. Sur 25 jetons sains tirés au sort, aucune extension grave ; 18 avaient une alerte RugCheck « danger » : « Low Liquidity ».
+Le journal des devis est inclus mais éteint (`DEVIS_ENABLED=false`) en attendant l'accord de l'utilisateur.
