@@ -200,3 +200,24 @@ Verdict par blockchain sur ses 100 premiers jetons jugés, une seule fois : moye
 Limites : la source n'est pas la même que sur Solana, frais de réseau non comptés, prix affiché et non exécuté. Une réussite serait à confirmer avant toute activation, avec l'accord de l'utilisateur.
 Précisions H14, après essais des contrôles et avant tout résultat de prix : les tendances GeckoTerminal des deux blockchains sont ajoutées aux sources ; il faut aussi >= 30 échanges sur 1 h, dont >= 5 ventes
 (16 candidats de Base sur 16 étaient des copies en série nommées « 2027 », presque sans ventes). Les pools v4 que Honeypot.is ne sait pas lire restent non retenus : Base sera donc sous-représentée.
+
+HYPOTHESE 15 (règles fixées le 30/12/2026, avant tout calcul de seuil) : METEO DU MARCHE, mesure seule, aucune décision du bot n'en dépend.
+Idée : les achats faits les lendemains de mauvais marché perdent plus ; ne pas ouvrir ces jours-là éviterait des pertes. Ce filtre ne rattrape aucune hausse manquée.
+Indice du jour J, arrêté à 0 h UTC : jetons sains (1re observation) détectés pendant les 24 h finissant à 21 h 50 la veille. Prix = 1er relevé entre 2 h et 2 h 10 après la détection, donc toujours connu avant 0 h.
+Net = achat puis vente avec, par côté, 1 % de frais plus le plus grand de 2,25 % et de 2 x l'impact estimé (1 % si inconnu), pour 0,05 SOL, pourboire compris. C'est plus sévère que le minimum de 2,25 %.
+Liquidité < 1 000 $, ou au moins 3 relevés vides et aucun prix : perte totale. Aucun relevé : jeton inexploitable. Mesures : part de nets positifs, net médian, nombre exploitable, complétude (exploitables / détectés).
+Note du jour = moyenne de deux rangs (part positive, médiane) parmi les jours de référence. Rouge : note <= 1er tiers des notes de référence ; vert : note >= 2e tiers ; sinon orange.
+Moins de 8 jetons exploitables ou complétude < 80 % : INCONNU, jamais vert. La version B n'interdit que le rouge : un jour inconnu y est traité comme dans A et n'entre dans aucun groupe.
+Référence : jours d'indice du 23/11 au 30/12/2026. Valeurs figées dans src/meteo_seuils.json, protégées par un test. Le test commence au 1er minuit UTC suivant la mise en service ; rien d'antérieur n'est jugé.
+Signal admissible : décision d'achat du bot (audits.verdict = WATCHLIST_PAPER), avant les limites du portefeuille.
+A = tous les signaux ; B = les mêmes sans ceux des jours rouges. Portefeuilles indépendants, 0,05 SOL, 5 positions au plus, mêmes limites que le bot (jeton déjà ouvert, attente de 24 h après une perte, frein journalier,
+pause d'un moteur), vente par les règles actuelles rejouées sur les relevés d'une minute, mêmes coûts que l'indice. Une position ouverte n'est jamais fermée à cause de la météo.
+Non reproduits : sorties copy.top, réduction à 2 positions quand SOL chute, arrêt de mise si l'avantage mesuré est négatif. Trou > 10 min avant la vente = signal non jugé, retiré de A et de B.
+Test du marché : tous les jetons sains du jour J, net à 2 h, moyenne par jour, jours verts contre rouges.
+Examen unique quand sont réunis : >= 42 jours, >= 12 jours verts et >= 12 rouges, >= 100 signaux admissibles jugés. Sinon on prolonge. Avant, les chiffres affichés sont provisoires et ne changent rien.
+Avantage reconnu si TOUT est vrai : (1) verts - rouges >= 5 points et P < 1 % en mélangeant les couleurs entre jours ; (2) verts > rouges sans les 5 meilleurs jetons de chaque groupe ;
+(3) B > A en SOL, avec toutes les ventes et sans les 5 meilleures de chacun ; (4) part des hausses x2 en 24 h refusées <= part des signaux refusés ; (5) B - A reste > 0 sans ses 3 meilleures journées ;
+(6) >= 80 % de jours connus et >= 90 % de signaux jugés. Une seule condition manquante = version abandonnée, sans retouche ni variante sur les mêmes jours.
+« Moins de pertes » n'est pas « rentable » : B doit aussi gagner, avec et sans ses 5 meilleures ventes, pour proposer une activation, toujours avec l'accord de l'utilisateur.
+Seuils arbitraires : 8 jetons, 80 %, tiers, 5 points, 1 %, 12 jours, 3 journées. Aveu : j'ai vu les moyennes par jour jusqu'au 28/12 avant d'écrire ces règles, mais pas le lien entre un jour et le suivant.
+Audit préalable (base du 30/12, 11 h UTC) : 604 jetons sains, 595 prix à 2 h, retard maximal 104 s, 3 arrêts de collecte de plus de 10 min ; 42 signaux admissibles en 38 jours, dont 17 les deux premiers.
