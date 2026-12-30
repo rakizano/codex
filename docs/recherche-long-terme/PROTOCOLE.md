@@ -290,3 +290,6 @@ mais il confirme qu'un prix affiché est trop optimiste. Le résultat du bot uti
 La vitesse de relevé n'est donc pas la cause des pertes. (c) copy.top n'est pas la seule entrée : 570 des 604 jetons sains viennent du scan général. Sur 900 jetons vus seulement par copy.top, 114 ont encore un vrai pool, 100 achetables, 67 lisibles :
 -11,7 % par achat, 18 % doublent. Ce filtre écarte des jetons moins bons que les jetons sains.
 Décision de l'utilisateur (30/12/2026) : suivi des rejets mis en service, météo éteinte (H15 ne démarre pas). Précisions H20 : 580 noms utilisables, mais une vente n'a pas pu être rejouée faute de relevés, d'où 21 + 558 = 579.
+
+DIAGNOSTIC 21, SUITE (écrit avant calcul, descriptif) : ventes aux plus gros écarts devis / prix affiché, avec prix et liquidité autour de la vente ; effet de chaque délai (5, 15, 30, 60 s) jeton par jeton : moyenne, médiane, pire, non terminés.
+Ces délais viennent des prix du pool, pas de devis Jupiter : les vrais devis retardés seront enregistrés par `src/devis.py`.
