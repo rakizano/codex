@@ -10,4 +10,4 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/cache/restore@v4
         with: {path: data/, key: paper-db-none, restore-keys: paper-db-}
-      - run: pip install -q -r requirements.txt numpy scikit-learn river && cd docs/recherche-long-terme && for s in diag18; do TZ=UTC timeout 1500 python3 $s.py ../../data/bot.sqlite3 2>&1; done
+      - run: pip install -q -r requirements.txt numpy scikit-learn river && cd docs/recherche-long-terme && for s in diag18; do TZ=UTC timeout 1500 python3 -u $s.py ../../data/bot.sqlite3 2>&1; done

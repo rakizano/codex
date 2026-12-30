@@ -1,7 +1,8 @@
 from commun16 import *
 import urllib.request
-def get(u):
-    for k in range(4):
+DEBUT = time.time()
+def get(u, essais=3):
+    for k in range(essais):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "memecoin-audit/0.1", "Accept": "application/json"}), timeout=20) as r: return json.load(r)
         except Exception as e:
@@ -58,8 +59,9 @@ print("  revus par le bot après création du pool", len(revu), "| jugés sains 
 deja = set(pool) - set(apres); print("  avaient déjà un pool au moment du rejet (donnée vraiment manquante)", len(deja), "| dont jugés sains un jour", len(deja & MIN))
 cand = sorted(m for m in set(apres) - revu if END - apres[m][0] > 12 * 3600); random.Random(18).shuffle(cand); out, ko = [], 0
 for m in cand[:90]:
+    if time.time() - DEBUT > 1100: break
     c0, pa, liq, dx = apres[m]; t = c0 + 1800
-    g = get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pa}/ohlcv/minute?aggregate=1&limit=1000&currency=usd&before_timestamp={int(t + 900 * 60)}"); time.sleep(6.5)
+    g = get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pa}/ohlcv/minute?aggregate=1&limit=1000&currency=usd&before_timestamp={int(t + 900 * 60)}", 1); time.sleep(6.5)
     c = sorted((((g or {}).get("data") or {}).get("attributes") or {}).get("ohlcv_list") or [])
     av = [x for x in c if x[0] + 60 <= t]
     if not av: ko += 1; continue
@@ -73,4 +75,5 @@ for m in cand[:90]:
 if len(out) > 9:
     v = [x[1] for x in out]
     print(f"  achat 30 min après le pool, jamais revus : n {len(v)} (illisibles {ko}) | net {moy(v):+.1f}% | médiane {st.median(v):+.1f}% | gagnants {100*moy([x>0 for x in v]):.0f}% | x2 en 15 h {100*moy([x[2] for x in out]):.0f}% | brut à 2 h médian {100*st.median(x[3] for x in out):+.0f}% | sans 5 meilleurs {moy(sorted(v)[:-5]):+.1f}% | P(<=0) {p_jour([(x[0], x[1]) for x in out]):.3f}")
-else: print("  trop peu de pools lisibles", len(out), ko, "sur", len(cand))
+print("  pools essayés", len(out) + ko, "sur", len(cand))
+if len(out) <= 9: print("  trop peu de pools lisibles", len(out), ko, "sur", len(cand))
