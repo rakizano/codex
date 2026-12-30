@@ -148,7 +148,7 @@ class Settings:
     alerts_github_token: str | None = None
     alerts_github_repo: str | None = None
     autres_enabled: bool = True        # Base et BNB : mesure seule, aucun achat
-    meteo_enabled: bool = True         # météo du marché : mesure seule, ne bloque aucun achat
+    meteo_enabled: bool = False        # météo du marché : éteinte, aucun lien trouvé (essais 15 et 16)
     rejets_enabled: bool = True        # devenir de tous les jetons écartés : mesure seule
     vigie_enabled: bool = True         # alarme gros porteurs : mesure seule, ne vend jamais
     source_cb_max_losses: int = 25     # PAPER : nombre de ventes jugées ensemble ; LIVE : pertes cumulées

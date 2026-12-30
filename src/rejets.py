@@ -76,7 +76,16 @@ class Rejets:
             self.db.execute("UPDATE rejets SET prix=?, fini=? WHERE mint=?", (json.dumps(done), int(len(done) == len(HORIZONS_MIN)), mint))
         self.db.commit()
 
+    def recovered(self) -> dict[str, list[int]]:
+        """Par classe : [jugés sains lors d'une analyse ultérieure, dont achetables]. Lu dans les audits du bot."""
+        if not self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='audits'").fetchone():
+            return {}
+        return {c: [sain, achat] for c, sain, achat in self.db.execute(
+            "SELECT classe, COUNT(*), SUM(ok) FROM (SELECT r.classe, MAX(a.verdict='WATCHLIST_PAPER') AS ok FROM audits a JOIN rejets r "
+            "ON r.mint=a.mint WHERE a.ts>r.ts AND a.verdict NOT IN ('REJECT','COPYTOP_REJECT') GROUP BY r.mint) GROUP BY classe")}
+
     def report(self) -> dict:
+        back = self.recovered()
         rows = [(c, json.loads(m), p, json.loads(x)) for c, m, p, x in self.db.execute("SELECT classe, motifs, price, prix FROM rejets")]
         classes = []
         for c in (SECURITE, CRITERES, DONNEES):
@@ -89,7 +98,8 @@ class Rejets:
                                "mediane": round(statistics.median(xs), 1) if xs else None}
             why = Counter(n for _, m, _, _ in of for n in {f.split("(")[0] for f in m})
             classes.append({"classe": c, "n": len(of), "sans_depart": sum(r[2] is None for r in of), "horizons": hor,
-                            "motifs": dict(why.most_common(6))})
+                            "motifs": dict(why.most_common(6)),
+                            "redevenus_sains": back.get(c, [0, 0])[0], "achetables": back.get(c, [0, 0])[1]})
         return {"classes": classes}
 
 

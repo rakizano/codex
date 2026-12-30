@@ -107,3 +107,20 @@ def test_bot_records_a_reject_and_never_buys_it():
         return res, rep, opened
     res, rep, opened = asyncio.run(go())
     assert res["deterministic"] == "REJECT" and not opened and rep[0]["classe"] == SECURITE and rep[0]["n"] == 1
+
+
+def test_recovered_tokens_are_counted_once_and_only_after_the_reject(suivi):
+    r, now = suivi
+    r.db.execute("CREATE TABLE audits (ts REAL, mint TEXT, verdict TEXT, flags TEXT, llm_verdict TEXT)")
+    r.add("A", False, ["UNKNOWN_LIQUIDITY"], {}, "scan")
+    r.add("B", False, ["UNKNOWN_LIQUIDITY"], {}, "scan")
+    r.add("C", True, ["PAIR_TOO_YOUNG"], {"price_usd": 1.0}, "scan")
+    r.db.executemany("INSERT INTO audits VALUES (?,?,?,'',NULL)", [
+        (T0 + 9, "A", "MOMENTUM_REJECT"), (T0 + 99, "A", "WATCHLIST_PAPER"), (T0 + 9, "B", "REJECT"), (T0 - 9, "C", "WATCHLIST_PAPER")])
+    assert (cls(r, DONNEES)["redevenus_sains"], cls(r, DONNEES)["achetables"]) == (1, 1)
+    assert cls(r, CRITERES)["redevenus_sains"] == 0
+
+
+def test_weather_is_off_by_default():
+    from config import Settings
+    assert Settings().meteo_enabled is False

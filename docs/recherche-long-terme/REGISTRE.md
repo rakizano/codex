@@ -18,7 +18,7 @@ Plus on essaie d'idées, plus l'une d'elles paraîtra bonne par hasard : chaque 
 | 12 | Deuxième chance sur nouveau sommet | Échec, −13,9 % | On achète après la hausse | H17 |
 | 13 | Score de hausse à l'audit | Échec, −6,3 % | L'état à l'audit ne suffit pas | H17 |
 | 14 | Base et BNB | **En cours** | – | Verdict à 100 jetons par blockchain |
-| 15 | Météo quotidienne | Pas démarrée ; aucun lien sur le passé | Voir 16 et 18 | H16 |
+| 15 | Météo quotidienne | Éteinte ; aucun lien sur le passé | Voir 16 et 18 | H16 |
 | 16 | Météo dynamique : 5 horizons, 8 mesures | Échec, P corrigé 95 % | Presque aucun mouvement commun entre jetons | Abandon de la météo comme signal |
 | 17 | Apprendre le bon moment (activité toutes les 5 min) | **Pas jugeable** : 27 jetons sur 200 | Collecte trop récente (27/12) | Calcul unique à 300 jetons |
 | 18 | Rattraper les jetons rejetés sans données | Échec, −12,1 % | Ces jetons doublent deux fois moins | Prototype retiré, suivi simple des rejets |

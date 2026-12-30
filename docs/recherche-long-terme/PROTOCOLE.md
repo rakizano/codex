@@ -289,3 +289,4 @@ mais il confirme qu'un prix affiché est trop optimiste. Le résultat du bot uti
 (b) Vendre avec un retard ne change pas la moyenne : 24 jetons suivis toutes les 5 s, -8,0 % sans retard, -8,0 % à 60 s, entre les deux jusqu'à -9,6 % ; 603 jetons à la minute, -7,9 % puis -7,5 % un relevé plus tard. Par jeton, l'écart va de -73 à +103 points.
 La vitesse de relevé n'est donc pas la cause des pertes. (c) copy.top n'est pas la seule entrée : 570 des 604 jetons sains viennent du scan général. Sur 900 jetons vus seulement par copy.top, 114 ont encore un vrai pool, 100 achetables, 67 lisibles :
 -11,7 % par achat, 18 % doublent. Ce filtre écarte des jetons moins bons que les jetons sains.
+Décision de l'utilisateur (30/12/2026) : suivi des rejets mis en service, météo éteinte (H15 ne démarre pas). Précisions H20 : 580 noms utilisables, mais une vente n'a pas pu être rejouée faute de relevés, d'où 21 + 558 = 579.
