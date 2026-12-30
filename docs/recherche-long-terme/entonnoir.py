@@ -23,7 +23,7 @@ def compte(ms, titre, k=14):
 compte(sec, "SECURITE motifs"); compte(don, "DONNEES motifs")
 revus = [m for m in sec if len(par[m]) > 1]
 print("refusés sécurité analysés plus d'une fois", len(revus), "| devenus sains plus tard", sum(any(v == "REJECT" for _, v, _ in par[m]) for m in MIN))
-liq = [m for m in sec if set(par[m][0][2]) <= {"LOW_LIQUIDITY"}]
+liq = [m for m in sec if set(par[m][0][2]) <= {"LOW_LIQUIDITY<15000USD"}]
 print("refusés uniquement pour liquidité", len(liq), "| réanalysés ensuite", sum(len(par[m]) > 1 for m in liq))
 H = [(5, "5min"), (15, "15min"), (30, "30min"), (60, "1h"), (120, "2h"), (360, "6h"), (1440, "24h")]
 prem = {m: next((f for _, v, f in par.get(m, []) if v not in ("REJECT", "COPYTOP_REJECT")), []) for m in MIN}

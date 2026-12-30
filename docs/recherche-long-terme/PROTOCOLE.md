@@ -249,3 +249,10 @@ Limite commune à H16 et H17 : ces jetons ont déjà servi. Une réussite ne vau
 Changement de H17 AVANT tout calcul sur les vrais relevés : essayée avec un signal caché exprès (relevés d'activité inventés, prix réels de l'export), la version RIDGE ne le retrouvait pas, même énorme. Cause : seuls 3 %
 des instants mènent à un gros gain, donc prévoir le gain moyen noie le signal. Les deux modèles estiment désormais la probabilité d'un net >= +40 % : LOGIT (régression logistique, C = 0,1) remplace RIDGE, ENLIGNE reste avec River.
 Sensibilité mesurée : signal retrouvé à partir de 2 écarts-types ; à 1 écart-type il passe inaperçu. Un échec n'exclura donc pas un effet faible. Seuil, critères et découpe inchangés.
+
+RESULTAT 16 : ECHEC (resultats/h16.txt). Lien le plus fort des essais : 0,09, alors que le hasard seul atteint 0,21 (P corrigé 95 %). A l'examen le lien s'inverse (-0,20) ; le tiers « favorable » perd 19 %.
+Seuls 18 essais sur 33 gardent le même sens entre les deux périodes : c'est pile ou face. ACHETEURS n'a pas pu être jugé (relevés d'activité depuis le 27/12 seulement).
+RESULTAT 17 : NON JUGE (resultats/h17.txt). 27 jetons utilisables, il en faut 200. Il faut d'abord collecter.
+DIAGNOSTIC 18 (30/12/2026, descriptif, décidé après l'échec de H16) : (a) les résultats de jetons détectés au même moment se ressemblent-ils ? Sinon aucune météo, même parfaite, ne peut aider ;
+(b) écart entre ventes réelles du bot fictif et ventes rejouées ; (c) jetons rejetés faute de liquidité connue (encore sur la courbe de lancement) : combien ont obtenu un vrai pool après, revus ou non par le bot,
+et que rapportait un achat 30 min après la création du pool, tirage au sort de 90 pools (graine 18), bougies d'une minute GeckoTerminal, règles de vente et coûts habituels, SANS contrôle de sécurité (impossible après coup).

@@ -88,6 +88,7 @@ def dire(lab, a, stress=5):
     if not n: print(lab, "aucun achat"); return
     print(f"{lab:22} achats {len(n):3} | net moyen {moy(n):+.1f}% | médiane {st.median(n):+.1f}% | gagnants {100*moy([x>0 for x in n]):.0f}% | P(<=0) {p_jour([(r[2], r[4]) for r in a]):.3f} | stress {moy([r[5] for r in a]):+.1f}% | sans 5 meilleurs {moy(sorted(n)[:-5]):+.1f}%")
 A, debut = marche(y); print("examen à partir du", JOUR(debut) if debut else "jamais")
+if not debut: sys.exit("Pas assez de jetons suivis : 200 nécessaires, aucun examen possible.")
 for k, a in A.items(): dire(k, a)
 b = [x for x in base if x[1] >= debut]; dire("tout acheter à l'audit", [(m, t0, t, None, n, s) for m, t0, t, n, s in b])
 te = [j for j in range(len(R)) if T0[j] >= debut]; h = []
