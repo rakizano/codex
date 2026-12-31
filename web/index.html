@@ -56,10 +56,11 @@ summary{cursor:pointer;font-weight:600;color:var(--teal);padding:12px 4px}.tag{f
 @media(max-width:640px){nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 nav div{padding:0 6px;gap:2px}nav button{flex:1;flex-direction:column;gap:4px;font-size:12px;padding:7px 2px;border-radius:14px}nav button[aria-selected=true]{color:var(--teal);background:var(--good)}
 nav svg{width:23px;height:23px}footer{padding-bottom:110px}.acts,.acts .links{flex-wrap:nowrap;flex:none}.acts{overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.acts a,.acts .chip{flex:none}#f .btn{flex:1 1 100%}section>div:first-child>h2:first-child,section>h2:first-child{margin-top:8px}.tight li:has(>:nth-child(3)){grid-template-columns:1fr auto 44px}.figs>div{padding:12px}.figs b{font-size:18px}.figs small{font-size:13px}}
+.maj{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem;margin-top:.25rem}#refresh{font:inherit;font-size:.9rem;min-height:44px;padding:0 1rem;border:1px solid currentColor;border-radius:999px;background:none;color:inherit;cursor:pointer}#refresh:disabled{opacity:.6;cursor:default}
 </style>
 </head>
 <body>
-<header><h1 id="title">Veille memecoins</h1><p class="soft" id="fresh" role="status">Chargement des données du bot…</p></header>
+<header><h1 id="title">Veille memecoins</h1><p class="soft" id="fresh" role="status">Chargement des données du bot…</p><p class="soft maj"><span id="maj"></span><button type="button" id="refresh">Actualiser</button></p></header>
 <nav><div role="tablist" id="tabs">
 <button role="tab" data-t="bot" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg>Le bot</button>
 <button role="tab" data-t="audit" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Analyser</button>
@@ -268,14 +269,29 @@ async function prices(){
     render()}catch{}
 }
 async function getJson(u){const r=await fetch(u,{cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()}
-async function load(){
-  // L'hébergeur de la page peut garder une vieille copie : on lit aussi GitHub et on affiche la plus récente.
-  const got=await Promise.allSettled([RAW+"bot-data/data.json","data.json"].map(getJson));
-  const d=got.map(r=>r.value).filter(x=>x?.summary).sort((x,y)=>y.exported_at-x.exported_at)[0];
-  if(d){if(!D||d.exported_at>=D.exported_at)D=d;render();prices();return}
+let loading=null,loadedAt=0,failed=false;
+const API=`https://api.github.com/repos/${REPO}/contents/data.json?ref=bot-data`;
+async function fromApi(){const r=await fetch(API,{cache:"no-store",headers:{Accept:"application/vnd.github.raw+json"},signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()}
+function load(force){return loading??=read(force).finally(()=>{loading=null})}
+async function read(force){
+  // GitHub garde une copie jusqu'à 5 min : le bouton lit la source directe. Elle sert aussi de secours.
+  const ok=async a=>(await Promise.allSettled(a)).map(r=>r.value).filter(x=>x?.summary);
+  let got=await ok([getJson(RAW+"bot-data/data.json"),getJson("data.json"),...(force?[fromApi()]:[])]);
+  if(!got.length&&!force)got=await ok([fromApi()]);
+  const d=got.sort((x,y)=>y.exported_at-x.exported_at)[0];failed=!d;if(d)loadedAt=Date.now();
+  if(d&&(!D||d.exported_at>D.exported_at)){D=d;render();prices()}
   if(!D)$("fresh").textContent="Données du bot indisponibles pour le moment. L'analyse d'un jeton fonctionne quand même.";
+  stamp();
 }
-load();setInterval(load,3e5);setInterval(prices,3e4);document.addEventListener("visibilitychange",prices);let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>D&&D.closed.length&&chart(D.closed),150)});
+function stamp(){
+  const m=D?Math.max(0,Math.round((Date.now()/1000-D.exported_at)/60)):0;
+  $("maj").textContent=D?`Données du bot : ${m<1?"à l'instant":"il y a "+ago(m)}${failed?". Connexion impossible, nouvel essai dans 1 min":""}.`:"";
+}
+const wake=()=>{if(document.hidden)return;stamp();if(Date.now()-loadedAt>2e4)load();prices()};
+$("refresh").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Lecture…";await loading;await load(true);await prices();b.textContent=failed?"Réessayer":"À jour";setTimeout(()=>{b.disabled=false;b.textContent="Actualiser"},1500)};
+load();setInterval(()=>{if(!document.hidden){stamp();load()}},6e4);setInterval(prices,3e4);
+document.addEventListener("visibilitychange",wake);addEventListener("pageshow",e=>{if(e.persisted)wake()});addEventListener("online",wake);
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>D&&D.closed.length&&chart(D.closed),150)});
 
 /* ---- Analyse d'un jeton : aperçu des filtres du bot, donnée manquante = rejet ---- */
 const F=v=>v===null||v===undefined||v===""||!isFinite(Number(v))?null:Number(v);
